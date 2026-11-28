@@ -219,7 +219,7 @@ def Mbox(
         return
 
 
-def RestartDialog(message="", includeIcons=False):
+def RestartDialog(message="", includeIcons=False, enableLog = False):
     """_summary_
         shows a restart dialog
     Returns:
@@ -277,7 +277,7 @@ def RestartDialog(message="", includeIcons=False):
             QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
         return "no"
     if reply == QMessageBox.StandardButton.Ok:
-        restart_freecad()
+        restart_freecad(enableLog)
         msgBox.close()
         if overrideCursor:
             QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -285,12 +285,14 @@ def RestartDialog(message="", includeIcons=False):
         return "yes"
     return
 
-def restart_freecad():
+def restart_freecad(enableLog = False):
     from PySide import QtWidgets, QtCore
 
     """Shuts down and restarts FreeCAD"""
 
     args = QtWidgets.QApplication.arguments()[1:]
+    if enableLog is True and "-l" not in args:
+        args.append("-l")
     if Gui.getMainWindow().close():
         QtCore.QProcess.startDetached(
             QtWidgets.QApplication.applicationFilePath(), args

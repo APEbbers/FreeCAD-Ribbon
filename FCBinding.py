@@ -5948,11 +5948,35 @@ class ModernMenu(RibbonBar):
                 HelpIcon = Gui.getIcon("help-browser")
                 # Remove the menu from the Ribbon Application Menu
                 MenuBar.removeAction(action.menuAction())
-        
+                
+        # Add a button to restart FC with logging enabled
+        #
+        RestartFC = HelpMenu.addAction(translate("FreeCAD Ribbon", "Restart FreeCAD with logging enabled"))
+        RestartFC.setIcon(self.ReturnCommandIcon("Std_RestartInSafeMode"))
+        RestartFC.triggered.connect(lambda: StandardFunctions.restart_freecad(True))
+        # Get the before action
+        beforeAction = None
+        for action in HelpMenu.actions():
+            if action.data() == "Std_RestartInSafeMode":
+                beforeAction = action
+        if beforeAction is not None:
+            HelpMenu.insertAction(beforeAction, RestartFC)
+        # When a logfile is present, add a button to open it
+        if os.path.exists(os.path.join(App.getUserAppDataDir(), "FreeCAD.log")):
+            OpenLog = HelpMenu.addAction(translate("FreeCAD Ribbon", "Open log"))
+            OpenLog.setIcon(self.ReturnCommandIcon("Std_SceneInspector"))
+            OpenLog.triggered.connect(lambda: StandardFunctions.OpenFile(os.path.join(App.getUserAppDataDir(), "FreeCAD.log")))
+            # Get the before action
+            beforeAction = None
+            for action in HelpMenu.actions():
+                if action.data() == "Std_RestartInSafeMode":
+                    beforeAction = action
+            if beforeAction is not None:
+                HelpMenu.insertAction(beforeAction, OpenLog)      
         # Add a section for the RibbonUI with Ribbon about, Ribbon help and what's new
         #
         HelpMenu.addSeparator()        
-        # Add the ribbon helpbutton under the FreeCAD
+        # Add the ribbon helpbuttons under the FreeCAD buttons
         RibbonHelpButton = HelpMenu.addAction(translate("FreeCAD Ribbon", "Ribbon help"))
         RibbonHelpButton.setToolTip(f'<b>Ribbon help</b><br></br><i>{translate("FreeCAD Ribbon", "Opens the wiki for the Ribbon in your browser")}</i>')
         RibbonHelpButton.setIcon(HelpIcon)
