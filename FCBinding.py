@@ -5962,7 +5962,8 @@ class ModernMenu(RibbonBar):
         if beforeAction is not None:
             HelpMenu.insertAction(beforeAction, RestartFC)
         # When a logfile is present, add a button to open it
-        if os.path.exists(os.path.join(App.getUserAppDataDir(), "FreeCAD.log")):
+        args = QApplication.arguments()[1:]
+        if os.path.exists(os.path.join(App.getUserAppDataDir(), "FreeCAD.log")) and "-l" in args:
             OpenLog = HelpMenu.addAction(translate("FreeCAD Ribbon", "Open log"))
             OpenLog.setIcon(self.ReturnCommandIcon("Std_SceneInspector"))
             OpenLog.triggered.connect(lambda: StandardFunctions.OpenFile(os.path.join(App.getUserAppDataDir(), "FreeCAD.log")))
