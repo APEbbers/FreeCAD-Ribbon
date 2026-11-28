@@ -972,17 +972,11 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         if JsonFile != "":
             JsonFile = open(JsonFile)
             data = json.load(JsonFile)
-            WorkbenchName = self.form.ImportWorkbenchSelector_IS.currentData(
-                Qt.ItemDataRole.UserRole
-            )[0]
+            WorkbenchName = self.form.ImportWorkbenchSelector_IS.currentData(Qt.ItemDataRole.UserRole)[0]
             if "workbenches" in data:
                 # Add a key if not present
-                StandardFunctions.add_keys_nested_dict(
-                    data["workbenches"], WorkbenchName
-                )
-                self.Dict_RibbonCommandPanel["workbenches"][WorkbenchName] = data[
-                    "workbenches"
-                ][WorkbenchName]
+                StandardFunctions.add_keys_nested_dict(data, ["workbenches", WorkbenchName], endEmpty=True)
+                self.Dict_RibbonCommandPanel["workbenches"][WorkbenchName] = data["workbenches"][WorkbenchName]
 
             self.LoadControls()
 

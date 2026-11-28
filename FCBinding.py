@@ -2033,6 +2033,14 @@ class ModernMenu(RibbonBar):
                     ExportSingle= ExportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Export layout for current tab"))
                     ExportSingle.triggered.connect(lambda: self.ExportLayout(self.currentCategory().objectName()))
 
+                    # Add a menu for importing a layout
+                    ImportLayoutsMenu = self.contextMenu.addMenu(translate("FreeCAD Ribbon", "Import..."))
+                    ImportAll = ImportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Import a layout for all tabs"))
+                    ImportAll.triggered.connect(self.ImportLayout)
+                    #
+                    ImportSingle = ImportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Import a layout for current tab"))
+                    ImportSingle.triggered.connect(self.ImportLayout_WorkBench)
+                    
                     # Add a button to restore a layout
                     RestoreLayoutAct = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Restore a Ribbon layout"))
                     RestoreLayoutAct.triggered.connect(self.RestoreJson)
@@ -9043,6 +9051,131 @@ class ModernMenu(RibbonBar):
                         if Parameters.DEBUG_MODE:
                             StandardFunctions.Print(f"Ribbon UI: {WorkbenchName} layout exported")
                         json.dump(WorkbenchDict, outfile, indent=4)
+        return
+    
+    def ImportLayout(self):
+        JsonFile = StandardFunctions.GetFileDialog(
+            Filter="RibbonStructure (*.json)",
+            parent=self,
+            DefaultPath=Parameters.IMPORT_LOCATION,
+            SaveAs=False,
+        )
+        if JsonFile != "":
+            self.ReadJson(Section="All", JsonFile=JsonFile)
+        
+        return
+    
+    def ImportLayout_WorkBench(self, WorkbenchName = ""):
+        JsonFile = StandardFunctions.GetFileDialog(
+            Filter="RibbonStructure (*.json)",
+            parent=self,
+            DefaultPath=Parameters.IMPORT_LOCATION,
+            SaveAs=False,
+        )
+        if WorkbenchName == "" or type(WorkbenchName)  != str:
+            WorkbenchName = self.currentCategory().objectName()
+
+        if JsonFile != "":
+            JsonFile = open(JsonFile)
+            data = json.load(JsonFile)
+
+            if "workbenches" in data and WorkbenchName in data["workbenches"]:
+                # Add a key if not present
+                self.ribbonStructure["workbenches"][WorkbenchName] = data["workbenches"][WorkbenchName]
+                
+                # get the path for the Json file
+                JsonFile = Parameters.RIBBON_STRUCTURE_JSON
+
+                # create a copy and rename it as a backup if enabled
+                if Parameters.ENABLE_BACKUP is True:
+                    Suffix = datetime.now().strftime("%Y%m%d_%H%M%S")
+                    BackupName = f"RibbonStructure_{Suffix}.json"
+                    if os.path.exists(pathBackup) is False:
+                        os.makedirs(pathBackup)
+                    BackupFile = os.path.join(pathBackup, BackupName)
+                    shutil.copy(JsonFile, BackupFile)
+
+                # Writing to sample.json
+                with open(JsonFile, "w") as outfile:
+                    json.dump(self.ribbonStructure, outfile, indent=4)
+                    
+                StandardFunctions.RestartDialog(includeIcons=True)
+        return
+    
+    def ReadJson(self, Section="All", JsonFile=""):
+        # Open the JsonFile and load the data
+        data = {}
+        try:
+            if JsonFile != "":
+                JsonFile = open(JsonFile)
+                data = json.load(JsonFile)
+            else:
+                data = self.ribbonStructure
+        except Exception:
+            JsonFile = open(Parameters.RIBBON_STRUCTURE_JSON)
+            data = json.load(JsonFile)
+                
+        # Get all the ignored toolbars
+        if (Section == "ignoredToolbars" or Section == "All") and "ignoredToolbars" in data:
+            self.ribbonStructure["ignoredToolbars"] = data["ignoredToolbars"]
+
+        # Get all the icon only toolbars
+        if (Section == "iconOnlyToolbars" or Section == "All") and "iconOnlyToolbars" in data:
+            self.ribbonStructure["iconOnlyToolbars"] = data["iconOnlyToolbars"]
+
+        # Get all the quick access command
+        if (Section == "quickAccessCommands" or Section == "All") and "quickAccessCommands" in data:
+            self.ribbonStructure["quickAccessCommands"] = data["quickAccessCommands"]
+
+        # Get all the ignored workbenches
+        if (Section == "ignoredWorkbenches" or Section == "All") and "ignoredWorkbenches" in data:
+            self.ribbonStructure["ignoredWorkbenches"] = data["ignoredWorkbenches"]
+
+        # Get all the custom toolbars
+        if (Section == "customToolbars" or Section == "All") and "customToolbars" in data:
+            self.ribbonStructure["customToolbars"] = data["customToolbars"]
+
+        # Get all the dropdown buttons
+        if (Section == "dropdownButtons" or Section == "All") and "dropdownButtons" in data:
+            self.ribbonStructure["dropdownButtons"] = data["dropdownButtons"]
+
+        # Get all the new toolbars
+        if (Section == "newPanels" or Section == "All") and "newPanels" in data:
+            self.ribbonStructure["newPanels"] = data["newPanels"]
+            
+        # Get toolbar states
+        if (Section == "ToolBarStates" or Section == "All") and "ToolBarStates" in data:
+            self.ribbonStructure["ToolBarStates"] = data["ToolBarStates"]
+            
+        # Get all the new toolbars
+        if (Section == "PanelStates" or Section == "All") and "PanelStates" in data:
+            self.ribbonStructure["PanelStates"] = data["PanelStates"]
+            
+        # Get all the new toolbars
+        if (Section == "tabGroups" or Section == "All") and "tabGroups" in data:
+            self.ribbonStructure["tabGroups"] = data["tabGroups"]
+            
+        # Get the dict with the customized date for the buttons
+        if (Section == "workbenches" or Section == "All") and "workbenches" in data:
+            self.ribbonStructure["workbenches"] = data["workbenches"]
+
+        # get the path for the Json file
+        JsonFile = Parameters.RIBBON_STRUCTURE_JSON
+
+        # create a copy and rename it as a backup if enabled
+        if Parameters.ENABLE_BACKUP is True:
+            Suffix = datetime.now().strftime("%Y%m%d_%H%M%S")
+            BackupName = f"RibbonStructure_{Suffix}.json"
+            if os.path.exists(pathBackup) is False:
+                os.makedirs(pathBackup)
+            BackupFile = os.path.join(pathBackup, BackupName)
+            shutil.copy(JsonFile, BackupFile)
+
+        # Writing to sample.json
+        with open(JsonFile, "w") as outfile:
+            json.dump(self.ribbonStructure, outfile, indent=4)
+            
+        StandardFunctions.RestartDialog(includeIcons=True)
         return
     # endregion
 
