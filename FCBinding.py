@@ -1570,6 +1570,7 @@ class ModernMenu(RibbonBar):
         # Create the menu
         self.contextMenu = QMenu(self)
         self.contextMenu.setStyleSheet("spacing: 0px;margin: 0px;padding: 0px;")
+        self.contextMenu.setToolTipsVisible(True)
     
         # If betaFunctions is enabled, coninue
         if self.BetaFunctionsEnabled is True:
@@ -2024,30 +2025,38 @@ class ModernMenu(RibbonBar):
                     self.contextMenu.addSeparator()
                     # Add a menu for exporting layouts
                     ExportLayoutsMenu = self.contextMenu.addMenu(translate("FreeCAD Ribbon", "Export..."))
+                    ExportLayoutsMenu.setToolTipsVisible(True)
                     ExportAll = ExportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Export layout for all tabs"))
+                    ExportAll.setToolTip(translate("FreeCAD Ribbon", "Export the complete structure including all tabs"))
                     ExportAll.triggered.connect(lambda: self.ExportLayout())
                     #
                     ExportAll_SeparateFiles = ExportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Export layout for all tabs in separate files"))
+                    ExportAll_SeparateFiles.setToolTip(translate("FreeCAD Ribbon", "Export a separate layout file for each tab"))
                     ExportAll_SeparateFiles.triggered.connect(lambda: self.ExportLayout("All_SeparateFiles"))
                     #
-                    ExportSingle= ExportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Export layout for current tab"))
+                    ExportSingle = ExportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Export layout for current tab"))
+                    ExportSingle.setToolTip(translate("FreeCAD Ribbon", "Export the layout from the current tab to a file"))
                     ExportSingle.triggered.connect(lambda: self.ExportLayout(self.currentCategory().objectName()))
 
                     # Add a menu for importing a layout
                     ImportLayoutsMenu = self.contextMenu.addMenu(translate("FreeCAD Ribbon", "Import..."))
+                    ImportLayoutsMenu.setToolTipsVisible(True)
                     ImportAll = ImportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Import a layout for all tabs"))
+                    ImportAll.setToolTip(translate("FreeCAD Ribbon", "Import a layout for all tabs. (Restart required)"))
                     ImportAll.triggered.connect(self.ImportLayout)
                     #
                     ImportSingle = ImportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Import a layout for current tab"))
+                    ImportSingle.setToolTip(translate("FreeCAD Ribbon", "Import a layout for the current tab. (Restart required)"))
                     ImportSingle.triggered.connect(self.ImportLayout_WorkBench)
                     
                     # Add a button to restore a layout
                     RestoreLayoutAct = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Restore a Ribbon layout"))
+                    RestoreLayoutAct.setToolTip(translate("FreeCAD Ribbon", "Import a layout from the backup folder. (Restart required)"))
                     RestoreLayoutAct.triggered.connect(self.RestoreJson)
                     
                     # Add a separator
                     self.contextMenu.addSeparator()
-                    title = translate("FreeCAD Ribbon", "Save and exit customize...")
+                    title = translate("FreeCAD Ribbon", "Save and exit")
                 CustomizeStartAct = self.contextMenu.addAction(title)
                 CustomizeStartAct.triggered.connect(lambda: self.handleContextMenuAction("Start"))
                 if self.CustomizeEnabled is False:
