@@ -27,7 +27,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide6.QtGui import (
+from PySide.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -59,7 +59,7 @@ from PySide6.QtGui import (
     QStandardItemModel,
     QStandardItem,
     )
-from PySide6.QtWidgets import (
+from PySide.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -108,7 +108,7 @@ from PySide6.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide6.QtCore import (
+from PySide.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -2509,7 +2509,7 @@ class ModernMenu(RibbonBar):
             if self.CustomizeEnabled is True:
                 QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
                 QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
-                
+
                 for category in self.CustomizedCategories:
                     self.setCurrentCategory(category)
                     self.on_Ok_Clicked()
@@ -3039,20 +3039,20 @@ class ModernMenu(RibbonBar):
 
         # Set the tab visible or invisible based on checkstate        
         for i in range(self.tabBar().count()):
-            workbenchName = self.tabBar().tabData(i)
+            workbenchName_tab = self.tabBar().tabData(i)
             
-            if workbenchName in self.workBenchDict["workbenches"]:  # noqa: SIM102
+            if workbenchName_tab in self.workBenchDict["workbenches"]:  # noqa: SIM102
                 # Add the command if they don't exist
-                Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "Enabled"], True)
+                Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName_tab, "Enabled"], True)
                 
-                if "Enabled" in self.workBenchDict["workbenches"][workbenchName]:  # noqa: SIM102
+                if "Enabled" in self.workBenchDict["workbenches"][workbenchName_tab]:  # noqa: SIM102
                     if self.tabBar().isTabEnabled(i):                        
                         # Set the state
-                        self.workBenchDict["workbenches"][workbenchName]["Enabled"] = True
+                        self.workBenchDict["workbenches"][workbenchName_tab]["Enabled"] = True
                         # Make sure to set the tab visible
                         self.tabBar().setTabVisible(i, True)  
                     else:
-                        self.workBenchDict["workbenches"][workbenchName]["Enabled"] = False
+                        self.workBenchDict["workbenches"][workbenchName_tab]["Enabled"] = False
                         # Make sure to set the tab hidden
                         self.tabBar().setTabEnabled(i, True)
                         self.tabBar().setTabVisible(i, False)
@@ -3401,20 +3401,20 @@ class ModernMenu(RibbonBar):
             
         # Set the tab visible or invisible based on checkstate        
         for i in range(self.tabBar().count()):
-            workbenchName = self.tabBar().tabData(i)
+            workbenchName_tab = self.tabBar().tabData(i)
             
-            if workbenchName in self.workBenchDict["workbenches"]:  # noqa: SIM102
+            if workbenchName_tab in self.workBenchDict["workbenches"]:  # noqa: SIM102
                 # Add the command if they don't exist
-                Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "Enabled"], True)
+                Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName_tab, "Enabled"], True)
                 
-                if "Enabled" in self.workBenchDict["workbenches"][workbenchName]:  # noqa: SIM102
+                if "Enabled" in self.workBenchDict["workbenches"][workbenchName_tab]:  # noqa: SIM102
                     if self.tabBar().isTabEnabled(i):                        
                         # Set the state
-                        self.workBenchDict["workbenches"][workbenchName]["Enabled"] = True
+                        self.workBenchDict["workbenches"][workbenchName_tab]["Enabled"] = True
                         # Make sure to set the tab visible
                         self.tabBar().setTabVisible(i, True)  
                     else:
-                        self.workBenchDict["workbenches"][workbenchName]["Enabled"] = False
+                        self.workBenchDict["workbenches"][workbenchName_tab]["Enabled"] = False
                         # Make sure to set the tab hidden
                         self.tabBar().setTabEnabled(i, True)
                         self.tabBar().setTabVisible(i, False)
