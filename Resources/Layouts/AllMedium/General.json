@@ -32,9 +32,7 @@
         "separator_3",
         "Std_Cut",
         "Std_Copy",
-        "Std_Paste",
-        "separator_4",
-        "ExampleDropDown_ddb"
+        "Std_Paste"
     ],
     "ToolBarStates": {
         "Sketcher": [
