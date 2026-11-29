@@ -2368,7 +2368,10 @@ class ModernMenu(RibbonBar):
         # If the answer is not empty, add the layout to the directory
         if answer is not None and answer != "":
             # Create a folder for the new layout
-            os.makedirs(os.path.join(UserLayoutDir, answer))
+            dir = os.path.join(UserLayoutDir, answer)
+            if os.path.exists(dir):
+                shutil.rmtree(dir)
+            os.makedirs(dir, exist_ok=True)
             # Create the separate files for each workbench
             for workbench in self.workBenchDict["workbenches"]:
                 # Fill the dict
