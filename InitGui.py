@@ -195,14 +195,17 @@ if preferences_DockWindows.GetBool("ActivateOverlay") is True:
             # Set the new string in parameters
             OverlayParam_Top.SetString("Widgets",state)
             
-# If the searchBar is installed, disable the toolbar, since it is implemented in the ribbon
-# This avoids seeing the searchBar toolbar during startup         
-try:
-    preferences = App.ParamGet("User parameter:BaseApp/Preferences/Mod/SearchBar")
-    preferences.SetBool("EnableToolbars", False)
-    App.saveParameter()
-except Exception:
-    pass
+# In previous versions, the RibbonUI disabled the searchbar toolbar. Now the searchbar in the RibbonUI will follow the searchbar settings.
+# Therefore the first time the setting for the searchbar toolbar must be re-enabled.
+ReEnableSearchBar = Parameters_Ribbon.Settings.GetBoolSetting("ReEnableSearchBar")
+if ReEnableSearchBar is None or ReEnableSearchBar is True:
+    try:
+        preferences = App.ParamGet("User parameter:BaseApp/Preferences/Mod/SearchBar")
+        preferences.SetBool("EnableToolbars", True)
+        App.saveParameter()
+        Parameters_Ribbon.Settings.SetBoolSetting("ReEnableSearchBar", False)
+    except Exception:
+        pass
 
 # If the NXT addon is installed, make sure that some settings are disabled
 #
