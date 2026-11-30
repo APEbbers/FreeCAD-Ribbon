@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'AddCommandsfoHFaZ.ui'
+## Form generated from reading UI file 'AddCommandsKHbgLq.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -143,11 +143,7 @@ class Ui_Form(object):
         self.GlobalPanel = QCheckBox(self.groupBox)
         self.GlobalPanel.setObjectName(u"GlobalPanel")
 
-        self.gridLayout_2.addWidget(self.GlobalPanel, 2, 2, 1, 1)
-
-        self.horizontalSpacer_5 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.gridLayout_2.addItem(self.horizontalSpacer_5, 2, 0, 1, 2)
+        self.gridLayout_2.addWidget(self.GlobalPanel, 2, 1, 1, 2)
 
 
         self.gridLayout_3.addWidget(self.groupBox, 1, 0, 1, 1)

@@ -3237,6 +3237,9 @@ class ModernMenu(RibbonBar):
             if "toolbars" in Dict["workbenches"][workbenchName] and objPanel.objectName() not in Dict["workbenches"][workbenchName]["toolbars"]:                
                 objPanel.close()
                 continue
+            if objPanel in self.AddedPanels:
+                objPanel.close()
+                continue
             
             # Create a panel and replace the long panel with this one
             newPanel = self.CreatePanel(workbenchName=workbenchName, panelName=objPanel.objectName(), addPanel=False, Dict=Dict, ActivateWorkbench=False)
@@ -3249,7 +3252,7 @@ class ModernMenu(RibbonBar):
             # For some reason, the font of the panel title will be reset after replacing a panel, set its properties again.
             # if newPanel is not None:
             self.setPanelProperties(newPanel)
-            # Update the panel dict            
+            # Update the panel dict   
             dictPanels[title] = newPanel
             # Close the old panel
             objPanel.close()
@@ -3340,7 +3343,7 @@ class ModernMenu(RibbonBar):
             for panel in self.AddedPanels:
                 try:
                     if workbenchName in Dict["newPanels"] and panel.objectName() not in Dict["newPanels"][workbenchName]:                     
-                            panel.deleteLater()
+                        panel.deleteLater()
                 except Exception: # noqa: BLE001, S110
                     pass          
                 try:
@@ -3350,7 +3353,11 @@ class ModernMenu(RibbonBar):
                 try:
                     self.currentCategory().removePanel(panel.objectName())
                 except Exception: # noqa: BLE001, S110
-                    pass   
+                    pass
+                try:
+                    panel.deleteLater()
+                except Exception: # noqa: BLE001, S110
+                    pass
                 else:
                     if Parameters.DEBUG_MODE:
                         StandardFunctions.Print(f"Ribbon UI: a newly added panel ({panel.objectName()}) was not removed during rollback")
@@ -4175,14 +4182,17 @@ class ModernMenu(RibbonBar):
                 position = event.pos()
                 # If the position is within a panel, store the panel name
                 for panelName, panel in self.currentCategory().panels().items():
-                    panelPos = panel.pos()
-                    xMin = panelPos.x()
-                    xMax = xMin + panel.rect().width()
-                    
-                    if position.x() >= xMin and position.x() < xMax:
-                        if self.dropPanelName == "" or self.dropPanelName != panelName:
-                            self.dropPanelName = panelName
-                        # self.dropPanel = panel
+                    try:
+                        panelPos = panel.pos()
+                        xMin = panelPos.x()
+                        xMax = xMin + panel.rect().width()
+                        
+                        if position.x() >= xMin and position.x() < xMax:
+                            if self.dropPanelName == "" or self.dropPanelName != panelName:
+                                self.dropPanelName = panelName
+                            # self.dropPanel = panel
+                    except Exception:
+                        pass
 
             # If the widget is not a panel, continue here
             if type(widget) is not RibbonPanel  and type(widget) is not QListWidget:
@@ -8394,7 +8404,7 @@ class ModernMenu(RibbonBar):
                 return None
         return None
     
-    def CreateNewPanel(self, title):
+    def CreateNewPanel(self, title, addGlobal=False):
         if title == "":
             return
         else: 
@@ -8403,7 +8413,7 @@ class ModernMenu(RibbonBar):
                     StandardFunctions.Mbox(translate("FreeCAD Ribbon", "This panel already exists!"))
                     return
 
-            if self.form.GlobalPanel.isChecked() is False:
+            if addGlobal is False:
                 panel = self.currentCategory().addPanel(f"{title}_newPanel")
                 panel.panelOptionButton().hide()
                 panel.setTitle(title)
@@ -8429,10 +8439,11 @@ class ModernMenu(RibbonBar):
                     if panel.objectName() == f"{title}_newPanel":
                         self.RemovedPanels.remove(panel)
                         panel.close()
-            if self.form.GlobalPanel.isChecked():
+            if addGlobal:
                 panel = None
-                for CategorieName, Category in self.categories().items():
-                    panel = Category.addPanel(f"{title}_newPanel")
+                for CategorieName, Category in self.categories().items():                    
+                    panel = RibbonPanel()                     
+                    # panel = Category.addPanel(f"{title}_newPanel")
                     panel.panelOptionButton().hide()
                     panel.setTitle(title)
                     panel.setObjectName(f"{title}_newPanel")
@@ -8445,14 +8456,17 @@ class ModernMenu(RibbonBar):
                     EnableControl.setFixedWidth(32)
                     EnableControl.setObjectName("EnablePanel")
                     titleLayout.insertWidget(0, EnableControl)
+                        
+                    self.AddedPanels.append(panel)
+                    
+                    if Category.objectName() in self.isWbLoaded:
+                        Category.insertWidget(panel, len(Category.panels().keys()))
                 
                 # Add the new panel to the dict
                 workbenchName = self.currentCategory().objectName()
                 StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", panel.objectName()], endEmpty=True)
                 self.workBenchDict["newPanels"]["Global"][panel.objectName()] = []
-                
-                self.AddedPanels.append(panel)
-                
+                                
                 for panel in self.RemovedPanels:
                     if panel.objectName() == f"{title}_newPanel":
                         self.RemovedPanels.remove(panel)

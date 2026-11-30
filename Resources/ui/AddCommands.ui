@@ -221,25 +221,12 @@
             </property>
            </widget>
           </item>
-          <item row="2" column="2">
+          <item row="2" column="1" colspan="2">
            <widget class="QCheckBox" name="GlobalPanel">
             <property name="text">
              <string>Add to all tabs</string>
             </property>
            </widget>
-          </item>
-          <item row="2" column="0" colspan="2">
-           <spacer name="horizontalSpacer_5">
-            <property name="orientation">
-             <enum>Qt::Orientation::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
           </item>
          </layout>
         </widget>
