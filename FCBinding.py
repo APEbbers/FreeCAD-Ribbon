@@ -27,7 +27,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide.QtGui import (
+from PySide6.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -59,7 +59,7 @@ from PySide.QtGui import (
     QStandardItemModel,
     QStandardItem,
     )
-from PySide.QtWidgets import (
+from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -108,7 +108,7 @@ from PySide.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide.QtCore import (
+from PySide6.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -4443,7 +4443,7 @@ class ModernMenu(RibbonBar):
                         return
             
             # Add buttons to the quickaccess toolbar
-            if self.quickAccessToolBar().underMouse() is True:
+            if self .quickAccessToolBar().underMouse() is True:
                 try:
                     padding = 0
                     # Get the command to be added
@@ -5973,6 +5973,7 @@ class ModernMenu(RibbonBar):
         #
         RestartFC = HelpMenu.addAction(translate("FreeCAD Ribbon", "Restart FreeCAD with logging enabled"))
         RestartFC.setIcon(self.ReturnCommandIcon("Std_RestartInSafeMode"))
+        RestartFC.setToolTip(translate("FreeCAD Ribbon", "Restart FreeCAD with logging enabled. Usefull for debugging purposes."))
         RestartFC.triggered.connect(lambda: StandardFunctions.restart_freecad(True))
         # Get the before action
         beforeAction = None
@@ -5986,6 +5987,7 @@ class ModernMenu(RibbonBar):
         if os.path.exists(os.path.join(App.getUserAppDataDir(), "FreeCAD.log")) and "-l" in args:
             OpenLog = HelpMenu.addAction(translate("FreeCAD Ribbon", "Open log"))
             OpenLog.setIcon(self.ReturnCommandIcon("Std_SceneInspector"))
+            OpenLog.setToolTip(translate("FreeCAD Ribbon", "Opens the logfile for this session."))
             OpenLog.triggered.connect(lambda: StandardFunctions.OpenFile(os.path.join(App.getUserAppDataDir(), "FreeCAD.log")))
             # Get the before action
             beforeAction = None
@@ -8400,33 +8402,61 @@ class ModernMenu(RibbonBar):
                 if key == f"{title}_newPanel":
                     StandardFunctions.Mbox(translate("FreeCAD Ribbon", "This panel already exists!"))
                     return
-            
-            panel = self.currentCategory().addPanel(f"{title}_newPanel")
-            panel.panelOptionButton().hide()
-            panel.setTitle(title)
-            panel.setObjectName(f"{title}_newPanel")
-            self.setPanelProperties(panel)
-            # Add a checkbox to the titlebar. Used for enabling or disabling panels. Default is hidden
-            titleLayout: QHBoxLayout = panel._titleLayout
-            # EnableControl = QCheckBox()
-            EnableControl = Toggle()
-            EnableControl.setChecked(True)                    
-            EnableControl.setFixedWidth(32)
-            EnableControl.setObjectName("EnablePanel")
-            titleLayout.insertWidget(0, EnableControl)
-            
-            # Add the new panel to the dict
-            workbenchName = self.currentCategory().objectName()
-            StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", workbenchName, panel.objectName()], endEmpty=True)
-            self.workBenchDict["newPanels"][workbenchName][panel.objectName()] = []
-            
-            self.AddedPanels.append(panel)
-            
-            for panel in self.RemovedPanels:
-                if panel.objectName() == f"{title}_newPanel":
-                    self.RemovedPanels.remove(panel)
-                    panel.close()
-        
+
+            if self.form.GlobalPanel.isChecked() is False:
+                panel = self.currentCategory().addPanel(f"{title}_newPanel")
+                panel.panelOptionButton().hide()
+                panel.setTitle(title)
+                panel.setObjectName(f"{title}_newPanel")
+                self.setPanelProperties(panel)
+                # Add a checkbox to the titlebar. Used for enabling or disabling panels. Default is hidden
+                titleLayout: QHBoxLayout = panel._titleLayout
+                # EnableControl = QCheckBox()
+                EnableControl = Toggle()
+                EnableControl.setChecked(True)                    
+                EnableControl.setFixedWidth(32)
+                EnableControl.setObjectName("EnablePanel")
+                titleLayout.insertWidget(0, EnableControl)
+                
+                # # Add the new panel to the dict
+                # workbenchName = self.currentCategory().objectName()
+                # StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", workbenchName, panel.objectName()], endEmpty=True)
+                # self.workBenchDict["newPanels"][workbenchName][panel.objectName()] = []
+                
+                self.AddedPanels.append(panel)
+                
+                for panel in self.RemovedPanels:
+                    if panel.objectName() == f"{title}_newPanel":
+                        self.RemovedPanels.remove(panel)
+                        panel.close()
+            if self.form.GlobalPanel.isChecked():
+                panel = None
+                for CategorieName, Category in self.categories().items():
+                    panel = Category.addPanel(f"{title}_newPanel")
+                    panel.panelOptionButton().hide()
+                    panel.setTitle(title)
+                    panel.setObjectName(f"{title}_newPanel")
+                    self.setPanelProperties(panel)
+                    # Add a checkbox to the titlebar. Used for enabling or disabling panels. Default is hidden
+                    titleLayout: QHBoxLayout = panel._titleLayout
+                    # EnableControl = QCheckBox()
+                    EnableControl = Toggle()
+                    EnableControl.setChecked(True)                    
+                    EnableControl.setFixedWidth(32)
+                    EnableControl.setObjectName("EnablePanel")
+                    titleLayout.insertWidget(0, EnableControl)
+                
+                # Add the new panel to the dict
+                workbenchName = self.currentCategory().objectName()
+                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", panel.objectName()], endEmpty=True)
+                self.workBenchDict["newPanels"]["Global"][panel.objectName()] = []
+                
+                self.AddedPanels.append(panel)
+                
+                for panel in self.RemovedPanels:
+                    if panel.objectName() == f"{title}_newPanel":
+                        self.RemovedPanels.remove(panel)
+                        panel.close()
         return
     
     def RemovePanelFromDict(self, panel: RibbonPanel):
