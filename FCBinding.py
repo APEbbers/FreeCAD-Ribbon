@@ -2272,6 +2272,9 @@ class ModernMenu(RibbonBar):
                                     # Add the dict with the tabgroups
                                     Standard_Functions_Ribbon.add_keys_nested_dict(GeneralDict, ["tabGroups"], endEmpty=True)
                                     GeneralDict["tabGroups"] = loadedDict["tabGroups"]
+                                if "newPanels" in loadedDict:
+                                    StandardFunctions.add_keys_nested_dict(WorkbenchDict, ["newPanels", "Global"], endEmpty=True)
+                                    WorkbenchDict["newPanels"]["Global"].update(loadedDict["newPanels"]["Global"])
                         except:
                             if Parameters.DEBUG_MODE is True: 
                                 StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
@@ -2408,6 +2411,9 @@ class ModernMenu(RibbonBar):
                 # Add the dict with the tabgroups
                 Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["tabGroups"], endEmpty=True)
                 generalDict["tabGroups"] = self.workBenchDict["tabGroups"]
+            if "customToolbars" in self.workBenchDict and "Global" in self.workBenchDict["customToolbars"]:
+                    Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["customToolbars", "Global"], endEmpty=True)
+                    generalDict["customToolbars"]["Global"].update(self.workBenchDict["customToolbars"]["Global"])
             # Define a file
             GeneralFile = os.path.join(UserLayoutDir, answer, "General.json")
             # Writing to file
