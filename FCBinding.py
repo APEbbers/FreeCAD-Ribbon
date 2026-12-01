@@ -3220,8 +3220,8 @@ class ModernMenu(RibbonBar):
         with open(Parameters.RIBBON_STRUCTURE_JSON, "r") as file:
             Dict.update(json.load(file))
         
-        # Restore the original panels used with combine panels
-        dictPanels = self.currentCategory().panels()
+        # Restore the original panels
+        dictPanels = self.currentCategory().panels().copy()
         for title, objPanel in dictPanels.items():
             # Test if the panel is not already deleted.
             # This is needed, if a combined panel was added and then removed by clicking cancel
@@ -3253,7 +3253,7 @@ class ModernMenu(RibbonBar):
             # if newPanel is not None:
             self.setPanelProperties(newPanel)
             # Update the panel dict   
-            dictPanels[title] = newPanel
+            self.currentCategory().panels()[title] = newPanel
             # Close the old panel
             objPanel.close()
             
@@ -3280,7 +3280,7 @@ class ModernMenu(RibbonBar):
             titleLayout: QHBoxLayout = newPanel._titleLayout
             EnableControl: Toggle = titleLayout.itemAt(0).widget()
             if EnableControl is not None and EnableControl.isChecked() is False:   # pyright: ignore[reportUnnecessaryComparison]
-                    newPanel.hide()
+                newPanel.hide()
                     
             # if panel titles are hidden, set the height of the dockwidget back as it was
             if Parameters.HIDE_TITLEBAR_FC:
@@ -3366,6 +3366,15 @@ class ModernMenu(RibbonBar):
             if Parameters.DEBUG_MODE is True:
                 StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
             pass
+        
+        # # Check the newPanels for empty panels
+        # tempDict = {}
+        # for workbench in self.ribbonStructure["newPanels"]:
+        #     for panel in self.ribbonStructure["newPanels"][workbench]:
+        #         if type(panel) is list and len(panel) != 0:
+        #             StandardFunctions.add_keys_nested_dict(tempDict, [workbench, panel], endEmpty=True)
+        #             tempDict[workbench][panel] = self.ribbonStructure["newPanels"][workbench][panel]
+        # self.ribbonStructure["newPanels"] = tempDict
         
         # Restore the quickaccess toolbar
         #
@@ -5008,7 +5017,8 @@ class ModernMenu(RibbonBar):
         # Otherwise, the sketcher workbench won;t be loaded properly the first time
         if self.CustomizeEnabled is False: 
             self.buildPanels()
-        if self.CustomizeEnabled and self.SuspendBuildPanels is False:
+        # if self.CustomizeEnabled and self.SuspendBuildPanels is False:
+        if self.CustomizeEnabled:
             self.buildPanels(Dict=self.workBenchDict)
         
         # hide normal toolbars
@@ -6401,7 +6411,7 @@ class ModernMenu(RibbonBar):
                             self.HiddenPanels.append(panel)
                             panel.hide()
 
-        self.isWbLoaded[tabName] = True
+        self.isWbLoaded[workbenchName] = True
         
         # Correct the height of each panel
         for objPanel in self.currentCategory().panels().values():
@@ -6459,13 +6469,6 @@ class ModernMenu(RibbonBar):
         category.setMinimumHeight(self.ReturnRibbonHeight(self.PanelHeightOffset))
         category.setMaximumHeight(self.ReturnRibbonHeight(self.PanelHeightOffset))
 
-        if self.DesignMenuLoaded is True:
-            # Disable the quick toolbar, righttoolbar and application menu
-            self.rightToolBar().setDisabled(True)
-            self.quickAccessToolBar().setDisabled(True)
-            self.applicationOptionButton().setDisabled(True)
-            Gui.updateGui()
-                        
         # # Add a pin button button to the tabBar in the right bottom corner
         layout: QGridLayout = self.currentCategory()._mainLayout   
         # Set the pinbutton when overlay is disabled        
@@ -8385,7 +8388,7 @@ class ModernMenu(RibbonBar):
         # Enable all buttons, so you can access them with a right click
         self.activateButtons()
 
-        if panel._actionsLayout.count() > 1:            
+        if panel._actionsLayout.count() > 1 or self.CustomizeEnabled:            
             return panel
         else:
             try:
@@ -8463,7 +8466,6 @@ class ModernMenu(RibbonBar):
                         Category.insertWidget(panel, len(Category.panels().keys()))
                 
                 # Add the new panel to the dict
-                workbenchName = self.currentCategory().objectName()
                 StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", panel.objectName()], endEmpty=True)
                 self.workBenchDict["newPanels"]["Global"][panel.objectName()] = []
                                 
@@ -9449,6 +9451,13 @@ class ModernMenu(RibbonBar):
                         workbenchDict["workbenches"][WorkBenchName]["toolbars"]["order"] = orderList
                     else:
                         for item in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar].keys():
+                            if "commands" not in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar].keys():
+                                continue
+                            if (
+                                "commands" in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar].keys() 
+                            and len(Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"])  == 0
+                            ):
+                                continue
                             # Filter the orderlist for commands
                             if item == "order":
                                 # Define a new orderlist
@@ -9461,6 +9470,7 @@ class ModernMenu(RibbonBar):
                                 workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["order"] = orderList
                             # Filter the commands
                             if item == "commands":
+
                                 for command in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"].keys():
                                     if command.startswith("Std_Macro"):
                                         # Get the data from the parameters   
@@ -9470,8 +9480,8 @@ class ModernMenu(RibbonBar):
                                             workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"] = StandardFunctions.remove_keys_with_values(workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"], command)
                                     if command is not None and command != "null" and command != "" and command != "qt_toolbutton_menubutton" and "separator" not in command and not command.startswith("Std_Macro"):
                                         StandardFunctions.add_keys_nested_dict(workbenchDict, ["workbenches", WorkBenchName, "toolbars", ToolBar, "commands", command], endEmpty=True)
-                                        workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][command] = Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][command]
-                                    
+                                        workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][command] = Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][command]                                
+                            
                             # add the title 
                             if item == "title":
                                 StandardFunctions.add_keys_nested_dict(workbenchDict, ["workbenches", WorkBenchName, "toolbars", ToolBar, "title"], default="")

@@ -815,7 +815,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
     def on_CreateNewPanel_clicked(self):
         if self.form.PanelTitle.text() != "":
             RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
-            RibbonBar.CreateNewPanel(self.form.PanelTitle.text())
+            RibbonBar.CreateNewPanel(self.form.PanelTitle.text(), True)
         return
     # endregion---------------------------------------------------------------------------------------
     

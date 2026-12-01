@@ -34,6 +34,36 @@
         "Std_Copy",
         "Std_Paste"
     ],
+    "newPanels": {
+        "Global": {
+            "Tools_newPanel": [
+                [
+                    "Std_Measure",
+                    "Standard"
+                ],
+                [
+                    "Std_UnitsCalculator",
+                    "Standard"
+                ],
+                [
+                    "Std_Properties",
+                    "Standard"
+                ],
+                [
+                    "Std_BoxElementSelection",
+                    "Standard"
+                ],
+                [
+                    "Std_BoxSelection",
+                    "Standard"
+                ],
+                [
+                    "Std_WhatsThis",
+                    "Standard"
+                ]
+            ]
+        }
+    },
     "ToolBarStates": {
         "Sketcher": [
             false,
