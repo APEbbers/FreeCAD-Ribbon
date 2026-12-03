@@ -3351,13 +3351,23 @@ class ModernMenu(RibbonBar):
                     if workbenchName in Dict["newPanels"] and panel.objectName() not in Dict["newPanels"][workbenchName]:                     
                         panel.deleteLater()
                 except Exception: # noqa: BLE001, S110
-                    pass          
+                    pass        
                 try:
-                    self.currentCategory().removePanel(panel.title())
+                    for Category in self.categories().keys():
+                        for panelName, panel2 in self.currentCategory().panels().items():
+                            if panelName == panel.title() or panelName == panel.objectName():
+                                panel2.deleteLater()
+                                Category.removePanel(panel.objectName())
                 except Exception: # noqa: BLE001, S110
                     pass  
                 try:
+                    self.currentCategory().panel(panel.objectName()).deleteLater()
                     self.currentCategory().removePanel(panel.objectName())
+                except Exception: # noqa: BLE001, S110
+                    pass
+                try:
+                    self.currentCategory().panel(panel.title()).deleteLater()
+                    self.currentCategory().removePanel(panel.title())
                 except Exception: # noqa: BLE001, S110
                     pass
                 try:
@@ -8491,8 +8501,9 @@ class ModernMenu(RibbonBar):
                     # If the workbench is already loaded, add a panel to the corresponding tab as well.
                     # When the workbench is not loaded yet, the panel will be added during loading of the workbench
                     if Category.objectName() in self.isWbLoaded and f"{title}_newPanel" not in Category.panels().keys():
-                        Category.insertWidget(panel, len(Category.panels().keys()))
-                        Category.panels()[panel.objectName()] = panel
+                        if len(Category.panels().keys()) > 0:
+                            Category.insertWidget(panel, len(Category.panels().keys()))
+                            Category.panels()[panel.objectName()] = panel
                 
                 # Add the new panel to the dict
                 StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", panel.objectName()], endEmpty=True)

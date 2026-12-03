@@ -449,24 +449,12 @@
             false,
             "Bottom"
         ],
-        "Create BOM SketcherWorkbench": [
-            false,
-            "Bottom"
-        ],
         "NxtTesting": [
-            false,
-            "Bottom"
-        ],
-        "Create BOM SMWorkbench": [
             false,
             "Bottom"
         ],
         "NxtMenuToolbar": [
             true,
-            "Bottom"
-        ],
-        "Create BOM FemWorkbench": [
-            false,
             "Bottom"
         ]
     },
