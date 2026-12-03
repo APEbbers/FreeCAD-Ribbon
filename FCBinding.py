@@ -3090,7 +3090,13 @@ class ModernMenu(RibbonBar):
         
         for WorkBench in self.workBenchDict["workbenches"].keys():
             self.ribbonStructure["workbenches"][WorkBench] = self.workBenchDict["workbenches"][WorkBench]
-            
+                  
+        # Check the newPanels for empty panels
+        for workbench in self.ribbonStructure["newPanels"]:
+            for panel in self.ribbonStructure["newPanels"][workbench]:
+                if type(panel) is list and len(panel) == 0:
+                    del self.ribbonStructure["newPanels"][workbench][panel]
+        
         # Store the tab order to FreeCAD
         OrderString = ""
         for i in range(self.tabBar().count()):
@@ -3113,12 +3119,6 @@ class ModernMenu(RibbonBar):
             # Print a message
             StandardFunctions.Print(translate("FreeCAD Ribbon", f"Ribbon UI: Changes are saved for {workbenchName}."))
             json.dump(self.ribbonStructure, outfile, indent=4)
-                
-        # Close the temporary document
-        try:
-            App.closeDocument("Temporary")
-        except Exception:
-            pass
                     
         # Clear the panel lists
         self.HiddenPanels.clear()
@@ -3373,14 +3373,11 @@ class ModernMenu(RibbonBar):
                 StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
             pass
         
-        # # Check the newPanels for empty panels
-        # tempDict = {}
-        # for workbench in self.ribbonStructure["newPanels"]:
-        #     for panel in self.ribbonStructure["newPanels"][workbench]:
-        #         if type(panel) is list and len(panel) != 0:
-        #             StandardFunctions.add_keys_nested_dict(tempDict, [workbench, panel], endEmpty=True)
-        #             tempDict[workbench][panel] = self.ribbonStructure["newPanels"][workbench][panel]
-        # self.ribbonStructure["newPanels"] = tempDict
+        # Check the newPanels for empty panels
+        for workbench in self.ribbonStructure["newPanels"]:
+            for panel in self.ribbonStructure["newPanels"][workbench]:
+                if type(panel) is list and len(panel) == 0:
+                    del self.ribbonStructure["newPanels"][workbench][panel]
         
         # Restore the quickaccess toolbar
         #
@@ -4441,26 +4438,47 @@ class ModernMenu(RibbonBar):
                                                         
                                 # Replace the panel with the new panel
                                 self.currentCategory().replacePanel(panel, newPanel)
+                                
                                 # For some reason, the font of the panel title will be reset after replacing a panel, set its properties again.
                                 self.setPanelProperties(newPanel)
                                 
                                 # Update the dict of the currentCategory with the new panel
                                 self.currentCategory()._panels[panel.objectName()] = newPanel
-
-                                # Close the old panel and the dragindicator
-                                panel.close()
-                                
+                                                                
                                 # Enable all buttons, so you can access them with a right click
                                 self.activateButtons()
                                 
+                                # Accept the event
                                 if event is not None:
                                     event.accept()
+                                    
+                                # Close the old panel
+                                panel.close()     
                                 
+                                # if the panel is a global panel, update it for all workbenches that are already loaded
+                                #
+                                # Update the workingdict first
+                                if title in self.workBenchDict["newPanels"]["Global"]:
+                                    cmdList = self.workBenchDict["newPanels"]["Global"][title]
+                                    cmdList.append([ExtraCommand, workbenchName])
+                                    self.workBenchDict["newPanels"]["Global"][title] = cmdList
+                                # Update the other tabs
+                                for CategoryName, Category in self.categories().items():
+                                    if Category.objectName() in self.isWbLoaded and title in Category.panels().keys() and Category.title() != self.currentCategory().title():
+                                        objPanel = Category.panel(title)
+                                        # Create a new panel with the extra command
+                                        newPanel = self.CreatePanel(Category.objectName(), title, addPanel=False, Dict=self.workBenchDict, UpdateDict=False, ignoreColumnLimit=True,showEnableControl=True, enableSeparator=True, ExtraCommand=ExtraCommand, ActivateButtons=True)                              
+                                        # Replace the old panel with the new panel
+                                        Category.replacePanel(objPanel, newPanel)
+                                        Category.panels()[title] = newPanel
+                                        # Close the old panel
+                                        objPanel.close()
+                                        # Print a message
+                                        StandardFunctions.Print(translate( "FreeCAD Ribbon", f"RibbonUI: {title} is updated for {Category.title()}"))
+                                
+                                # Clear the variables                                                                                                
                                 self.dropPanelName = ""
                                 self.dropPanel.close()
-                                
-                                # # If toolbars are renamed (Char cases only), update the dict
-                                # self.CleanRibbonStructure(self.workBenchDict, WriteRibbonStructure=False, skipIdCheck=True)
                                 return
                 except Exception as e:
                     if Parameters.DEBUG_MODE:
@@ -8418,11 +8436,13 @@ class ModernMenu(RibbonBar):
             return
         else: 
             for key in self.currentCategory().panels().keys():
-                if key == f"{title}_newPanel":
+                if key == f"{title}_newPanel" and addGlobal is False:
                     StandardFunctions.Mbox(translate("FreeCAD Ribbon", "This panel already exists!"))
                     return
 
+            # If it is not a panel ment for all tabs, go here
             if addGlobal is False:
+                # Create a panel by addingg it
                 panel = self.currentCategory().addPanel(f"{title}_newPanel")
                 panel.panelOptionButton().hide()
                 panel.setTitle(title)
@@ -8437,22 +8457,21 @@ class ModernMenu(RibbonBar):
                 EnableControl.setObjectName("EnablePanel")
                 titleLayout.insertWidget(0, EnableControl)
                 
-                # # Add the new panel to the dict
-                # workbenchName = self.currentCategory().objectName()
-                # StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", workbenchName, panel.objectName()], endEmpty=True)
-                # self.workBenchDict["newPanels"][workbenchName][panel.objectName()] = []
-                
+                # Add the panels to the lest with newly added panels                
                 self.AddedPanels.append(panel)
                 
+                # Close any panel that is removed
                 for panel in self.RemovedPanels:
                     if panel.objectName() == f"{title}_newPanel":
                         self.RemovedPanels.remove(panel)
                         panel.close()
+            # If it is a panel ment for all tabs, go here
             if addGlobal:
                 panel = None
-                for CategorieName, Category in self.categories().items():                    
+                # Go through all tabs
+                for CategoryName, Category in self.categories().items():                    
+                    # Create a new empty panel
                     panel = RibbonPanel()                     
-                    # panel = Category.addPanel(f"{title}_newPanel")
                     panel.panelOptionButton().hide()
                     panel.setTitle(title)
                     panel.setObjectName(f"{title}_newPanel")
@@ -8465,16 +8484,21 @@ class ModernMenu(RibbonBar):
                     EnableControl.setFixedWidth(32)
                     EnableControl.setObjectName("EnablePanel")
                     titleLayout.insertWidget(0, EnableControl)
-                        
+                    
+                    # Add the panels to the lest with newly added panels 
                     self.AddedPanels.append(panel)
                     
-                    if Category.objectName() in self.isWbLoaded:
+                    # If the workbench is already loaded, add a panel to the corresponding tab as well.
+                    # When the workbench is not loaded yet, the panel will be added during loading of the workbench
+                    if Category.objectName() in self.isWbLoaded and f"{title}_newPanel" not in Category.panels().keys():
                         Category.insertWidget(panel, len(Category.panels().keys()))
+                        Category.panels()[panel.objectName()] = panel
                 
                 # Add the new panel to the dict
                 StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", panel.objectName()], endEmpty=True)
                 self.workBenchDict["newPanels"]["Global"][panel.objectName()] = []
-                                
+                
+                # Close any panel that is removed           
                 for panel in self.RemovedPanels:
                     if panel.objectName() == f"{title}_newPanel":
                         self.RemovedPanels.remove(panel)
@@ -8658,8 +8682,7 @@ class ModernMenu(RibbonBar):
         OptionButton.setFixedSize(Parameters.ICON_SIZE_SMALL, self.RibbonOffset+QFontMetrics(Font).tightBoundingRect(panel.title()).height())
         # # Set the size policy to fixed. Otherwise resizing is not working properly
         panel.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
-        
-        
+
         return
     
     def PopulateOverflowMenu(self, panel: RibbonPanel, ButtonList: list):
