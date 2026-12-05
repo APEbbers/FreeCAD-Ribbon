@@ -531,6 +531,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         self.form.MacroList.itemClicked.connect(self.MacroListItem_clicked)
         self.form.BrowseIcons.clicked.connect(self.BrowseMacroIcon)
         self.form.RemoveButton.clicked.connect(self.removeMacroButton)
+        self.form.SelectMacro.currentTextChanged.connect(self.selectMacro)
                 
         # --- Form controls ------------------
         #
@@ -1581,7 +1582,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
 
     # endregion---------------------------------------------------------------------------------------
     
-    # Macro commands ---------------------------------------------------------------------------------
+    # region Macro commands --------------------------------------------------------------------------
     def LoadMacroButtons(self):
         preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
         ListMacroButtons = preferences.GetGroups()
@@ -1605,17 +1606,19 @@ class LoadDialog(AddCommands_ui.Ui_Form):
     
     def LoadMacroLists(self):
         MacroList = []
-        MacroDirSystem = App.getUserMacroDir()        
+        MacroDirSystem = App.getUserMacroDir(True)        
         for root, dirs, files in os.walk(MacroDirSystem):
             for file in files:
-                MacroList.append(os.path.join(MacroDirSystem, file))
+                if file.lower().endswith("fcmacro"):
+                    MacroList.append(os.path.join(MacroDirSystem, file))
 
         preferences = App.ParamGet("User parameter:BaseApp/Preferences/Macro/")
         MacroDirUser = preferences.GetString("MacroPath")
         if os.path.exists(MacroDirUser):
             for root, dirs, files in os.walk(MacroDirUser):
                 for file in files:
-                    MacroList.append(os.path.join(MacroDirUser, file))
+                    if file.lower().endswith("fcmacro"):
+                        MacroList.append(os.path.join(MacroDirUser, file))
         
         # Add an empty item
         self.form.SelectMacro.addItem("")
@@ -1633,8 +1636,24 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         # Set the number of rows
         NoRows = 6
         TableWidget.setRowCount(NoRows)
+        # Get a list of macro icons
+        MacroIcons = []
+        MacroDirSystem = App.getUserMacroDir(True)        
+        for root, dirs, files in os.walk(MacroDirSystem):
+            for file in files:
+                listExtensions = [
+                    "png",
+                    "jpg",
+                    "jpeg",
+                    "svg"
+                ]
+                for extension in listExtensions:
+                    if file.lower().endswith(extension):
+                        pixMap = QPixmap(os.path.join(MacroDirSystem ,file))
+                        icon = QIcon(pixMap)
+                        MacroIcons.append([file, icon])
         # Set the amount of columns       
-        NoColumns = round(len(self.List_CommandIcons) / NoRows)
+        NoColumns = round((len(self.List_CommandIcons) + len(MacroIcons)) / NoRows)
         TableWidget.setColumnCount(NoColumns)
         TableWidget.setStyleSheet("""QToolTip {
                     background-color: #FFFFE1;
@@ -1644,10 +1663,10 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                     }""")
         TableWidget.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         TableWidget.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        
-        
+
         # Create a shadowlist to store processed items
-        shadowList = []        
+        shadowList_Commands = []        
+        shadowList_Macros = []        
         for i1 in range(TableWidget.rowCount()):
             # Set the row height
             TableWidget.setRowHeight(i1, 32)
@@ -1659,9 +1678,9 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                 icon = QIcon()
                 for item in self.List_CommandIcons:
                     # If not already in the shadow list, continue
-                    if item[0] not in shadowList:
+                    if item[0] not in shadowList_Commands:
                         # Add the commandname to the shadow list, so that it will be skipped next time
-                        shadowList.append(item[0])
+                        shadowList_Commands.append(item[0])
                         # Get the icon. If the icon is not empty, add it to a button and at that butten to the QTableWidget
                         icon = self.ReturnCommandIcon(item[0])     
                         if icon is not None and not icon.isNull() and icon.pixmap(64,64).toImage().bytesPerLine() >= 256:
@@ -1671,9 +1690,24 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                             button.setIconSize(QSize(TableWidget.columnWidth(i2), TableWidget.columnWidth(i2)))
                             button.setFixedSize(TableWidget.columnWidth(i2),TableWidget.rowHeight(i1))
                             button.clicked.connect(lambda e, x=icon, y=item[0]: self.TableCellButton_Clicked(x, y))
-                            TableWidget.setCellWidget(i1, i2, button)                            
+                            TableWidget.setCellWidget(i1, i2, button)
                             break
-        
+                        
+                for item in MacroIcons:
+                    if item[0] not in shadowList_Macros:
+                        # Add the filename to the shadow list, so that it will be skipped next time
+                        shadowList_Macros.append(item[0])
+                        # Create a button with the icon
+                        button = QToolButton()
+                        icon = item[1]
+                        button.setIcon(icon)
+                        button.setToolTip(item[0])
+                        button.setIconSize(QSize(TableWidget.columnWidth(i2), TableWidget.columnWidth(i2)))
+                        button.setFixedSize(TableWidget.columnWidth(i2),TableWidget.rowHeight(i1))
+                        button.clicked.connect(lambda e, x=icon, y=item[0]: self.TableCellButton_Clicked(x, y))
+                        TableWidget.setCellWidget(i1, i2, button)
+                        break
+                    
         # Hide empty rows
         for i1 in range(TableWidget.rowCount()):
             # Asume that the row is empty
@@ -1681,7 +1715,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
             # Go through the cells in the row.
             for i2 in range(TableWidget.columnCount()):
                 # Get the cell widget. When the cell widget is not none,
-                # the row is not emppty and remains visible. 
+                # the row is not empty and remains visible. 
                 # This way, only complete empty rows will be hidden 
                 widget = TableWidget.cellWidget(i1, i2)
                 if widget is not None:
@@ -1700,7 +1734,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         self.form.SelectIcon.setIconSize(QSize(TableWidget.columnWidth(0), TableWidget.columnWidth(0)))
         self.form.SelectIcon.setObjectName(commandName)
         return
-    
+        
     def addMacroButton(self):
         if self.isLoaded:
             # Get the filled in data
@@ -1881,6 +1915,40 @@ class LoadDialog(AddCommands_ui.Ui_Form):
             self.form.SelectIcon.setIcon(QIcon())
         return
     
+    def selectMacro(self):
+        macro = self.form.SelectMacro.currentText()
+        pixMap = ""
+        pixMapPath = ""
+        icon =None
+        MacroDirSystem = App.getUserMacroDir(True)        
+        for root, dirs, files in os.walk(MacroDirSystem):
+            for file in files:
+                listExtensions = [
+                    "png",
+                    "jpg",
+                    "jpeg",
+                    "svg"
+                ]
+                if file.split(".")[0].lower() in macro.lower() and file.endswith("manifest"):
+                    Lines = []
+                    with open(os.path.join(MacroDirSystem, file), "r") as textFile:
+                        Lines = json.load(textFile)
+                        for line in Lines:
+                            if line.rsplit(".", 1)[1].lower() in listExtensions:
+                                pixMap = QPixmap(line)
+                                pixMapPath = line
+                                icon = QIcon(pixMap)
+                if icon is None:
+                    if file.rsplit(".", 1)[0].lower() == macro.rsplit(".", 1)[0].lower() and file.rsplit(".", 1)[1].lower() in listExtensions:
+                        pixMap = QPixmap(os.path.join(MacroDirSystem ,file))
+                        pixMapPath = os.path.join(MacroDirSystem ,file)
+                        icon = QIcon(pixMap)
+        if icon is not None and icon.isNull() is False:
+            self.form.SelectIcon.setIcon(icon)
+            self.form.SelectIcon.setObjectName(pixMapPath)
+        return
+        
+    
     def MacroListItem_clicked(self, e):
         if type(e) == QListWidgetItem and self.isLoaded:         
             # Get the data from the parameters   
@@ -1907,7 +1975,19 @@ class LoadDialog(AddCommands_ui.Ui_Form):
             self.form.SetWhatIsThis.setText(whatsThis)
             self.form.SetShortcut.setText(shortcut)
             # Set the icon
-            icon = self.ReturnCommandIcon(e.data(Qt.ItemDataRole.UserRole))
+            pixMap = ""
+            MacroDirSystem = App.getUserMacroDir(True)        
+            for root, dirs, files in os.walk(MacroDirSystem):
+                for file in files:
+                    listExtensions = [
+                            "png",
+                            "jpg",
+                            "jpeg",
+                            "svg"
+                        ]
+                    if file.rsplit(".", 1)[0].lower() == macro.rsplit(".")[0].lower() and file.rsplit(".", 1)[1] in listExtensions:
+                        pixMap = file                        
+            icon = self.ReturnCommandIcon(e.data(Qt.ItemDataRole.UserRole), pixmap=pixMap)
             if icon is None or (icon is not None and icon.isNull()):
                 icon = QIcon()
                 pixMap = QPixmap(preferences.GetString("Pixmap"))
@@ -1924,7 +2004,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         File = StandardFunctions.GetFileDialog(
             Filter="Pictures (*.png *.svg)",
             parent=self.form,
-            DefaultPath="",
+            DefaultPath=App.getUserMacroDir(True),
             SaveAs=False,
         )
         if File is not None and File != "" and os.path.isfile(File):
