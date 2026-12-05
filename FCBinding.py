@@ -1339,6 +1339,11 @@ class ModernMenu(RibbonBar):
         for workbenchName in Gui.listWorkbenches():
             WorkbenchList.append(workbenchName)
         self.ribbonStructure["tabGroups"]["All"] = WorkbenchList
+        # Writing to ribbonStructure.json
+        JsonFile = Parameters.RIBBON_STRUCTURE_JSON
+        with open(JsonFile, "w") as outfile:
+            json.dump(self.ribbonStructure, outfile, indent=4) 
+        
         # Set the last used tabGroup active
         self._titleWidget.findChild(QComboBox, "GroupBox").setCurrentText(Parameters.CURRENT_TABGROUP)
         self.on_Group_Changed(Parameters.CURRENT_TABGROUP)
@@ -1974,8 +1979,11 @@ class ModernMenu(RibbonBar):
                     if "tabGroups" in self.ribbonStructure and GroupName in self.ribbonStructure["tabGroups"]:
                         if WorkbenchName != "NoneWorkbench" and WorkbenchName in self.ribbonStructure["tabGroups"][GroupName]:
                             menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
-                    if "tabGroups" not in self.ribbonStructure and WorkbenchName != "NoneWorkbench":
+                    elif "tabGroups" not in self.ribbonStructure and WorkbenchName != "NoneWorkbench":
                         menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
+                    else:
+                        menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
+                        
                         
                 SetTabAct = self.contextMenu.addMenu(menu)
                 SetTabAct.setText(translate("FreeCAD Ribbon", "Show/hide tabs..."))
@@ -4029,7 +4037,9 @@ class ModernMenu(RibbonBar):
         Action.toggled.connect(lambda e: self.HandleTab(WorkbenchName, e))   
         return Action
     
-    def HandleTab(self, workbenchName, Checked = False, Dict = ribbonStructure):   
+    def HandleTab(self, workbenchName, Checked = False, Dict: dict = {}):   
+        if bool(Dict) is False:
+            Dict = self.ribbonStructure
         if self.CustomizeEnabled: 
             Dict = self.workBenchDict    
         for i in range(self.tabBar().count()):
@@ -6155,6 +6165,7 @@ class ModernMenu(RibbonBar):
                         else:
                             Action.setChecked(False)
                 except Exception:
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
                     pass
 
         return Action 
