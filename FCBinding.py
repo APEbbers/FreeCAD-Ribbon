@@ -2852,7 +2852,10 @@ class ModernMenu(RibbonBar):
         return
     
     def on_ApplyClicked(self):
+        # Run the ok function without closing the dialog
         self.on_Ok_Clicked(CloseDialog=False)
+        # Set OkClicked to false. otherwise the custom enviromemnt won't be closed properly
+        self.OkClicked = False
         return
     
     def on_Ok_Clicked(self, workbenchName = "", CloseDialog = True):
