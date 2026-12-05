@@ -1944,16 +1944,13 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         with QScopedCursorOverride():
             # Get the ribbon
             RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")    
-            # Go throug the customized categories and rollback any changes  
-            for category in RibbonBar.CustomizedCategories:
-                RibbonBar.setCurrentCategory(category)
-                RibbonBar.on_Cancel_Clicked()
-            # If there is no changes, just go through the protocol to properly close the customize enviroment
-            if len(RibbonBar.CustomizedCategories) == 0:
-                RibbonBar.on_Cancel_Clicked()
-            # Clear the lists
+            # # Go throug the customized categories and rollback any changes  
+            RibbonBar.handleContextMenuAction("Cancel")
+            # # Clear the lists
             RibbonBar.CustomizedCategories.clear()
             RibbonBar.CancelClicked.clear()
+            # Close the form
+            self.form.close()
         return
         
     def on_Ok_Clicked(self):
@@ -1961,12 +1958,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
             # Get the ribbon
             RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
             # Go throug the customized categories and rollback any changes 
-            for category in RibbonBar.CustomizedCategories:
-                RibbonBar.setCurrentCategory(category) 
-                RibbonBar.on_Ok_Clicked()
-            # If there is no changes, just go through the protocol to properly close the customize enviroment
-            if len(RibbonBar.CustomizedCategories) == 0:
-                RibbonBar.on_Ok_Clicked()
+            RibbonBar.handleContextMenuAction("Start")
             # Clear the lists
             RibbonBar.CustomizedCategories.clear()
         return
@@ -3167,7 +3159,9 @@ class EventInspector_Ribbon_2(QObject):
             if DockWidget is None:   
                 if LoadDialog.DialogClosed is False:        
                     try:          
+                        # RibbonBar.workBenchDict = RibbonBar.ribbonStructure
                         RibbonBar.on_Cancel_Clicked()
+                        # RibbonBar.handleContextMenuAction("Cancel")
                         # LoadDialog.DialogClosed = True
                     except Exception:
                         pass

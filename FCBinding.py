@@ -2533,29 +2533,23 @@ class ModernMenu(RibbonBar):
                 return
 
         if action == "Cancel":
-            # Restore the ribbonstructure
-            # read ribbon structure from JSON file
-            Dict = {}
-            with open(Parameters.RIBBON_STRUCTURE_JSON, "r") as file:
-                Dict.update(json.load(file))
-            self.ribbonStructure = Dict
-            
+            # Roll all changes back
             for category in self.CustomizedCategories:
-                self.setCurrentCategory(category)
+                self.setCurrentCategory(category)        
                 self.on_Cancel_Clicked()
             if len(self.CustomizedCategories) == 0:
                 self.on_Cancel_Clicked()
-                
+            
+            # Clear the lists
             self.CustomizedCategories.clear()
             self.OriginalPanelsToRemove.clear()
             self.CustomPanelsToRestore.clear()                        
-            self.CancelClicked.clear()
-        
-            # Clear the workbench dict
-            self.workBenchDict.clear()
-            
+            self.CancelClicked.clear()                    
+            # Remove the eventFilter for the wayland patch
             self.removeEventFilter(self.findChild(EventInspector_Patch_1))
-            
+
+            # Clear the workbench dict
+            self.workBenchDict.clear()            
         return
     
     def on_Customize_Clicked(self):
@@ -3070,7 +3064,7 @@ class ModernMenu(RibbonBar):
                     # Make sure to set the tab visible
                     self.tabBar().setTabVisible(i, True)        
         
-        self.UpdateToolBar_Keys(WorkBenchName=workbenchName, Dict=self.workBenchDict, skipIdCheck=True)
+        # self.UpdateToolBar_Keys(WorkBenchName=workbenchName, Dict=self.workBenchDict, skipIdCheck=True)
         
         # update the ribbonstructure before writing it to disk
         if "quickAccessCommands" in self.workBenchDict:
@@ -3313,9 +3307,9 @@ class ModernMenu(RibbonBar):
                 self.tabBar().setTabButton(i, QTabBar.ButtonPosition.RightSide, None)
 
         # Restore closed panels
-        for panel in self.RemovedPanels:
+        for addedPanel in self.RemovedPanels:
             try:
-                panel.show()
+                addedPanel.show()
             except:  # noqa: E722
                 if Parameters.DEBUG_MODE is True:
                     StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
@@ -3324,14 +3318,14 @@ class ModernMenu(RibbonBar):
         # Restore any custom panel
         # Get the custom panels and add them to the list of toolbars
         try:
-            for panel in self.CustomPanelsToRestore:
+            for addedPanel in self.CustomPanelsToRestore:
                 # Show the panel again
                 try:
-                    panel.show()
+                    addedPanel.show()
                 except Exception: # noqa: BLE001, S110
                     pass
                 # Check the customtoolbar dict for panels that were replaced by this panel and should be closed
-                for command, toolbar in Dict["customToolbars"][workbenchName][panel.objectName()]["commands"].items():
+                for command, toolbar in Dict["customToolbars"][workbenchName][addedPanel.objectName()]["commands"].items():
                     for panelName, panelObject in  self.currentCategory().panels().items():
                         if panelObject.title() == toolbar or panelObject.objectName() == toolbar:
                             panelObject.close()
@@ -3345,49 +3339,49 @@ class ModernMenu(RibbonBar):
             pass
         
         # Remove any newly added panels
-        try:    
-            for panel in self.AddedPanels:
-                try:
-                    if workbenchName in Dict["newPanels"] and panel.objectName() not in Dict["newPanels"][workbenchName]:                     
-                        panel.deleteLater()
+        try:
+            for addedPanel in self.AddedPanels:
+                addedPanel.close()
+                addedPanel.deleteLater()
+                self.AddedPanels.remove(addedPanel)
+                try:                
+                    self.currentCategory().removeWidget(addedPanel)
+                    del self.currentCategory().panels()[addedPanel.objectName()]
                 except Exception: # noqa: BLE001, S110
-                    pass        
-                try:
-                    for Category in self.categories().keys():
-                        for panelName, panel2 in self.currentCategory().panels().items():
-                            if panelName == panel.title() or panelName == panel.objectName():
-                                panel2.deleteLater()
-                                Category.removePanel(panel.objectName())
-                except Exception: # noqa: BLE001, S110
-                    pass  
-                try:
-                    self.currentCategory().panel(panel.objectName()).deleteLater()
-                    self.currentCategory().removePanel(panel.objectName())
-                except Exception: # noqa: BLE001, S110
-                    pass
-                try:
-                    self.currentCategory().panel(panel.title()).deleteLater()
-                    self.currentCategory().removePanel(panel.title())
-                except Exception: # noqa: BLE001, S110
-                    pass
-                try:
-                    panel.deleteLater()
-                except Exception: # noqa: BLE001, S110
-                    pass
+                    if Parameters.DEBUG_MODE is True:
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    pass              
                 else:
                     if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI: a newly added panel ({panel.objectName()}) was not removed during rollback")
-                    
+                        StandardFunctions.Print(f"Ribbon UI: a newly added panel ({addedPanel.objectName()}) was not removed during rollback")
+                try:                
+                    Dict["newPanels"][workbenchName] = StandardFunctions.remove_keys_with_values(Dict["newPanels"][workbenchName], addedPanel.objectName())
+                except Exception: # noqa: BLE001, S110
+                    if Parameters.DEBUG_MODE is True:
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    pass       
+                try:                
+                    Dict["newPanels"]["Global"] = StandardFunctions.remove_keys_with_values(Dict["newPanels"]["Global"], addedPanel.objectName())                    
+                except Exception: # noqa: BLE001, S110
+                    if Parameters.DEBUG_MODE is True:
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    pass                         
+                try:
+                    Dict["workbenches"][workbenchName]["toolbars"] = StandardFunctions.remove_keys_with_values(Dict["workbenches"][workbenchName]["toolbars"], addedPanel.objectName())
+                except Exception:                    
+                    if Parameters.DEBUG_MODE is True:
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    pass
         except:  # noqa: E722
             if Parameters.DEBUG_MODE is True:
                 StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
-            pass
+            pass  
         
         # Check the newPanels for empty panels
-        for workbench in self.ribbonStructure["newPanels"]:
-            for panel in self.ribbonStructure["newPanels"][workbench]:
-                if type(panel) is list and len(panel) == 0:
-                    del self.ribbonStructure["newPanels"][workbench][panel]
+        for workbench in Dict["newPanels"]:
+            for addedPanel in Dict["newPanels"][workbench]:
+                if type(addedPanel) is list and len(addedPanel) == 0:
+                    Dict["newPanels"][workbench] = StandardFunctions.remove_keys_with_values(Dict["newPanels"][workbenchName], addedPanel)
         
         # Restore the quickaccess toolbar
         #
@@ -3435,26 +3429,26 @@ class ModernMenu(RibbonBar):
         for i in range(self.tabBar().count()):
             workbenchName_tab = self.tabBar().tabData(i)
             
-            if workbenchName_tab in self.workBenchDict["workbenches"]:  # noqa: SIM102
+            if "workbenches" in Dict and  workbenchName_tab in Dict["workbenches"]:  # noqa: SIM102
                 # Add the command if they don't exist
-                Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName_tab, "Enabled"], True)
+                Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["workbenches", workbenchName_tab, "Enabled"], True)
                 
-                if "Enabled" in self.workBenchDict["workbenches"][workbenchName_tab]:  # noqa: SIM102
+                if "Enabled" in Dict["workbenches"][workbenchName_tab]:  # noqa: SIM102
                     if self.tabBar().isTabEnabled(i):                        
                         # Set the state
-                        self.workBenchDict["workbenches"][workbenchName_tab]["Enabled"] = True
+                        Dict["workbenches"][workbenchName_tab]["Enabled"] = True
                         # Make sure to set the tab visible
                         self.tabBar().setTabVisible(i, True)  
                     else:
-                        self.workBenchDict["workbenches"][workbenchName_tab]["Enabled"] = False
+                        Dict["workbenches"][workbenchName_tab]["Enabled"] = False
                         # Make sure to set the tab hidden
                         self.tabBar().setTabEnabled(i, True)
                         self.tabBar().setTabVisible(i, False)
                 # If enabled is not present, set the tab always visible
                 else:
                     # Make sure to set the tab visible
-                    self.tabBar().setTabVisible(i, True)        
-        
+                    self.tabBar().setTabVisible(i, True)       
+
         # Gui.updateGui()
         # Make sure that the tooltip has the correct color settings
         styleSheet = self.tabBar().styleSheet()
@@ -3468,10 +3462,7 @@ class ModernMenu(RibbonBar):
         # Print a message
         StandardFunctions.Print(translate("FreeCAD Ribbon", f"Ribbon UI: Changes are rolled back for {workbenchName}"))
                 
-        # Activate the stored category when the customise enviroment was started
-        # self.setCurrentCategory(self.CurrentCategoryToRestore)
         self.hideClassicToolbars()
-
         return
         
     def on_ButtonStyle_Clicked(self, panel: RibbonPanel, ButtonWidget: CustomControls, ButtonStyleWidget: ComboBoxAction):     
@@ -4292,7 +4283,6 @@ class ModernMenu(RibbonBar):
 
                 if type(parent) is QToolBar and parent.objectName() == "quickAccessToolBar":
                     # Get the relative position of the cursor
-                    # point = QPoint(event.pos().x() + widget.width(), event.pos().y())
                     point = QPoint(event.pos().x(), event.pos().y())
                     buttonPos = QuickAccessToolBar.mapTo(QuickAccessToolBar ,point)
                     # Get the button
@@ -4355,10 +4345,6 @@ class ModernMenu(RibbonBar):
         if type(widget) is RibbonNormalCategory:
             self.SuspendBuildPanels = False
             self.buildPanels(self.workBenchDict)
-             
-            # Restore the cursor
-            # QApplication.restoreOverrideCursor()
-            # QApplication.restoreOverrideCursor()
             return
         
         # Define a parent
@@ -4474,7 +4460,7 @@ class ModernMenu(RibbonBar):
                                     self.workBenchDict["newPanels"]["Global"][title] = cmdList
                                 # Update the other tabs
                                 for CategoryName, Category in self.categories().items():
-                                    if Category.objectName() in self.isWbLoaded and title in Category.panels().keys() and Category.title() != self.currentCategory().title():
+                                    if Category.objectName() in self.isWbLoaded and len(Category.panels().keys()) > 0 and title in Category.panels().keys() and Category.title() != self.currentCategory().title():
                                         objPanel = Category.panel(title)
                                         # Create a new panel with the extra command
                                         newPanel = self.CreatePanel(Category.objectName(), title, addPanel=False, Dict=self.workBenchDict, UpdateDict=False, ignoreColumnLimit=True,showEnableControl=True, enableSeparator=True, ExtraCommand=ExtraCommand, ActivateButtons=True)                              
@@ -4484,7 +4470,7 @@ class ModernMenu(RibbonBar):
                                         # Close the old panel
                                         objPanel.close()
                                         # Print a message
-                                        StandardFunctions.Print(translate( "FreeCAD Ribbon", f"RibbonUI: {title} is updated for {Category.title()}"))
+                                        StandardFunctions.Print(translate( "FreeCAD Ribbon", f"RibbonUI: {title} is updated for {CategoryName}"))
                                 
                                 # Clear the variables                                                                                                
                                 self.dropPanelName = ""
@@ -4959,12 +4945,8 @@ class ModernMenu(RibbonBar):
             # activate selected workbench
             tabName = tabName.replace("&", "")
             if self.wbNameMapping[tabName] is not None and self.SuspendBuildPanels is False:                
-            # if self.wbNameMapping[tabName] is not None:   
                 WorkBenchName = self.wbNameMapping[tabName]
-                Dict = self.ribbonStructure
-                if self.CustomizeEnabled:
-                    Dict = self.workBenchDict
-                self.UpdateToolBar_Keys(WorkBenchName=WorkBenchName, Dict=Dict, skipIdCheck=self.CustomizeEnabled)               
+                Gui.activateWorkbench(WorkBenchName)
 
             if tabActivated is True:
                 self.onWbActivated()
@@ -5046,13 +5028,18 @@ class ModernMenu(RibbonBar):
         # switch tab if necessary
         if self.CustomizeEnabled is False: 
             self.updateCurrentTab()
+            
+        # Temporarily fix for issue were removed global panels keep being present 
+        # due to not correct updated ribbonStructure
+        with open(Parameters.RIBBON_STRUCTURE_JSON, "r") as file:
+            self.ribbonStructure = json.load(file)
 
         # create panels. Do this after updateCurrentTab.
         # Otherwise, the sketcher workbench won;t be loaded properly the first time
         if self.CustomizeEnabled is False: 
-            self.buildPanels()
+            self.buildPanels()            
         # if self.CustomizeEnabled and self.SuspendBuildPanels is False:
-        if self.CustomizeEnabled:
+        if self.CustomizeEnabled is True:
             self.buildPanels(Dict=self.workBenchDict)
         
         # hide normal toolbars
@@ -6326,7 +6313,7 @@ class ModernMenu(RibbonBar):
             pass
         if workbenchName is None or workbenchName == "":
             return
-
+        
         # # check if the panel is already loaded. If so exit this function        
         # if tabName in self.isWbLoaded and (self.isWbLoaded[tabName] or tabName == ""):
         #     return
@@ -6419,31 +6406,42 @@ class ModernMenu(RibbonBar):
             pass
                    
         for toolbar in ListToolbars:
+            # Make sure that a old newPanel is not added
+            if "newPanels" in Dict and "_newPanel" in toolbar:
+                skip = True
+                if "Global" in Dict["newPanels"] and toolbar in Dict["newPanels"]["Global"]:
+                    skip = False
+                if workbenchName in Dict["newPanels"] and toolbar not in Dict["newPanels"][workbenchName]:
+                    skip = False
+                if skip is True:
+                    continue
+                
             # If the panel must be ignored, skip it   
             Skip = False
-            for ToolbarToIgnore in Dict["ignoredToolbars"]:
-                if toolbar.lower() == ToolbarToIgnore.lower():
-                    Skip = True
-            if toolbar == "" or Skip is True:
-                continue
-            # If the panel already exists, skip it
-            if toolbar in self.currentCategory().panels().keys():
-                continue
-            
-            # Create the panel based on the toolbars
-            panel = self.CreatePanel(workbenchName=workbenchName, panelName=toolbar, addPanel=True, Dict=Dict, UpdateDict=False)
-            if panel is None:
-                if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI:\n{toolbar} resulted in an empty panel", "Warning")
-                continue
-            # Hide the panel if stated in the ribbon structure
-            if workbenchName in Dict["workbenches"] and "toolbars" in Dict["workbenches"][workbenchName]:
-                if panel.objectName() in Dict["workbenches"][workbenchName]["toolbars"]:
-                    if "Enabled" in Dict["workbenches"][workbenchName]["toolbars"][panel.objectName()]:
-                        Enabled = Dict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["Enabled"]
-                        if Enabled is False:
-                            self.HiddenPanels.append(panel)
-                            panel.hide()
+            if "ignoredToolbars" in Dict:
+                for ToolbarToIgnore in Dict["ignoredToolbars"]:
+                    if toolbar.lower() == ToolbarToIgnore.lower():
+                        Skip = True
+                if toolbar == "" or Skip is True:
+                    continue
+                # If the panel already exists, skip it
+                if toolbar in self.currentCategory().panels().keys():
+                    continue
+                
+                # Create the panel based on the toolbars
+                panel = self.CreatePanel(workbenchName=workbenchName, panelName=toolbar, addPanel=True, Dict=Dict, UpdateDict=False)
+                if panel is None:
+                    if Parameters.DEBUG_MODE:
+                        StandardFunctions.Print(f"Ribbon UI:\n{toolbar} resulted in an empty panel", "Warning")
+                    continue
+                # Hide the panel if stated in the ribbon structure
+                if workbenchName in Dict["workbenches"] and "toolbars" in Dict["workbenches"][workbenchName]:
+                    if panel.objectName() in Dict["workbenches"][workbenchName]["toolbars"]:
+                        if "Enabled" in Dict["workbenches"][workbenchName]["toolbars"][panel.objectName()]:
+                            Enabled = Dict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["Enabled"]
+                            if Enabled is False:
+                                self.HiddenPanels.append(panel)
+                                panel.hide()
 
         self.isWbLoaded[workbenchName] = True
         
@@ -7219,7 +7217,7 @@ class ModernMenu(RibbonBar):
             try:
                 # Get the actions and add them one by one
                 Button = QToolButton()
-                QuickAction = self.returnCustomDropDown(CommandName, dict=Dict)                
+                QuickAction = self.returnCustomDropDown(CommandName, Dict=Dict)                
                 menu = QMenu()
                 for action in QuickAction:
                     if len(action) > 0:
@@ -7447,11 +7445,11 @@ class ModernMenu(RibbonBar):
             pass
         return
 
-    def returnCustomDropDown(self, CommandName, dict = ribbonStructure):
+    def returnCustomDropDown(self, CommandName, Dict = ribbonStructure):
         actionList = []
 
         try:
-            for DropDownCommand, Commands in dict["dropdownButtons"].items():
+            for DropDownCommand, Commands in Dict["dropdownButtons"].items():
                 if CommandName == DropDownCommand:
                     for CommandItem in Commands:
                         Command = Gui.Command.get(CommandItem[0])
@@ -7616,7 +7614,13 @@ class ModernMenu(RibbonBar):
                 for command in Dict["customToolbars"][workbenchName][CustomPanel]["commands"]:
                     if Dict["customToolbars"][workbenchName][CustomPanel]["commands"][command] == panelName:                        
                         return
-        
+                    
+        # Make sure that a old newPanel is not added
+        if "newPanels" in Dict and "_newPanel" in panelName:
+            if "Global" in Dict["newPanels"] and panelName not in Dict["newPanels"]["Global"]:
+                if workbenchName in Dict["newPanels"] and panelName not in Dict["newPanels"][workbenchName]:
+                    return
+                
         if UpdateDict is True:
             Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["workbenches", workbenchName, "toolbars"], endEmpty=True)
                
@@ -8477,37 +8481,38 @@ class ModernMenu(RibbonBar):
                         panel.close()
             # If it is a panel ment for all tabs, go here
             if addGlobal:
-                panel = None
                 # Go through all tabs
-                for CategoryName, Category in self.categories().items():                    
-                    # Create a new empty panel
-                    panel = RibbonPanel()                     
-                    panel.panelOptionButton().hide()
-                    panel.setTitle(title)
-                    panel.setObjectName(f"{title}_newPanel")
-                    self.setPanelProperties(panel)
-                    # Add a checkbox to the titlebar. Used for enabling or disabling panels. Default is hidden
-                    titleLayout: QHBoxLayout = panel._titleLayout
-                    # EnableControl = QCheckBox()
-                    EnableControl = Toggle()
-                    EnableControl.setChecked(True)                    
-                    EnableControl.setFixedWidth(32)
-                    EnableControl.setObjectName("EnablePanel")
-                    titleLayout.insertWidget(0, EnableControl)
-                    
-                    # Add the panels to the lest with newly added panels 
-                    self.AddedPanels.append(panel)
+                for CategoryName, Category in self.categories().items():
+                    if Category.objectName() in self.isWbLoaded and f"{title}_newPanel" not in Category.panels().keys() and len(Category.panels().keys()) > 0:                          
+                        # Create a new empty panel
+                        panel = RibbonPanel()                     
+                        panel.panelOptionButton().hide()
+                        panel.setTitle(title)
+                        panel.setObjectName(f"{title}_newPanel")
+                        self.setPanelProperties(panel)
+                        # Add a checkbox to the titlebar. Used for enabling or disabling panels. Default is hidden
+                        titleLayout: QHBoxLayout = panel._titleLayout
+                        # EnableControl = QCheckBox()
+                        EnableControl = Toggle()
+                        EnableControl.setChecked(True)                    
+                        EnableControl.setFixedWidth(32)
+                        EnableControl.setObjectName("EnablePanel")
+                        titleLayout.insertWidget(0, EnableControl)
+                        
+                        # Add the panels to the lest with newly added panels 
+                        self.AddedPanels.append(panel)
                     
                     # If the workbench is already loaded, add a panel to the corresponding tab as well.
                     # When the workbench is not loaded yet, the panel will be added during loading of the workbench
-                    if Category.objectName() in self.isWbLoaded and f"{title}_newPanel" not in Category.panels().keys():
-                        if len(Category.panels().keys()) > 0:
-                            Category.insertWidget(panel, len(Category.panels().keys()))
-                            Category.panels()[panel.objectName()] = panel
+                    # if Category.objectName() in self.isWbLoaded and f"{title}_newPanel" not in Category.panels().keys():
+                        # if len(Category.panels().keys()) > 0:        
+                        # Add the panel
+                        Category.insertWidget(panel, len(Category.panels().keys()))
+                        Category.panels()[panel.objectName()] = panel
                 
                 # Add the new panel to the dict
-                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", panel.objectName()], endEmpty=True)
-                self.workBenchDict["newPanels"]["Global"][panel.objectName()] = []
+                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", f"{title}_newPanel"], endEmpty=True)
+                self.workBenchDict["newPanels"]["Global"][f"{title}_newPanel"] = []
                 
                 # Close any panel that is removed           
                 for panel in self.RemovedPanels:
@@ -9052,7 +9057,7 @@ class ModernMenu(RibbonBar):
             # set the padding for a dropdown button
             padding = self.PaddingRight
             # Get the actions and add them one by one
-            QuickAction = self.returnCustomDropDown(commandName, dict=self.ribbonStructure)
+            QuickAction = self.returnCustomDropDown(commandName, Dict=self.ribbonStructure)
             for action in QuickAction:
                 if len(action) > 0:
                     menu.addAction(action[0])
@@ -9459,7 +9464,7 @@ class ModernMenu(RibbonBar):
             with open(JsonFile, "w") as outfile:
                 json.dump(Dict, outfile, indent=4)
                 
-        return
+        return Dict
     
     def CleanRibbonStructure(self, Dict = ribbonStructure, WorkBenchName = "", WriteRibbonStructure = True, skipIdCheck = False):
         """
@@ -9510,7 +9515,6 @@ class ModernMenu(RibbonBar):
                                 workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["order"] = orderList
                             # Filter the commands
                             if item == "commands":
-
                                 for command in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"].keys():
                                     if command.startswith("Std_Macro"):
                                         # Get the data from the parameters   
@@ -9543,9 +9547,8 @@ class ModernMenu(RibbonBar):
             for WorkBenchName in Dict["workbenches"]:
                 UpdateDict(Dict, WorkBenchName)           
         
+        Dict["workbenches"] = workbenchDict["workbenches"]
         if "workbenches" in workbenchDict and WriteRibbonStructure is True:
-            Dict["workbenches"] = workbenchDict["workbenches"]
-            
             JsonFile = Parameters.RIBBON_STRUCTURE_JSON
             with open(JsonFile, "w") as outfile:
                 json.dump(Dict, outfile, indent=4)
@@ -9934,7 +9937,7 @@ class EventInspector_RibbonUI_1(QObject):
                         if Parameters.DEBUG_MODE:
                             StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
 
-        if event.type() == QEvent.Type.Close:            
+        if event.type() == QEvent.Type.Close:       
             OverlayParam_Top = App.ParamGet("User parameter:BaseApp/MainWindow/DockWindows/OverlayTop")
             String = OverlayParam_Top.GetString("Widgets")
             Parameters_Ribbon.Settings.SetStringSetting("StoredOverlayState", String)
