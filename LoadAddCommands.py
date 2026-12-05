@@ -298,7 +298,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                     if CommandItem[0] == IconItem[0]:
                         isInList = True
                         if Parameters.DEBUG_MODE:
-                            print(f"{CommandItem[0]} already present in the list")
+                            StandardFunctions.Print(f"Ribbon UI: {CommandItem[0]} already present in the list", "Log")
                         break
                     
                 if isInList is False:
@@ -312,14 +312,14 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                 Icon.addPixmap(QPixmap(os.path.join(root, fileName)))
                                 # Print a message when debug mode is enabled
                                 if Parameters.DEBUG_MODE:
-                                    print(f"{fileName} created from resources")
+                                    StandardFunctions.Print(f"Ribbon UI: {fileName} created from resources", "Log")
                     
                     if Icon is None or (Icon is not None and Icon.isNull()):
                         IconName = StandardFunctions.CommandInfoCorrections(CommandItem[0])["pixmap"]      
                         Icon = StandardFunctions.returnQiCons_Commands(CommandItem[0], IconName)
                         # Print a message when debug mode is enabled
                         if Parameters.DEBUG_MODE:
-                            print(f"Icon for {CommandItem[0]} retrieved from FreeCAD")
+                            StandardFunctions.Print(f"Ribbon UI: Icon for {CommandItem[0]} retrieved from FreeCAD", "Log")
                                     
                     # If the Icon is still none or empty, get it from the datafile
                     if Icon is None or (Icon is not None and Icon.isNull()):
@@ -328,7 +328,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                 Icon: QIcon = Serialize_Ribbon.deserializeIcon(IconItem[1])
                                 # Print a message when debug mode is enabled
                                 if Parameters.DEBUG_MODE:
-                                    print(f"Icon for {CommandItem[0]} retrieved from data file")
+                                    StandardFunctions.Print(f"Ribbon UI: Icon for {CommandItem[0]} retrieved from data file", "Log")
                     
                     # Add the icon to the icon list
                     item = [CommandItem[0], Icon]
@@ -2061,9 +2061,9 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                     WorkbenchTitle = Gui.getWorkbench(WorkBenchName).MenuText
                                 else:
                                     WorkbenchTitle = WorkBenchName
-                            except Exception as e:
+                            except Exception:
                                 if Parameters.DEBUG_MODE is True:
-                                    print(e)
+                                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
                                 return
                             try:
                                 if (
@@ -2233,9 +2233,9 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                     WorkbenchTitle = Gui.getWorkbench(
                                         WorkBenchName
                                     ).MenuText
-                                except Exception as e:
+                                except Exception:
                                     if Parameters.DEBUG_MODE is True:
-                                        print(e)
+                                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
                                     return
                                 if (
                                     ListWidget_WorkBenches.currentData(
@@ -2467,7 +2467,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                             
                             # Print a message when debug mode is enabled
                             if Parameters.DEBUG_MODE:
-                                print(f"{fileName} created from resources")
+                                StandardFunctions.Print(f"Ribbon UI: {fileName} created from resources", "Log")
                             return Icon
                         
                         if (str(CommandName).endswith("_ddb") and "dropdownButtons" in RibbonBar.workBenchDict):
@@ -2480,7 +2480,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                     
                                     # Print a message when debug mode is enabled
                                     if Parameters.DEBUG_MODE:
-                                        print(f"{fileName} created from resources")
+                                        StandardFunctions.Print(f"Ribbon UI: {fileName} created from resources", "Log")
                                     return Icon
                                     
                 # If the icon is still empty, try to get it from FreeCAD. This will only work with loaded workbenches.
@@ -2500,7 +2500,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                     self.List_CommandIcons.append(item)
                                     
                                     if Parameters.DEBUG_MODE:
-                                        print(f"Icon for {Commands[0][0]} retrieved from FreeCAD")
+                                        StandardFunctions.Print(f"Ribbon UI: Icon for {Commands[0][0]} retrieved from FreeCAD", "Log")
                                     return Icon
 
                     if Icon is None or (Icon is not None and Icon.isNull()):
@@ -2530,8 +2530,8 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                         )
                                         # Print a message when debug mode is enabled
                                         if Parameters.DEBUG_MODE:
-                                            print(f"Icon for {CommandName} retrieved from data file")
-                                        
+                                            StandardFunctions.Print(f"Ribbon UI: Icon for {CommandName} retrieved from data file", "Log")
+
                                         # Add the icons to open the dialog faster a second time
                                         item = [IconItem[0], Icon]
                                         self.List_CommandIcons.append(item)
@@ -2848,7 +2848,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
 
             except Exception:
                 if Parameters.DEBUG_MODE:
-                    print(f"When loading custom toolbars for {WorkBenchName}, the following error occured:\n{traceback.format_exc()}")
+                    StandardFunctions.Print(f"Ribbon UI: When loading custom toolbars for {WorkBenchName}, the following error occured:\n{traceback.format_exc()}", "Warning")
                 pass
 
         return Toolbars

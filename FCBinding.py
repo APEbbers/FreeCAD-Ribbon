@@ -27,7 +27,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide6.QtGui import (
+from PySide.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -59,7 +59,7 @@ from PySide6.QtGui import (
     QStandardItemModel,
     QStandardItem,
     )
-from PySide6.QtWidgets import (
+from PySide.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -108,7 +108,7 @@ from PySide6.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide6.QtCore import (
+from PySide.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -5036,8 +5036,8 @@ class ModernMenu(RibbonBar):
 
         # create panels. Do this after updateCurrentTab.
         # Otherwise, the sketcher workbench won;t be loaded properly the first time
-        if self.CustomizeEnabled is False: 
-            self.buildPanels()            
+        if self.CustomizeEnabled is False:
+            self.buildPanels(self.ribbonStructure)            
         # if self.CustomizeEnabled and self.SuspendBuildPanels is False:
         if self.CustomizeEnabled is True:
             self.buildPanels(Dict=self.workBenchDict)
@@ -6301,7 +6301,10 @@ class ModernMenu(RibbonBar):
         return
 
     # Build the panels from active workbench
-    def buildPanels(self, Dict=ribbonStructure):
+    def buildPanels(self, Dict: dict):
+        if bool(Dict) is False:
+            Dict = self.ribbonStructure
+        
         # Get the active workbench and get its name
         #
         workbenchTitle = self.tabBar().tabText(self.tabBar().currentIndex())
@@ -6411,7 +6414,7 @@ class ModernMenu(RibbonBar):
                 skip = True
                 if "Global" in Dict["newPanels"] and toolbar in Dict["newPanels"]["Global"]:
                     skip = False
-                if workbenchName in Dict["newPanels"] and toolbar not in Dict["newPanels"][workbenchName]:
+                if workbenchName in Dict["newPanels"] and toolbar in Dict["newPanels"][workbenchName]:
                     skip = False
                 if skip is True:
                     continue
@@ -7020,7 +7023,9 @@ class ModernMenu(RibbonBar):
                     continue
         return ButtonList
 
-    def CreateButtonFromCommand(self, CommandName: str, ActivateWorkBench = True, Dict=ribbonStructure):
+    def CreateButtonFromCommand(self, CommandName: str, ActivateWorkBench = True, Dict: dict = {}):
+        if bool(Dict) is False:
+            Dict = self.ribbonStructure
         if CommandName.endswith("_ddb") is False and "Std_Macro" in CommandName:
             # Get the data from the parameters   
             preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
@@ -7527,7 +7532,9 @@ class ModernMenu(RibbonBar):
                 self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["commands"][CommandName][key] = value       
         return
                       
-    def ReturnPanelTitle(self, panel: RibbonPanel, dict = ribbonStructure, filterOnly = False):
+    def ReturnPanelTitle(self, panel: RibbonPanel, dict: dict = {}, filterOnly = False):
+        if bool(dict) is False:
+            dict = self.ribbonStructure
         workbenchName = self.currentCategory().objectName()
         panelName = panel.objectName()
         # Get the workbenchTitle
@@ -7593,7 +7600,7 @@ class ModernMenu(RibbonBar):
                     workbenchName: str, 
                     panelName: str, 
                     addPanel = True, 
-                    Dict = ribbonStructure, 
+                    Dict: dict = {}, 
                     UpdateDict = False, 
                     ignoreColumnLimit = False, 
                     showEnableControl = False, 
@@ -7605,6 +7612,9 @@ class ModernMenu(RibbonBar):
                     CheckCustomPanels = True
                     ):
 
+        if bool(Dict) is False:
+            Dict = self.ribbonStructure
+        
         if Category is None:
             Category = self.currentCategory()
 
