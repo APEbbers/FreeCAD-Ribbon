@@ -2557,7 +2557,24 @@ class ModernMenu(RibbonBar):
             self.removeEventFilter(self.findChild(EventInspector_Patch_1))
 
             # Clear the workbench dict
-            self.workBenchDict.clear()            
+            self.workBenchDict.clear()   
+            
+            # For some reason, if the first tab is not activated, it will move to the end after closing the dialog
+            # Move it back based on the orderstring
+            OrderString = Parameters.TAB_ORDER
+            orderList = OrderString.split(",")
+            for i in range(self.tabBar().count()):
+                if self.tabBar().tabData(i) == orderList[0]:
+                    self.tabBar().moveTab(i,0)
+                    
+            # Make sure that the tooltip has the correct color settings
+            styleSheet = self.tabBar().styleSheet()
+            self.tabBar().setStyleSheet(styleSheet + """\nQToolTip {
+                        background-color: #FFFFE1;
+                        color: black;
+                        border: black solid 1px;
+                        border-radius: 2px;
+                        }""")
         return
     
     def on_Customize_Clicked(self):
@@ -3051,29 +3068,30 @@ class ModernMenu(RibbonBar):
                 except Exception:
                     pass
 
-        # Set the tab visible or invisible based on checkstate        
-        for i in range(self.tabBar().count()):
-            workbenchName_tab = self.tabBar().tabData(i)
-            
-            if workbenchName_tab in self.workBenchDict["workbenches"]:  # noqa: SIM102
-                # Add the command if they don't exist
-                Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName_tab, "Enabled"], True)
+        # Set the tab visible or invisible based on checkstate only when clicked OK
+        if CloseDialog:
+            for i in range(self.tabBar().count()):
+                workbenchName_tab = self.tabBar().tabData(i)
                 
-                if "Enabled" in self.workBenchDict["workbenches"][workbenchName_tab]:  # noqa: SIM102
-                    if self.tabBar().isTabEnabled(i):                        
-                        # Set the state
-                        self.workBenchDict["workbenches"][workbenchName_tab]["Enabled"] = True
-                        # Make sure to set the tab visible
-                        self.tabBar().setTabVisible(i, True)  
+                if workbenchName_tab in self.workBenchDict["workbenches"]:  # noqa: SIM102
+                    # Add the command if they don't exist
+                    Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName_tab, "Enabled"], True)
+                    
+                    if "Enabled" in self.workBenchDict["workbenches"][workbenchName_tab]:  # noqa: SIM102
+                        if self.tabBar().isTabEnabled(i):                        
+                            # Set the state
+                            self.workBenchDict["workbenches"][workbenchName_tab]["Enabled"] = True
+                            # Make sure to set the tab visible
+                            self.tabBar().setTabVisible(i, True)  
+                        else:
+                            self.workBenchDict["workbenches"][workbenchName_tab]["Enabled"] = False
+                            # Make sure to set the tab hidden
+                            self.tabBar().setTabEnabled(i, True)
+                            self.tabBar().setTabVisible(i, False)
+                    # If enabled is not present, set the tab always visible
                     else:
-                        self.workBenchDict["workbenches"][workbenchName_tab]["Enabled"] = False
-                        # Make sure to set the tab hidden
-                        self.tabBar().setTabEnabled(i, True)
-                        self.tabBar().setTabVisible(i, False)
-                # If enabled is not present, set the tab always visible
-                else:
-                    # Make sure to set the tab visible
-                    self.tabBar().setTabVisible(i, True)        
+                        # Make sure to set the tab visible
+                        self.tabBar().setTabVisible(i, True)        
         
         # self.UpdateToolBar_Keys(WorkBenchName=workbenchName, Dict=self.workBenchDict, skipIdCheck=True)
         
@@ -3314,7 +3332,6 @@ class ModernMenu(RibbonBar):
                 else:
                     # Make sure to set the tab visible
                     self.tabBar().setTabVisible(i, True) 
-
                 self.tabBar().setTabButton(i, QTabBar.ButtonPosition.RightSide, None)
 
         # Restore closed panels
@@ -3443,7 +3460,6 @@ class ModernMenu(RibbonBar):
             if "workbenches" in Dict and  workbenchName_tab in Dict["workbenches"]:  # noqa: SIM102
                 # Add the command if they don't exist
                 Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["workbenches", workbenchName_tab, "Enabled"], True)
-                
                 if "Enabled" in Dict["workbenches"][workbenchName_tab]:  # noqa: SIM102
                     if self.tabBar().isTabEnabled(i):                        
                         # Set the state
