@@ -341,21 +341,25 @@
     "newPanels": {
         "AssemblyWorkbench": {
             "Arrays_newPanel": [
-                [
-                    "Draft_ArrayTools",
-                    "DraftWorkbench"
+               [
+                    "Part_LinkArrayCircular",
+                    "PartWorkbench"
                 ],
                 [
-                    "Draft_OrthoArray",
-                    "DraftWorkbench"
+                    "Part_LinkArrayLinear",
+                    "PartWorkbench"
                 ],
                 [
-                    "Draft_CircularArray",
-                    "DraftWorkbench"
+                    "Part_LinkArrayPath",
+                    "PartWorkbench"
                 ],
                 [
-                    "Draft_Mirror",
-                    "DraftWorkbench"
+                    "Part_LinkArrayPoint",
+                    "PartWorkbench"
+                ],
+                [
+                    "Part_LinkArrayPolar",
+                    "PartWorkbench"
                 ]
             ]
         }

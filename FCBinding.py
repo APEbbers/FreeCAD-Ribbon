@@ -4442,15 +4442,17 @@ class ModernMenu(RibbonBar):
                                 
                             # Define a holder for the Menu Text
                             MenuText = ""
+                            CommandWB = ""
                             for CommandItem in self.List_Commands:
                                 if CommandItem[0] == ExtraCommand:
                                     MenuText = CommandItem[4]
+                                    CommandWB = CommandItem[3]
                                     # Activate the workbench. This is needed because when not loaded, the command won't be saved
                                     try:
                                         def ActivateWB():                                            
-                                            workbench = Gui.getWorkbench(CommandItem[3])
+                                            workbench = Gui.getWorkbench(CommandWB)
                                             while hasattr(workbench, "__Workbench__") is False:
-                                                Gui.activateWorkbench(CommandItem[3])
+                                                Gui.activateWorkbench(CommandWB)
                                         ActivateWB() 
                                     except Exception:
                                         pass
@@ -4521,8 +4523,12 @@ class ModernMenu(RibbonBar):
                                 # Update the workingdict first
                                 if title in self.workBenchDict["newPanels"]["Global"]:
                                     cmdList = self.workBenchDict["newPanels"]["Global"][title]
-                                    cmdList.append([ExtraCommand, workbenchName])
+                                    cmdList.append([ExtraCommand, CommandWB])
                                     self.workBenchDict["newPanels"]["Global"][title] = cmdList
+                                if title in self.workBenchDict["newPanels"][workbenchName]:
+                                    cmdList = self.workBenchDict["newPanels"][workbenchName][title]
+                                    cmdList.append([ExtraCommand, CommandWB])
+                                    self.workBenchDict["newPanels"][workbenchName][title] = cmdList
                                 # Update the other tabs
                                 for CategoryName, Category in self.categories().items():
                                     if Category.objectName() in self.isWbLoaded and len(Category.panels().keys()) > 0 and title in Category.panels().keys() and Category.title() != self.currentCategory().title():
@@ -8568,6 +8574,10 @@ class ModernMenu(RibbonBar):
                 # Add the panels to the lest with newly added panels                
                 self.AddedPanels.append(panel)
                 
+                # Add the new panel to the dict
+                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", self.currentCategory().objectName(), f"{title}_newPanel"], endEmpty=True)
+                self.workBenchDict["newPanels"][self.currentCategory().objectName()][f"{title}_newPanel"] = []
+                
                 # Close any panel that is removed
                 for panel in self.RemovedPanels:
                     if panel.objectName() == f"{title}_newPanel":
@@ -8595,11 +8605,7 @@ class ModernMenu(RibbonBar):
                         
                         # Add the panels to the lest with newly added panels 
                         self.AddedPanels.append(panel)
-                    
-                    # If the workbench is already loaded, add a panel to the corresponding tab as well.
-                    # When the workbench is not loaded yet, the panel will be added during loading of the workbench
-                    # if Category.objectName() in self.isWbLoaded and f"{title}_newPanel" not in Category.panels().keys():
-                        # if len(Category.panels().keys()) > 0:        
+
                         # Add the panel
                         Category.insertWidget(panel, len(Category.panels().keys()))
                         Category.panels()[panel.objectName()] = panel
