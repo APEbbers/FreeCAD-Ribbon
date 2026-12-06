@@ -378,5 +378,31 @@
                 ]
             }
         }
+    },
+    "newPanels": {
+        "PartWorkbench": {
+            "Arrays_newPanel": [
+                [
+                    "Part_LinkArrayCircular",
+                    "PartWorkbench"
+                ],
+                [
+                    "Part_LinkArrayLinear",
+                    "PartWorkbench"
+                ],
+                [
+                    "Part_LinkArrayPath",
+                    "PartWorkbench"
+                ],
+                [
+                    "Part_LinkArrayPoint",
+                    "PartWorkbench"
+                ],
+                [
+                    "Part_LinkArrayPolar",
+                    "PartWorkbench"
+                ]
+            ]
+        }
     }
 }
