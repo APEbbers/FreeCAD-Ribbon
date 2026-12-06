@@ -5573,23 +5573,49 @@ class ModernMenu(RibbonBar):
             switch.setObjectName("bétaSwitch")
             toolTipText = (translate("FreeCAD Ribbon",
         """<b>Béta functions</b><br></br><i>
-        Enables the following experimental functions:
-        - a new customisation enviroment. With this enviroment activated, the following customizations can be done per button:
-            - Enable or disable text.
-            - Set the button size.
-            - Set the button type to:
-                - Small  -> three rows of buttons, text on the right side.
-                - Medium -> two rows of buttons, text on the right side.
-                - Large -> One button row, text below the button.
-            - Reorder the buttons by dragging. Currently only drag within their panels is supported.
-            - Change the text of a button.
-            - Add and remove separators.
-            - Reorder panels by dragging.
-            - Change the title of a panel.
-            
-            To start the customisation enviroment, right click on the ribbon (outside the buttons) and click customize.
-            The customization enviroment is enabled and with a right click on a button, its properties can be changed.
-            Right click on the ribbon agian to save and exit the customisation enviroment.</i>
+        Enables a new customisation enviroment and context menu for the ribbon. 
+        <br></br>The following functions are always present:
+        <ul>
+            <li>Select a predefined layout:</li><ul>
+                <li>Default.(a mix of large, medium and small buttons)</li>
+                <li>Large and medium buttons</li>
+                <li>All medium</li>
+                <li>All small</li>
+                </ul>
+            <li>Select a user layout if present</li>
+            <li>Enable or disable panels.</li>
+            <li>Enable or disable toolbars</li>
+            <li>Enable or disable tabs</li>
+            </ul>
+        <br></br>With the customisation enviroment activated, the following customizations can be done:
+        <ul>            
+            <li>Save your layout as a user layout</li>
+            <li>Import and export layouts</li>
+            <li>Restore a layout from a backup</li>            
+            <li>Reorder tabs by drag.</li>
+            <li>Add tabs to groups. Creates a group if it doesn't exits</li>
+            <li>Enable or disable text for individual buttons.
+            <li>Set the button type to:<ul>
+                <li>Small  -> three rows of buttons, text on the right side.</li>
+                <li>Medium -> two rows of buttons, text on the right side.</li>
+                <li>Large -> One button row, text below the button.</li>
+                </lu>
+            </li>
+            <li>Change the text of a button.</li>
+            <li>Reorder the buttons by dragging. Currently only drag within their panels is supported.</li>            
+            <li>Add and remove separators.</li>
+            <li>Reorder panels by dragging.</li>
+            <li>Change the title of a panel.</li>
+            <li>Add or remove buttons by drag/drop from the dialog</li>
+            <li>Create new panels</li>
+            <li>Combine panels into one new panel</li>
+            <li>Create dropdown buttons</li>
+            <li>Create macro buttons</li>
+        </ul>
+        <br></br>
+        To start the customisation enviroment, right click on the ribbon (outside the buttons) and click customize.
+        The customization enviroment is enabled and with a right click on a button, its properties can be changed.
+        Right click on the ribbon agian to save and exit the customisation enviroment.</i>
         """
         ))
             switch.setToolTip(toolTipText)
