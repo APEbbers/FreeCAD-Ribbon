@@ -2277,6 +2277,9 @@ class ModernMenu(RibbonBar):
                                 if "newPanels" in loadedDict:
                                     StandardFunctions.add_keys_nested_dict(WorkbenchDict, ["newPanels", WorkBenchName], endEmpty=True)
                                     WorkbenchDict["newPanels"][WorkBenchName].update(loadedDict["newPanels"][WorkBenchName])
+                                if "dropdownButtons" in loadedDict:
+                                    StandardFunctions.add_keys_nested_dict(WorkbenchDict, ["dropdownButtons"], endEmpty=True)
+                                    WorkbenchDict["dropdownButtons"].update(loadedDict["dropdownButtons"])
                             if "general" in filename.lower():      
                                 # Add the list with ignored toolbars
                                 if "ignoredToolbars" in loadedDict:
@@ -2346,6 +2349,8 @@ class ModernMenu(RibbonBar):
                 self.ribbonStructure["customToolbars"] = WorkbenchDict["customToolbars"]
             if "newPanels" in self.ribbonStructure and "newPanels" in WorkbenchDict:
                 self.ribbonStructure["newPanels"].update(WorkbenchDict["newPanels"])
+            if "dropdownButtons" in self.ribbonStructure:
+                self.ribbonStructure["dropdownButtons"].update(WorkbenchDict["dropdownButtons"])
             
             # Update the ribbonStructure dict with the temporary GeneralDict
             if "ignoredToolbars" in self.ribbonStructure and "ignoredToolbars" in GeneralDict:
