@@ -337,5 +337,27 @@
                 ]
             }
         }
+    },
+    "newPanels": {
+        "AssemblyWorkbench": {
+            "Arrays_newPanel": [
+                [
+                    "Draft_ArrayTools",
+                    "DraftWorkbench"
+                ],
+                [
+                    "Draft_OrthoArray",
+                    "DraftWorkbench"
+                ],
+                [
+                    "Draft_CircularArray",
+                    "DraftWorkbench"
+                ],
+                [
+                    "Draft_Mirror",
+                    "DraftWorkbench"
+                ]
+            ]
+        }
     }
 }
