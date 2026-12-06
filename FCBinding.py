@@ -4420,18 +4420,26 @@ class ModernMenu(RibbonBar):
                                     i = int(ExtraCommand.split(", ")[1])
                                     action = Command.getAction()[i]
                                     ExtraCommand = action.objectName()
-
+                                
                             # Define a holder for the Menu Text
                             MenuText = ""
-                            ExtraCommand_WB = ""
                             for CommandItem in self.List_Commands:
                                 if CommandItem[0] == ExtraCommand:
                                     MenuText = CommandItem[4]
-                                    ExtraCommand_WB = CommandItem[3]
-                            
+                                    # Activate the workbench. This is needed because when not loaded, the command won't be saved
+                                    try:
+                                        def ActivateWB():                                            
+                                            workbench = Gui.getWorkbench(CommandItem[3])
+                                            while hasattr(workbench, "__Workbench__") is False:
+                                                Gui.activateWorkbench(CommandItem[3])
+                                        ActivateWB() 
+                                    except Exception:
+                                        pass
+                            # Activate workbench for the current tab again
+                            Gui.activateWorkbench(workbenchName)
+                            # Update the MenuText incase it is a custom dropdown button
                             if ExtraCommand.endswith("_ddb"):
                                 MenuText = ExtraCommand.replace("_ddb", "")
-                                ExtraCommand_WB = "General"
                                                 
                             # Get the workbench name and the panel name                  
                             title = panel.objectName()
@@ -4451,15 +4459,15 @@ class ModernMenu(RibbonBar):
                                 OrderList.append(ExtraCommand)
                             self.workBenchDict["workbenches"][workbenchName]["toolbars"][title]["order"] = OrderList
                             # Add the command to the panel in the dict
-                            Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "toolbars", panel.objectName(), "commands", ExtraCommand, "size"], endEmpty=True)
-                            Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "toolbars", panel.objectName(), "commands", ExtraCommand, "text"], endEmpty=True)
-                            Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "toolbars", panel.objectName(), "commands", ExtraCommand, "icon"], endEmpty=True)
-                            Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "toolbars", panel.objectName(), "commands", ExtraCommand, "IsExtra"], endEmpty=True)
+                            Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "toolbars", panel.objectName(), "commands", ExtraCommand, "size"])
+                            Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "toolbars", panel.objectName(), "commands", ExtraCommand, "text"])
+                            Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "toolbars", panel.objectName(), "commands", ExtraCommand, "icon"])
+                            Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "toolbars", panel.objectName(), "commands", ExtraCommand, "IsExtra"])
+                            self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["IsExtra"] = True
                             self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["size"] = Size
                             self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["text"] = MenuText
                             self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["icon"] = ""
-                            self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["IsExtra"] = True
-
+                            
                             # Get the name from  current workbench
                             workbenchName = self.currentCategory().objectName()
                             # Create a new panel with the extra command
@@ -4477,7 +4485,7 @@ class ModernMenu(RibbonBar):
                                 self.setPanelProperties(newPanel)
                                 
                                 # Update the dict of the currentCategory with the new panel
-                                self.currentCategory()._panels[panel.objectName()] = newPanel
+                                self.currentCategory().panels()[panel.objectName()] = newPanel
                                                                 
                                 # Enable all buttons, so you can access them with a right click
                                 self.activateButtons()
@@ -4512,12 +4520,12 @@ class ModernMenu(RibbonBar):
                                 
                                 # Clear the variables                                                                                                
                                 self.dropPanelName = ""
-                                self.dropPanel.close()
-                                return
+                                if self.dropPanel is not None:
+                                    self.dropPanel.close()
                 except Exception as e:
-                    if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
-                        return
+                # if Parameters.DEBUG_MODE:
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    return
             
             # Add buttons to the quickaccess toolbar
             if self .quickAccessToolBar().underMouse() is True:
@@ -5048,7 +5056,7 @@ class ModernMenu(RibbonBar):
                     }""")
 
         # ensure that workbench is already loaded
-        workbench = Gui.activeWorkbench()        
+        workbench = Gui.activeWorkbench()    
         if not hasattr(workbench, "__Workbench__"):
             # XXX for debugging purposes
             if Parameters.DEBUG_MODE is True:
@@ -7062,9 +7070,7 @@ class ModernMenu(RibbonBar):
                     continue
         return ButtonList
 
-    def CreateButtonFromCommand(self, CommandName: str, ActivateWorkBench = True, Dict: dict = {}):
-        if bool(Dict) is False:
-            Dict = self.ribbonStructure
+    def CreateButtonFromCommand(self, CommandName: str, ActivateWorkBench = True):
         if CommandName.endswith("_ddb") is False and "Std_Macro" in CommandName:
             # Get the data from the parameters   
             preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
@@ -7831,7 +7837,8 @@ class ModernMenu(RibbonBar):
                     Commands = Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"]
                     for CommandName in Commands:
                         # Create a button
-                        button = self.CreateButtonFromCommand(CommandName, ActivateWorkBench=ActivateWorkbench, Dict=Dict)
+                        button = self.CreateButtonFromCommand(CommandName, ActivateWorkBench=ActivateWorkbench)
+
                         if button is not None:
                             button.setObjectName(CommandName)
                             if button not in allButtons:
@@ -7845,23 +7852,15 @@ class ModernMenu(RibbonBar):
                     for CommandItem in Commands:
                         CommandName = CommandItem[0]
                         # Create a button
-                        button = self.CreateButtonFromCommand(CommandName, ActivateWorkBench=ActivateWorkbench, Dict=Dict)
+                        button = self.CreateButtonFromCommand(CommandName, ActivateWorkBench=ActivateWorkbench)
                         if button is not None:
                             button.setObjectName(CommandName)  
                             if button not in allButtons:                                  
                                 allButtons.append(button)
-                        
-                    
-        # If a new command needs to be added, create a button and add it to allButtons
-        if ExtraCommand != "":
-            ExtraButton = self.CreateButtonFromCommand(ExtraCommand, ActivateWorkBench=ActivateWorkbench, Dict=Dict)
-            if ExtraButton is not None:
-                ExtraButton.setObjectName(ExtraCommand)
-                # ExtraButton.setToolTip(ExtraCommand)
-                allButtons.append(ExtraButton)
                 
         # add the extra commands to the command list that are present in the dict and not part of a newPanel.
         # (For a global newPanel, all commands are extra and are already added)
+        testList = []
         if workbenchName in Dict["workbenches"]:
             if (
                 panelName != ""
@@ -7875,27 +7874,28 @@ class ModernMenu(RibbonBar):
                             for Command in Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"]:
                                 if Command != "order":
                                     if "IsExtra" in Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][Command]:
+                                        # testList.append(Command)
                                         # Check if it is not part of a custom panel
-                                        IsExtra = True
                                         if "customToolbars" in Dict and workbenchName in Dict["customToolbars"] and panelName in Dict["customToolbars"][workbenchName]:
                                             Commands = Dict["customToolbars"][workbenchName][panelName]["commands"]
                                             for customCommand in Commands:
                                                 if customCommand == Command:
-                                                    IsExtra = False 
-                                        if IsExtra is True:
-                                            ExtraCommand = self.CreateButtonFromCommand(Command, ActivateWorkBench=ActivateWorkbench, Dict=Dict)
-                                            if ExtraCommand is not None:                                                
-                                                ExtraCommand.setObjectName(Command)
-                                                allButtons.append(ExtraCommand)
-                                                
-                                                if Command.startswith("Std_Macro"):
-                                                    preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{Command}")                            
-                                                    # Get the command info
-                                                    menuText = preferences.GetString("Menu")
-                                                    pixMap = preferences.GetString("Pixmap")
-                                                    Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][Command]["text"] = menuText
-                                                    Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][Command]["icon"] = pixMap
-                                                    
+                                                    continue
+
+                                        ExtraCommand = self.CreateButtonFromCommand(Command, ActivateWorkBench=ActivateWorkbench)
+                                        if ExtraCommand is not None:                                                
+                                            ExtraCommand.setObjectName(Command)
+                                            # print(f"{Command}, {ExtraCommand}")
+                                            allButtons.append(ExtraCommand)
+                                            
+                                            if Command.startswith("Std_Macro"):
+                                                preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{Command}")                            
+                                                # Get the command info
+                                                menuText = preferences.GetString("Menu")
+                                                pixMap = preferences.GetString("Pixmap")
+                                                Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][Command]["text"] = menuText
+                                                Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][Command]["icon"] = pixMap
+
         # add separators to the command list.
         if workbenchName in Dict["workbenches"]:
             if (
@@ -9862,8 +9862,8 @@ class EventInspector_Patch_1(QObject):
                         
                         if RibbonBar.dropPanelName != "":
                             RibbonBar.dropEvent(widget=self.widget)
-                            self.widget = None
-                            self.pos = None
+                        self.widget = None
+                        self.pos = None
                         return QObject.eventFilter(self, obj, event)
                 
                     # Store the dragged widget
