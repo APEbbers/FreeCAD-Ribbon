@@ -1936,13 +1936,19 @@ class ModernMenu(RibbonBar):
                         # Create the first button for activating the layout
                         button = QPushButton()
                         button.setText(translate("FreeCAD Ribbon", layout))
-                        button.setStyleSheet("""QPushButton{
-                                             text-align:left;
-                                             background-color: none;
-                                             padding-left: 12px;}
-                                             QPushButton:!hover{
-                                             border: none;}
-                                             """)
+                        button.setStyleSheet(button.styleSheet()
+                            + "QPushButton { "
+                            + "border: none;"                            
+                            + "text-align:left;"
+                            + "background-color: none;"
+                            + "padding: 3px;"
+                            + "padding-left: 12px;}"
+                            + "QPushButton:hover { border: 0.5px solid "
+                            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                            + ";background-color: "
+                            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                            + ";border-radius: 0px;}"
+                            )
                         Font = QFont()
                         Font.setPixelSize(Parameters.FONTSIZE_MENUS)
                         button.setFont(Font)
@@ -1951,6 +1957,14 @@ class ModernMenu(RibbonBar):
                         # Create a delete button
                         deleteButton = QToolButton()
                         deleteButton.setObjectName(f"del_{layout}")
+                        deleteButton.setStyleSheet(deleteButton.styleSheet()
+                            + "QToolButton { border: none;padding: 3px} "
+                            + "QToolButton:hover { border: 0.5px solid "
+                            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                            + ";background-color: "
+                            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                            + ";border-radius: 0px;}"
+                        )
                         pixmap = QPixmap(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons", "edit_Cancel.svg"))
                         icon = QIcon(pixmap)
                         deleteButton.setIcon(icon)
@@ -1958,7 +1972,7 @@ class ModernMenu(RibbonBar):
                         # Add the two buttons to the layout
                         buttonLayout.addWidget(button)
                         buttonLayout.addWidget(deleteButton)
-                        buttonLayout.setContentsMargins(3,3,3,3)
+                        buttonLayout.setContentsMargins(0,0,0,0)
                         # Create a widget to set the layout on
                         widget = QWidget()
                         widget.setLayout(buttonLayout)
