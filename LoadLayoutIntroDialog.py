@@ -66,7 +66,7 @@ import LayoutIntroDialog_ui as LayoutIntroDialog_ui
 translate = App.Qt.translate
 
 
-class LoadDialog(LayoutIntroDialog_ui.Ui_Dialog):
+class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
 
     FormLoaded = False
 
