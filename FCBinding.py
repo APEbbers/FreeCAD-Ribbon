@@ -2375,7 +2375,7 @@ class ModernMenu(RibbonBar):
         StandardFunctions.RestartDialog(includeIcons=True)
         return
     
-    def AddUserLayout(self):                
+    def AddUserLayout(self, LayoutName = ""):                
         # Check if there is a layout folder with default layouts
         UserLayoutDir = os.path.join(ConfigDirectory, "UserLayouts")
         if os.path.exists(UserLayoutDir) is False:
@@ -2389,7 +2389,9 @@ class ModernMenu(RibbonBar):
                 userLayouts.append(dir)
         
         # Get the dialog to enter or select a name
-        answer = StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Enter a name..."), title="", style=21, default="User_1", stringList=userLayouts)
+        answer = LayoutName
+        if answer == "":
+            answer = StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Enter a name..."), title="", style=21, default="User_1", stringList=userLayouts)
         
         # If the answer is not empty, add the layout to the directory
         if answer is not None and answer != "":

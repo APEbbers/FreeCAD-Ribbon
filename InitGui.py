@@ -32,6 +32,7 @@ import sys
 from datetime import datetime
 import json
 import traceback
+import LoadLayoutIntroDialog
 
 from PySide.QtCore import Qt, QTimer, QSize, QSettings
 from PySide.QtGui import QGuiApplication
@@ -249,6 +250,8 @@ try:
         # Normally after setting the window frameless you show the window with mw.show()
         # This is now done in FCBinding with an eventfilter class
         StandardFunctions.Print(translate("FreeCAD Ribbon", "Ribbon UI: FreeCAD loaded without titlebar"))
+        
+        LoadLayoutIntroDialog.main()
        
     Ribbon = mw.findChild(QDockWidget, "Ribbon")
     Ribbon.show()
