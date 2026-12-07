@@ -1417,7 +1417,7 @@ class ModernMenu(RibbonBar):
                     border-radius: 2px;
                     }""")
         # ------------------------------------------------------------------------------------------------------------------               
-        if Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") is True or Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") = None:
+        if Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") is True or Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") == None:
             Dialog = LoadLayoutIntroDialog.LoadDialog().form
             Dialog.show()
         return
