@@ -157,6 +157,7 @@ from Parameters_Ribbon import Parameters
 import LoadSettings_Ribbon
 import LoadLicenseForm_Ribbon
 import LoadAddCommands
+import LoadLayoutIntroDialog
 import CacheFunctions
 import Standard_Functions_Ribbon as StandardFunctions
 from Standard_Functions_Ribbon import CommandInfoCorrections, QScopedCursorOverride
@@ -1404,6 +1405,8 @@ class ModernMenu(RibbonBar):
                     border-radius: 2px;
                     }""")
         # ------------------------------------------------------------------------------------------------------------------               
+        
+        LoadLayoutIntroDialog.main()
         return
 
     # region - Custom functions for FreeCAD
@@ -2375,7 +2378,7 @@ class ModernMenu(RibbonBar):
         StandardFunctions.RestartDialog(includeIcons=True)
         return
     
-    def AddUserLayout(self, LayoutName = ""):                
+    def AddUserLayout(self):                
         # Check if there is a layout folder with default layouts
         UserLayoutDir = os.path.join(ConfigDirectory, "UserLayouts")
         if os.path.exists(UserLayoutDir) is False:
@@ -2389,9 +2392,7 @@ class ModernMenu(RibbonBar):
                 userLayouts.append(dir)
         
         # Get the dialog to enter or select a name
-        answer = LayoutName
-        if answer == "":
-            answer = StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Enter a name..."), title="", style=21, default="User_1", stringList=userLayouts)
+        answer = StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Enter a name..."), title="", style=21, default="User_1", stringList=userLayouts)
         
         # If the answer is not empty, add the layout to the directory
         if answer is not None and answer != "":
