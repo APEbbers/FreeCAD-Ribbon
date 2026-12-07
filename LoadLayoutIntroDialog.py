@@ -42,7 +42,7 @@ import sys
 
 import Standard_Functions_Ribbon as StandardFunctions
 from Parameters_Ribbon import Parameters, Settings
-from FCBinding import ModernMenu
+import FCBinding
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
@@ -78,7 +78,7 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Dialog):
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "LayoutIntroDialog.ui"))
 
         # Make sure that the dialog stays on top
-        self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
+        # self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
         self.form.setWindowFlags(Qt.WindowType.Tool)
         self.form.setWindowModality(Qt.WindowModality.WindowModal)
 
@@ -96,10 +96,8 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Dialog):
         self.form.Layout_4.clicked.connect(self.on_Layout_2_clicked)
         self.form.CurrentLayout.clicked.connect(self.on_CurrentLayout_clicked)
 
-        # set only the ok button
-        self.form.buttonBox.setStandardButtons(self.form.buttonBox.StandardButton.Ok)
         # Connect the Ok button
-        self.form.buttonBox.button(QDialogButtonBox.StandardButton.Ok).clicked.connect()
+        self.form.OkButton.clicked.connect(self.on_Ok_clicked)
         return
 
     def on_Layout_1_clicked(self):
@@ -170,7 +168,7 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Dialog):
     def on_Ok_clicked(self):
         # Get the mainwindow, the ribbon and the title
         mw = Gui.getMainWindow()
-        RibbonBar = mw.findChild(ModernMenu, "Ribbon")
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
         
         # Save the currentLayout
         RibbonBar.AddUserLayout(RibbonBar, translate("FreeCAD Ribbon", "User Layout #1"))

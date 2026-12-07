@@ -226,7 +226,7 @@ except Exception:
     pass
 
 try:   
-    print(translate("FreeCAD Ribbon", "Activating Ribbon UI..."))
+    print(translate("FreeCAD Ribbon", "Activating Ribbon UI...")) 
 
     if Parameters.HIDE_TITLEBAR_FC is False:
         mw.setWindowFlags(Qt.WindowType.WindowFullscreenButtonHint)
@@ -250,9 +250,7 @@ try:
         # Normally after setting the window frameless you show the window with mw.show()
         # This is now done in FCBinding with an eventfilter class
         StandardFunctions.Print(translate("FreeCAD Ribbon", "Ribbon UI: FreeCAD loaded without titlebar"))
-        
-        LoadLayoutIntroDialog.main()
-       
+
     Ribbon = mw.findChild(QDockWidget, "Ribbon")
     Ribbon.show()
             
