@@ -1965,7 +1965,8 @@ class ModernMenu(RibbonBar):
                         Font.setPixelSize(Parameters.FONTSIZE_MENUS)
                         button.setFont(Font)
                         button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-                        button.clicked.connect(lambda: self.handleLayoutMenuAction(str(layout)))
+                        button.setObjectName(layout)
+                        button.clicked.connect(lambda e, x=layout: self.handleLayoutMenuAction(x))
                         # Create a delete button
                         deleteButton = QToolButton()
                         deleteButton.setObjectName(f"del_{layout}")
