@@ -25,7 +25,7 @@ import FreeCAD as App  # pyright: ignore[reportMissingModuleSource]
 import FreeCADGui as Gui  # pyright: ignore[reportMissingModuleSource]
 import os
 
-from PySide.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop
+from PySide.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop, QTimer
 from PySide.QtWidgets import (
     QTabWidget,
     QSlider,
@@ -99,6 +99,12 @@ translate = App.Qt.translate
  # Get the main window from FreeCAD
 mw = Gui.getMainWindow()
 
+# Define a timer
+Timer = mw.findChild(QTimer, "Timer_1")
+if Timer is None:
+    Timer = QTimer(mw)
+Timer.setObjectName("Timer_1")
+
 class LoadDialog(AddCommands_ui.Ui_Form):
     ReproAdress: str = "" 
     # Create a list for the commands
@@ -159,6 +165,10 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         # Install an event filter to catch events from the main window and act on it.
         self.form.installEventFilter(EventInspector_Ribbon_2(self.form))
         
+        # Set the timer to activate the buttons and keep them activated
+        Timer.timeout.connect(RibbonBar.activateButtons)
+        Timer.start(100)
+        
         # set all widgets on the form to not accepting drops
         self.form.CommandsAvailable_NP.setAcceptDrops(False)
         self.form.SearchBar_NP.setAcceptDrops(False)
@@ -171,7 +181,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         
         # load the RibbonStructure.json
         self.ReadJson()
-
+                
         # Make sure that the dialog stays on top
         self.form.raise_()
         self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
@@ -3233,23 +3243,25 @@ class EventInspector_Ribbon_2(QObject):
                 self.dragEntered = False
             event.accept()
         if event.type() == QEvent.Type.Close:
+            # Get the ribbon
             mw = Gui.getMainWindow()
             RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+                        
+            # Get the timer and stop it
+            Timer = mw.findChild(QTimer, "Timer_1")
+            if Timer is not None:
+                Timer.stop()
+                
             DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
             if DockWidget is None:   
                 if LoadDialog.DialogClosed is False:        
                     try:          
-                        # RibbonBar.workBenchDict = RibbonBar.ribbonStructure
-                        RibbonBar.on_Cancel_Clicked()
-                        # RibbonBar.handleContextMenuAction("Cancel")
-                        # LoadDialog.DialogClosed = True
+                        RibbonBar.handleContextMenuAction("Cancel")
                     except Exception:
                         pass
                 return True
-            # # Set the size of the central wiget back
-            # mw.centralWidget().setFixedWidth(RibbonBar.CentralWidgetWidth)
-            # mw.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        return False
+                     
+        return True
 
 class EventFilter_Macro(QObject):
     def __init__(self, parent):
