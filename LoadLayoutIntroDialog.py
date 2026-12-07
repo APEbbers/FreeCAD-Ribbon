@@ -49,26 +49,22 @@ ConfigDirectory = Parameters.CONFIG_DIR
 pathIcons = Parameters.ICON_LOCATION
 pathStylSheets = Parameters.STYLESHEET_LOCATION
 pathUI = Parameters.UI_LOCATION
-pathScripts = os.path.join(ConfigDirectory, "Scripts")
-pathPackages = os.path.join(os.path.dirname(__file__), "Resources", "packages")
 pathBackup = Parameters.BACKUP_LOCATION
 sys.path.append(ConfigDirectory)
 sys.path.append(pathIcons)
 sys.path.append(pathStylSheets)
 sys.path.append(pathUI)
-sys.path.append(pathPackages)
 sys.path.append(pathBackup)
 
 # import graphical created Ui. (With QtDesigner or QtCreator)
-import LayoutIntroDialog_ui as LayoutIntroDialog_ui
+import LayoutIntroDialog_ui
 
 # Define the translation
 translate = App.Qt.translate
 
+mw = Gui.getMainWindow()
 
 class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
-
-    FormLoaded = False
 
     def __init__(self):
         # Makes "self.on_CreateBOM_clicked" listen to the changed control values instead initial values
@@ -78,12 +74,11 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "LayoutIntroDialog.ui"))
 
         # Make sure that the dialog stays on top
-        # self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
+        self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
         self.form.setWindowFlags(Qt.WindowType.Tool)
         self.form.setWindowModality(Qt.WindowModality.WindowModal)
 
         # Get the style from the main window and use it for this form
-        mw = Gui.getMainWindow()
         palette = mw.palette()
         self.form.setPalette(palette)
         Style = mw.style()
@@ -97,8 +92,15 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
         self.form.CurrentLayout.clicked.connect(self.on_CurrentLayout_clicked)
 
         # Connect the Ok button
-        self.form.OkButton.clicked.connect(self.on_Ok_clicked)
+        def Ok():
+            self.on_Ok_clicked()
+        
+        self.form.OkButton.clicked.connect(Ok)
+        
+        # Set the default layout pre-selected
+        self.form.Layout_1.setChecked(True)
         return
+
 
     def on_Layout_1_clicked(self):
         if self.form.Layout_1.isChecked():
@@ -171,7 +173,8 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
         RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
         
         # Save the currentLayout
-        RibbonBar.AddUserLayout(RibbonBar, translate("FreeCAD Ribbon", "User Layout #1"))
+        if self.form.CurrentLayout.isChecked() is False:
+            RibbonBar.AddUserLayout(translate("FreeCAD Ribbon", "User Layout #1"))
         
         if self.form.Layout_1.isChecked():
             RibbonBar.handleLayoutMenuAction("Default")
@@ -181,7 +184,10 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
             RibbonBar.handleLayoutMenuAction("AllSmall")
         if self.form.Layout_2.isChecked():
             RibbonBar.handleLayoutMenuAction("AllMedium")
-            
+        
+        # Write a setting to disable this log for the next time
+        Settings.SetBoolSetting("LayoutIntro", False)
+        
         self.form.close()
         return
 

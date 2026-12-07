@@ -506,6 +506,18 @@ class ModernMenu(RibbonBar):
         # ------------------------------------------------------------------------------------------------------------------     
 
         # Read all data files and fill the lists and dicts -----------------------------------------------------------------
+        #
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["quickAccessCommands"], default=[])
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["ignoredToolbars"], default=[])
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["ignoredWorkbenches"], default=[])
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["iconOnlyToolbars"], default=[])
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["newPanels"], default={})
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["customToolbars"], default={})
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["dropdownButtons"], default={})
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["ToolBarStates"], default={})
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["PanelStates"], default={})
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["tabGroups"], default={})
+        #
         # read ribbon structure from JSON file
         if os.path.exists(Parameters.RIBBON_STRUCTURE_JSON) is False:
             #Create the new folder for the data
@@ -514,7 +526,7 @@ class ModernMenu(RibbonBar):
             Parameters.RIBBON_STRUCTURE_JSON = os.path.join(ConfigDirectory, "RibbonStructure.json")        
         with open(Parameters.RIBBON_STRUCTURE_JSON, "r") as file:
             self.ribbonStructure.update(json.load(file))
-        
+                
         # Check the ribbon structure and correct it if needed
         self.CleanRibbonStructure()
         
@@ -562,7 +574,7 @@ class ModernMenu(RibbonBar):
                         
         # If workbenches are not present in the ribbon structure, something went wrong.
         # Re-create the workbech structure
-        if not "workbenches" in self.ribbonStructure:            
+        if not "workbenches" in self.ribbonStructure or bool(self.ribbonStructure["workbenches"] is False):            
             for InstalledWB in Gui.listWorkbenches():
                 if "ignoredWorkbenches" in self.ribbonStructure and InstalledWB not in self.ribbonStructure["ignoredWorkbenches"]:
                     StandardFunctions.add_keys_nested_dict(self.ribbonStructure,["workbenches", InstalledWB], True)
@@ -1405,8 +1417,9 @@ class ModernMenu(RibbonBar):
                     border-radius: 2px;
                     }""")
         # ------------------------------------------------------------------------------------------------------------------               
-        
-        LoadLayoutIntroDialog.main()
+        if Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") is True or Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") = None:
+            Dialog = LoadLayoutIntroDialog.LoadDialog().form
+            Dialog.show()
         return
 
     # region - Custom functions for FreeCAD
@@ -2039,7 +2052,7 @@ class ModernMenu(RibbonBar):
                     self.tabBar().setMovable(True)
                     
                     setUserLayout = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Save current layout"))
-                    setUserLayout.triggered.connect(self.AddUserLayout)
+                    setUserLayout.triggered.connect(lambda: self.AddUserLayout())
                     # setUserLayout.triggered.connect
                     
                     # Add a separator
@@ -2348,7 +2361,7 @@ class ModernMenu(RibbonBar):
                 self.ribbonStructure["customToolbars"] = WorkbenchDict["customToolbars"]
             if "newPanels" in self.ribbonStructure and "newPanels" in WorkbenchDict:
                 self.ribbonStructure["newPanels"].update(WorkbenchDict["newPanels"])
-            if "dropdownButtons" in self.ribbonStructure:
+            if "dropdownButtons" in self.ribbonStructure and "dropdownButtons" in WorkbenchDict:
                 self.ribbonStructure["dropdownButtons"].update(WorkbenchDict["dropdownButtons"])
             
             # Update the ribbonStructure dict with the temporary GeneralDict
@@ -2378,7 +2391,12 @@ class ModernMenu(RibbonBar):
         StandardFunctions.RestartDialog(includeIcons=True)
         return
     
-    def AddUserLayout(self):                
+    def AddUserLayout(self, LayoutName = "", Dict: dict = {}):
+        if bool(Dict) is False:
+            Dict = self.workBenchDict
+            if bool(Dict) is False:
+                Dict = self.ribbonStructure
+                 
         # Check if there is a layout folder with default layouts
         UserLayoutDir = os.path.join(ConfigDirectory, "UserLayouts")
         if os.path.exists(UserLayoutDir) is False:
@@ -2392,7 +2410,9 @@ class ModernMenu(RibbonBar):
                 userLayouts.append(dir)
         
         # Get the dialog to enter or select a name
-        answer = StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Enter a name..."), title="", style=21, default="User_1", stringList=userLayouts)
+        answer = LayoutName
+        if answer == "":
+            answer = StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Enter a name..."), title="", style=21, default="User_1", stringList=userLayouts)
         
         # If the answer is not empty, add the layout to the directory
         if answer is not None and answer != "":
@@ -2402,15 +2422,15 @@ class ModernMenu(RibbonBar):
                 shutil.rmtree(dir)
             os.makedirs(dir, exist_ok=True)
             # Create the separate files for each workbench
-            for workbench in self.workBenchDict["workbenches"]:
+            for workbench in Dict["workbenches"]:
                 # Fill the dict
                 workbenchDict = {}
                 Standard_Functions_Ribbon.add_keys_nested_dict(workbenchDict, ["workbenches", workbench], endEmpty=True)
-                workbenchDict["workbenches"][workbench] = self.workBenchDict["workbenches"][workbench]
+                workbenchDict["workbenches"][workbench] = Dict["workbenches"][workbench]
                 # If the workbench has a custom toolbar, add its dict as well
-                if "customToolbars" in self.workBenchDict and workbench in self.workBenchDict["customToolbars"]:
+                if "customToolbars" in Dict and workbench in Dict["customToolbars"]:
                     Standard_Functions_Ribbon.add_keys_nested_dict(workbenchDict, ["customToolbars", workbench], endEmpty=True)
-                    workbenchDict["customToolbars"][workbench].update(self.workBenchDict["customToolbars"][workbench])
+                    workbenchDict["customToolbars"][workbench].update(Dict["customToolbars"][workbench])
                 # Define a file
                 workbenchFile = os.path.join(UserLayoutDir, answer, f"{workbench}.json")
                 # Writing to file
@@ -2422,24 +2442,24 @@ class ModernMenu(RibbonBar):
             # Write the general file
             generalDict = {}
             # Add the list with ignored toolbars
-            if "ignoredToolbars" in self.workBenchDict:
+            if "ignoredToolbars" in Dict:
                 Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["ignoredToolbars"], default=[])
-                generalDict["ignoredToolbars"] = self.workBenchDict["ignoredToolbars"]
+                generalDict["ignoredToolbars"] = Dict["ignoredToolbars"]
             # Add the list with icon only toolbars
-            if "iconOnlyToolbars" in self.workBenchDict:
+            if "iconOnlyToolbars" in Dict:
                 Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["iconOnlyToolbars"], default=[])
-                generalDict["iconOnlyToolbars"] = self.workBenchDict["iconOnlyToolbars"]
+                generalDict["iconOnlyToolbars"] = Dict["iconOnlyToolbars"]
             # Add the list with the quickaccess commands
-            if "quickAccessCommands" in self.workBenchDict:
+            if "quickAccessCommands" in Dict:
                 Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["quickAccessCommands"], default=[])
-                generalDict["quickAccessCommands"] = self.workBenchDict["quickAccessCommands"]
-            if "tabGroups" in self.workBenchDict:
+                generalDict["quickAccessCommands"] = Dict["quickAccessCommands"]
+            if "tabGroups" in Dict:
                 # Add the dict with the tabgroups
                 Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["tabGroups"], endEmpty=True)
-                generalDict["tabGroups"] = self.workBenchDict["tabGroups"]
-            if "customToolbars" in self.workBenchDict and "Global" in self.workBenchDict["customToolbars"]:
+                generalDict["tabGroups"] = Dict["tabGroups"]
+            if "customToolbars" in Dict and "Global" in Dict["customToolbars"]:
                     Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["customToolbars", "Global"], endEmpty=True)
-                    generalDict["customToolbars"]["Global"].update(self.workBenchDict["customToolbars"]["Global"])
+                    generalDict["customToolbars"]["Global"].update(Dict["customToolbars"]["Global"])
             # Define a file
             GeneralFile = os.path.join(UserLayoutDir, answer, "General.json")
             # Writing to file
@@ -9444,13 +9464,7 @@ class ModernMenu(RibbonBar):
         """        
         # Activate the workbench
         Gui.activateWorkbench(WorkBenchName)
-        
-        # # Compare the current CommitID with the stored CommitID. If they are different store the ID and continue
-        # if Parameters_Ribbon.Settings.GetStringSetting("CommitID") == self.CommitID and skipIdCheck is False:
-        #     return
-        # else:
-        #     Parameters_Ribbon.Settings.SetStringSetting("CommitID", self.CommitID)
-
+                
         # Define a temparory dict and list for workbench dict and order list
         tempDict = {}
         tempList = []
