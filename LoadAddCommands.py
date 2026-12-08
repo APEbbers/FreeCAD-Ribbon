@@ -99,6 +99,12 @@ translate = App.Qt.translate
  # Get the main window from FreeCAD
 mw = Gui.getMainWindow()
 
+# Define a timer
+Timer = mw.findChild(QTimer, "Timer_1")
+if Timer is None:
+    Timer = QTimer(mw)
+Timer.setObjectName("Timer_1")
+
 class LoadDialog(AddCommands_ui.Ui_Form):
     ReproAdress: str = "" 
     # Create a list for the commands
@@ -158,6 +164,10 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         
         # Install an event filter to catch events from the main window and act on it.
         self.form.installEventFilter(EventInspector_Ribbon_2(self.form))
+        
+        # Set the timer to activate the buttons and keep them activated
+        Timer.timeout.connect(RibbonBar.activateButtons)
+        Timer.start(100)
         
         # set all widgets on the form to not accepting drops
         self.form.CommandsAvailable_NP.setAcceptDrops(False)
@@ -3251,7 +3261,7 @@ class EventInspector_Ribbon_2(QObject):
                         pass
                 return True
                      
-        return True
+        return False
 
 class EventFilter_Macro(QObject):
     def __init__(self, parent):
