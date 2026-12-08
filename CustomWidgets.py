@@ -2296,7 +2296,7 @@ class ComboBoxAction(QWidgetAction):
     combobox = QComboBox()
     combobox.setStyleSheet("""QComboBox {padding-left: 6px;}""")
             
-    confirmButton = QPushButton()
+    confirmButton = QToolButton()
     confirmButton.setShortcut(Qt.Key.Key_Enter)
 
     activated = combobox.activated
@@ -2311,50 +2311,60 @@ class ComboBoxAction(QWidgetAction):
     def __init__(self, parent, text, TextPostion = "Right", FontSize = 12, EnableConfirmButton = False, ButtonText = "Add"):
         super().__init__(parent)
         self.TextPostion = TextPostion
-        self.combobox.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.combobox.setFixedHeight(24)
-        
+        self.combobox.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+                
+        self.confirmButton.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
         self.confirmButton.setText(ButtonText)
+        Font = QFont()
+        Font.setPixelSize(FontSize)
+        self.confirmButton.setFont(Font)
         self.confirmButton.setVisible(EnableConfirmButton)
-        self.confirmButton.setFixedWidth(self.confirmButton.fontMetrics().maxWidth())
+        self.confirmButton.setFixedHeight(24)
+        self.confirmButton.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Preferred)
 
-        layout = QGridLayout()
+        layout_combobox = QHBoxLayout()
+        layout_h = QHBoxLayout()
+        layout_v = QVBoxLayout()
+        layout = None
         self.widget = QWidget()
         self.label = QLabel()
         
         self.label.setText(text)
-        self.label.setWordWrap(True)
         Font = QFont()
         Font.setPixelSize(FontSize)
         self.label.setFont(Font)
-        self.label.setFixedHeight(self.label.fontMetrics().height())
+        self.label.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+        self.label.setFixedHeight(self.label.fontMetrics().height()+12)
         self.combobox.setFont(Font)
         
         # Make the text position accesible for the functions
         self.TextPosition = TextPostion
         
+        layout_combobox.addWidget(self.combobox)
+        layout_combobox.addWidget(self.confirmButton)
+        
         # Text right from combobox
         if TextPostion == "Right":            
-            layout.addWidget(self.combobox, 1, 0, 1, 1)
-            layout.addWidget(self.confirmButton, 0, 2, 1, 1)
-            layout.addWidget(self.label, 0, 3, 1, 1)
+            layout_h.addLayout(layout_combobox)
+            layout_h.addWidget(self.label)
             
             # Adjust the size of the label to the widget
-            self.widget.setFixedHeight(max(self.combobox.height(), self.label.height()))
+            self.widget.setFixedHeight(max(self.combobox.height(), self.label.height()))            
+            layout = layout_h
                     
          # Text above checkbox
         if TextPostion == "Top":
-            layout.addWidget(self.label, 0, 0, 1, 2)
-            layout.addWidget(self.combobox, 1, 0, 1, 1)
-            layout.addWidget(self.confirmButton, 1, 1, 1, 1)
+            layout_v.addWidget(self.label)
+            layout_v.addLayout(layout_combobox)
    
-            # Adjust the size of the label to the widget
-            
+            # Adjust the size of the label to the widget            
             self.widget.setFixedHeight(
                 self.combobox.height() 
                 + self.label.height() 
                 + 16
                 )
+            layout = layout_v
         
         layout.setSpacing(0)
         layout.setContentsMargins(3,0,3,0)
@@ -2365,6 +2375,10 @@ class ComboBoxAction(QWidgetAction):
     
     def setEditable(self, editable = False):
         self.combobox.setEditable(editable)
+        if editable:
+            self.combobox.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        else:
+            self.combobox.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         return
     
     def clearEditText(self):
@@ -2402,7 +2416,7 @@ class ComboBoxAction(QWidgetAction):
         return self.combobox.count()
     
     def setFixedWidth(self, w):
-        self.combobox.setFixedWidth(w)
+        self.widget.setFixedWidth(w)
         return
     
     def setFixedHeight(self, h):
@@ -2416,7 +2430,7 @@ class ComboBoxAction(QWidgetAction):
         return
     
     def setFixedSize(self, w, h):
-        self.combobox.setFixedSize(w, h)
+        self.widget.setFixedSize(w, h)
         self.confirmButton.setFixedHeight(h)
         if self.TextPostion == "Right":
             height = max(self.combobox.height(), self.label.height())
@@ -2435,9 +2449,10 @@ class ComboBoxAction(QWidgetAction):
         self.combobox.setStyleSheet(styleSheet)
         self.label.setStyleSheet(styleSheet)
         self.widget.setStyleSheet(styleSheet)
-        
+    
     def setSizePolicy(self, horizontal: QSizePolicy.Policy, vertical: QSizePolicy.Policy):
         self.combobox.setSizePolicy(horizontal, vertical)
+
     
 class LineEditAction(QWidgetAction):
         

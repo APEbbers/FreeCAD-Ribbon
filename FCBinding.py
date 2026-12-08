@@ -58,6 +58,7 @@ from PySide.QtGui import (
     QPen,
     QStandardItemModel,
     QStandardItem,
+    QPalette,    
     )
 from PySide.QtWidgets import (
     QCheckBox,
@@ -1625,6 +1626,22 @@ class ModernMenu(RibbonBar):
             
             # Add actions for a context menu for the tabs
             if self.tabBar().underMouse() and self.CustomizeEnabled:
+                # Create a stylesheet for buttons
+                ButtonStyleSheet = ("QToolButton, QPushButton { "
+                    + "border: none;"                            
+                    + "background-color: none;"
+                    + "padding: 0px;}"
+                    + "QToolButton:hover, QPushButton:hover { border: 0.5px solid "
+                    + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                    + ";background-color: "
+                    + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                    + ";border-radius: 0px;}"
+                )
+                ComboBoxStyleSheet = (
+                    "QComboBox { background: white;color: black;}"
+                    + "QComboBox::drop-down { color: black;background-color: white;}"
+                )
+                                
                 # get the tab under the mouse
                 pos = QTabBar.mapFromGlobal(self.tabBar() ,event.pos())
                 tabIndex = QTabBar.tabAt(self.tabBar(), pos)
@@ -1633,18 +1650,29 @@ class ModernMenu(RibbonBar):
                 # Create an QAction for adding a tab to a new or existing group
                 self.AddToTabGroupAct = ComboBoxAction(self, f"Add {tabText} to a new or existing group", "Top", Parameters.FONTSIZE_MENUS, True, "Add")
                 self.AddToTabGroupAct.setObjectName("AddToTabGroup")
+                # Clear the combobox and add an empty row
                 self.AddToTabGroupAct.combobox.clear()
                 self.AddToTabGroupAct.combobox.addItem("")
-                self.AddToTabGroupAct.setEditable(True)
+                # Add all the tabgroups to the combobox
                 if "tabGroups" in self.ribbonStructure:
                     for key in self.ribbonStructure["tabGroups"]:
                         self.AddToTabGroupAct.combobox.addItem(str(key))
-                self.AddToTabGroupAct.setFixedWidth(180)
+                # Set a fixed width
+                self.AddToTabGroupAct.setFixedWidth(250)
+                # Set the combobox editable
+                self.AddToTabGroupAct.combobox.setEditable(True)
+                # Set the stylesheet
+                self.AddToTabGroupAct.confirmButton.setStyleSheet(self.AddToTabGroupAct.styleSheet() + ButtonStyleSheet)
+                self.AddToTabGroupAct.combobox.setStyleSheet(ComboBoxStyleSheet)
+                # Set a placeholder text
+                self.AddToTabGroupAct.combobox.lineEdit().setPlaceholderText(translate("FreeCAD Ribbon", "Enter a group name..."))
+                # Connect the slots
                 self.AddToTabGroupAct.combobox.currentIndexChanged.connect(lambda: self.on_AddToGroup_Clicked(tabIndex, self.AddToTabGroupAct.currentText()))
                 self.AddToTabGroupAct.combobox.currentIndexChanged.connect(lambda: self.CloseContextMenu(self.AddToTabGroupAct))
                 self.AddToTabGroupAct.combobox.activated.connect(lambda: self.on_AddToGroup_Clicked(tabIndex, self.AddToTabGroupAct.currentText()))
                 self.AddToTabGroupAct.combobox.activated.connect(lambda: self.CloseContextMenu(self.AddToTabGroupAct))
-                self.contextMenu.addAction(self.AddToTabGroupAct)
+                # Add the action to the menu
+                self.contextMenu.addAction(self.AddToTabGroupAct)               
                 
                 # Add a separator
                 self.contextMenu.addSeparator()
@@ -1665,6 +1693,8 @@ class ModernMenu(RibbonBar):
                 else:
                     self.RemoveFromTabGroupAct.setDisabled(False)
                 self.contextMenu.addAction(self.RemoveFromTabGroupAct)
+                StyleSheet = self.RemoveFromTabGroupAct.styleSheet() + ButtonStyleSheet
+                self.RemoveFromTabGroupAct.setStyleSheet(StyleSheet)
                 
                 # create the context menu action
                 action = self.contextMenu.exec_(event.globalPos())
