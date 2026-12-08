@@ -1526,6 +1526,10 @@ class ModernMenu(RibbonBar):
         ):
             self.UnfoldRibbon()
             self.setRibbonVisible(True)
+            
+            if self.CustomizeEnabled:
+                # If not activated, activate all buttons    
+                self.activateButtons() 
         return
 
     def leaveEvent(self, QEvent):
@@ -2734,6 +2738,8 @@ class ModernMenu(RibbonBar):
 
         # Enable all buttons, so you can access them with a right click
         self.actionList = []
+        # Activate all buttons
+        self.activateButtons()
                                 
         # Create all order lists and commands, incase they are not all present
         dictPanels = self.currentCategory().panels()
@@ -2873,6 +2879,9 @@ class ModernMenu(RibbonBar):
                 # Write the order list
                 Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "toolbars", panelName, "order"], [])                         
                 self.workBenchDict["workbenches"][workbenchName]["toolbars"][panelName]["order"] = orderList                                      
+            
+            # Enable all buttons, so you can access them with a right click
+            self.activateButtons() 
             
             # Show hidden tabs
             for i in range(self.tabBar().count()):
@@ -3580,6 +3589,9 @@ class ModernMenu(RibbonBar):
         except Exception:
             pass
         
+        # Enable all buttons, so you can access them with a right click
+        self.activateButtons() 
+        
         # Check if there are other large or medium buttons
         LargeButtons = 0
         MediumButtons = 0
@@ -3643,6 +3655,9 @@ class ModernMenu(RibbonBar):
 
         # Update the dict of the currentCategory with the new panel
         self.currentCategory()._panels[newPanel.objectName()] = newPanel
+        
+        # Enable all buttons, so you can access them with a right click
+        self.activateButtons() 
         
         # Close the old panel
         panel.close()
@@ -3813,6 +3828,9 @@ class ModernMenu(RibbonBar):
             # Update the dict of the currentCategory with the new panel
             self.currentCategory()._panels[newPanel.objectName()] = newPanel
             
+            # Enable all buttons, so you can access them with a right click
+            self.activateButtons() 
+            
             # Close the old panel
             panel.close()
             
@@ -3856,6 +3874,9 @@ class ModernMenu(RibbonBar):
             self.currentCategory().replacePanel(panel, newPanel)
             # For some reason, the font of the panel title will be reset after replacing a panel, set its properties again.
             self.setPanelProperties(newPanel)
+            
+            # Enable all buttons, so you can access them with a right click
+            self.activateButtons() 
             
             # Close the old panel
             panel.close()
@@ -4172,7 +4193,10 @@ class ModernMenu(RibbonBar):
             
             # Get the widget from the source
             widget = event.source()                          
-                
+
+            # Enable all buttons, so you can access them with a right click
+            self.activateButtons() 
+            
             # Store the position were the drag is started
             if self.StartPositionDrag is None:
                 self.StartPositionDrag = [event.pos(), widget.rect()]
@@ -4215,7 +4239,9 @@ class ModernMenu(RibbonBar):
             self.SuspendBuildPanels = False
             
             # Enable all buttons, so you can access them with a right click
-            self.actionList = []        
+            self.actionList = []
+            # Enable all buttons, so you can access them with a right click
+            self.activateButtons() 
         return
      
     def dragMoveEvent(self, event: QDragMoveEvent):
@@ -4505,6 +4531,9 @@ class ModernMenu(RibbonBar):
                                 # Update the dict of the currentCategory with the new panel
                                 self.currentCategory().panels()[panel.objectName()] = newPanel
                                 
+                                # Enable all buttons, so you can access them with a right click
+                                self.activateButtons() 
+                                
                                 # Accept the event
                                 if event is not None:
                                     event.accept()
@@ -4591,6 +4620,9 @@ class ModernMenu(RibbonBar):
                         self.workBenchDict["quickAccessCommands"].append(commandName)
                         if Parameters.DEBUG_MODE:
                             StandardFunctions.Print(f"Ribbon UI: Mew order for the quickaccess toolbar is: \n{self.workBenchDict['quickAccessCommands']}")
+                    
+                    # Enable all buttons, so you can access them with a right click
+                    self.activateButtons()
                     
                     if event is not None:
                         event.accept()
@@ -4759,6 +4791,9 @@ class ModernMenu(RibbonBar):
                         # Update the dict of the currentCategory with the new panel
                         self.currentCategory()._panels[newPanel.objectName()] = newPanel
                         
+                        # Enable all buttons, so you can access them with a right click
+                        self.activateButtons() 
+                        
                         # Close the old panel and the dragindicator
                         panel.close()
                         self.dragIndicator_Buttons.close()
@@ -4799,6 +4834,9 @@ class ModernMenu(RibbonBar):
                             QuickAccessToolBar.removeAction(self.dragIndicator_QuickAccess)
                         except Exception:
                             pass
+                
+                # Enable all buttons, so you can access them with a right click
+                self.activateButtons()
 
                 if event is not None:
                     event.accept()
@@ -5013,6 +5051,8 @@ class ModernMenu(RibbonBar):
         
         if self.CustomizeEnabled and self.SuspendBuildPanels is False:
             self.on_Customize_Clicked()
+            # Enable all buttons, so you can access them with a right click
+            self.activateButtons() 
         
         # Emit a signal when switching to a new tab. Used to update the "addcommands" panel
         self.TabChanged.emit()
@@ -5101,6 +5141,8 @@ class ModernMenu(RibbonBar):
         
         if self.CustomizeEnabled and self.SuspendBuildPanels is False:
             self.on_Customize_Clicked()
+            # Enable all buttons, so you can access them with a right click
+            self.activateButtons() 
         
         return
 
@@ -5112,6 +5154,9 @@ class ModernMenu(RibbonBar):
         # hide normal toolbars
         self.hideClassicToolbars()
 
+        if self.CustomizeEnabled and self.SuspendBuildPanels is False:
+            # If not activated, activate all buttons    
+            self.activateButtons() 
         return
 
     def updateCurrentTab(self):
@@ -5123,7 +5168,11 @@ class ModernMenu(RibbonBar):
             self.tabBar().setCurrentIndex(currentWbIndex)
             self.connectSignals()            
         self.ApplicationMenus()
-            
+
+        if self.CustomizeEnabled and self.SuspendBuildPanels is False:
+            # If not activated, activate all buttons    
+            self.activateButtons() 
+        
         # hide normal toolbars
         self.hideClassicToolbars()
 
@@ -6588,6 +6637,10 @@ class ModernMenu(RibbonBar):
              pinButton.setDisabled(True)
              pinButton.setHidden(True)    
 
+        if self.CustomizeEnabled:
+            # If not activated, activate all buttons    
+            self.activateButtons() 
+            
         return
     
     # Create a pinbutton to pin or inpin the ribbon
@@ -7164,6 +7217,8 @@ class ModernMenu(RibbonBar):
                 
                 # Enable all buttons, so you can access them with a right click
                 self.actionList = []
+                # Activate all commands
+                self.activateButtons()
     
                 # Get the command
                 Command = Gui.Command.get(CommandName)
@@ -8490,6 +8545,9 @@ class ModernMenu(RibbonBar):
         spacer.setObjectName("ExtraSpacer")
         spacer.setMinimumSize(0, panel.height() - panel._titleWidget.height())
         panel.addWidget(spacer, rowSpan=6)
+        
+        # Enable all buttons, so you can access them with a right click
+        self.activateButtons()
 
         if panel._actionsLayout.count() > 1 or self.CustomizeEnabled:            
             return panel
