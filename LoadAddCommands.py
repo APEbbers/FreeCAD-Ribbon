@@ -3256,7 +3256,7 @@ class EventInspector_Ribbon_2(QObject):
             if DockWidget is None:   
                 if LoadDialog.DialogClosed is False:        
                     try:          
-                        RibbonBar.handleContextMenuAction("Cancel")
+                        RibbonBar.on_Cancel_Clicked()
                     except Exception:
                         pass
                 return True
