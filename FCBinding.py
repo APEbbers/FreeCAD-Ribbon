@@ -1132,7 +1132,7 @@ class ModernMenu(RibbonBar):
         FloatingButton.clicked.connect(self.on_DockWidget_Toggled)
         FloatingButton.setIcon(StyleMapping_Ribbon.ReturnStyleItem("TitleBarButtons")[6])
         FloatingButton.setToolTip(translate("FreeCAD Ribbon", "Set the ribbon docked or floating"))
-        FloatingButton.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("toolbutton"))
+        FloatingButton.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("toolbutton") + "QToolButton {border: none;}")
         FloatingButton.setStyleSheet(FloatingButton.styleSheet() + """\nQToolTip {
                     background-color: #FFFFE1;
                     color: black;
@@ -1148,7 +1148,7 @@ class ModernMenu(RibbonBar):
         overlayButton.setToolTip(translate("FreeCAD Ribbon", "Toggle overlay "))
         overlayButton.setObjectName("overlayButton")
         overlayButton.clicked.connect(self.on_overlayButton_toggled)
-        overlayButton.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("toolbutton"))
+        overlayButton.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("toolbutton") + "QToolButton {border: none;}")
         overlayButton.setStyleSheet(overlayButton.styleSheet() + """\nQToolTip {
                     background-color: #FFFFE1;
                     color: black;
@@ -1416,10 +1416,13 @@ class ModernMenu(RibbonBar):
                     border: black solid 1px;
                     border-radius: 2px;
                     }""")
-        # ------------------------------------------------------------------------------------------------------------------               
+        # ------------------------------------------------------------------------------------------------------------------    
+        
+        # Load the introduction dialog the first time only           
         if Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") is True or Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") == None:
             Dialog = LoadLayoutIntroDialog.LoadDialog().form
             Dialog.show()
+
         return
 
     # region - Custom functions for FreeCAD
@@ -1808,7 +1811,7 @@ class ModernMenu(RibbonBar):
             # Create a context menu to change a panel title
             if titleWidget is not None and self.CustomizeEnabled is True and titleWidget.underMouse():
                 panel = titleWidget.parent().parent()
-                ChangePanelTitle = CustomWidgets.LineEditAction(self, translate("FreeCAD Ribbon", "Change panel title"))
+                ChangePanelTitle = LineEditAction(self, translate("FreeCAD Ribbon", "Change panel title"))
                 ChangePanelTitle.setObjectName("SetPanelTitle")
                 StyleSheet_Text = (
                     """background: """
@@ -1816,7 +1819,7 @@ class ModernMenu(RibbonBar):
                     + "color: black"
                     + """;"""
                 )
-                ChangePanelTitle.setStyleSheet(StyleSheet_Text)
+                ChangePanelTitle.setStyleSheet_Text(StyleSheet_Text)
                 ChangePanelTitle.setText("")
                 ChangePanelTitle.setPlaceholderText(panel.title())
                 ChangePanelTitle.setClearButtonEnabled(True)
@@ -1954,7 +1957,7 @@ class ModernMenu(RibbonBar):
                             + "text-align:left;"
                             + "background-color: none;"
                             + "padding: 3px;"
-                            + "padding-left: 12px;}"
+                            + "padding-left: 6px;}"
                             + "QPushButton:hover { border: 0.5px solid "
                             + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                             + ";background-color: "
@@ -6617,8 +6620,13 @@ class ModernMenu(RibbonBar):
             pinButton.setChecked(False)
         if Parameters.AUTOHIDE_RIBBON is False:
             pinButton.setChecked(True)
+        styleSheet_PinButton = StyleMapping_Ribbon.ReturnStyleSheet("toolbutton", "2px")
         pinButton.setStyleSheet(
-            StyleMapping_Ribbon.ReturnStyleSheet("toolbutton", "2px")
+            styleSheet_PinButton
+            + "QToolButton {border: none;}"
+            + "QToolButton:checked {background: "
+            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+            + ";}"
         )
         
         ShortcutKey = "Alt+T"
