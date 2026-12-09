@@ -95,7 +95,7 @@ if Settings.GetStringSetting("RibbonStructure") == os.path.join(os.path.dirname(
             shutil.copyfile(os.path.join(os.path.dirname(FCBinding.__file__), "RibbonDataFile2.dat"), os.path.join(ConfigDirectory, "RibbonDataFile2.dat"))
     except:
         if Parameters.DEBUG_MODE:
-            StandardFunctions.Print(f"Ribbon UI: something went wrong copying the datafiles to the new location. Error:\n{traceback.format_exc(), "Error"}")
+            StandardFunctions.Print(f"Ribbon UI: something went wrong copying the datafiles to the new location. Error:\n{traceback.format_exc(), 'Error'}")
         pass
 
 if Settings.GetStringSetting("BackupFolder") == os.path.join(os.path.dirname(FCBinding.__file__), "BackupFolder"):
@@ -105,7 +105,7 @@ if Settings.GetStringSetting("BackupFolder") == os.path.join(os.path.dirname(FCB
             shutil.copytree(os.path.join(os.path.dirname(FCBinding.__file__), "Backups"), os.path.join(ConfigDirectory, "Backups"))
     except Exception:
         if Parameters.DEBUG_MODE:
-            StandardFunctions.Print(f"Ribbon UI: something went wrong copying the backups to the new location. Error:\n{traceback.format_exc(), "Error"}")
+            StandardFunctions.Print(f"Ribbon UI: something went wrong copying the backups to the new location. Error:\n{traceback.format_exc(), 'Error'}")
         pass
 
 # check if there is a "RibbonStructure.json". if not create one
@@ -256,7 +256,7 @@ try:
             
 except:
     if Parameters.DEBUG_MODE is True:
-        StandardFunctions.Print(f"Ribbon UI: something went loading the RibbonUI. Error:\n{traceback.format_exc(), "Error"}")
+        StandardFunctions.Print(f"Ribbon UI: something went loading the RibbonUI. Error:\n{traceback.format_exc(), 'Error'}")
 
 Gui.addLanguagePath(os.path.join(os.path.dirname(FCBinding.__file__), "translations"))
 Gui.updateLocale()

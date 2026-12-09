@@ -560,7 +560,7 @@ class ModernMenu(RibbonBar):
                 self.List_Commands = Data["List_Commands"]
             except:  # noqa: E722
                 if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                 
         # # Check if there are disabled workbenches. If so add them to the ignored workbenches
         # if "workbenches" in self.ribbonStructure:
@@ -579,7 +579,7 @@ class ModernMenu(RibbonBar):
             for InstalledWB in Gui.listWorkbenches():
                 if "ignoredWorkbenches" in self.ribbonStructure and InstalledWB not in self.ribbonStructure["ignoredWorkbenches"]:
                     StandardFunctions.add_keys_nested_dict(self.ribbonStructure,["workbenches", InstalledWB], True)
-            StandardFunctions.Print(translate("FreeCAD Ribbon", "Ribbon UI: The workbench dict was empty. A new dict is created"), "Warning")           
+            StandardFunctions.Print(translate("FreeCAD Ribbon", "Ribbon UI: The workbench dict was empty. A new dict is created"), 'Warning')           
         
         # Convert the ribbonstructure for older versions of FreeCAD
         if int(App.Version()[0]) == 0 or (int(App.Version()[0]) == 1 and int(App.Version()[1]) == 0):
@@ -665,7 +665,7 @@ class ModernMenu(RibbonBar):
                     ]
             except:  # noqa: E722
                 if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
             
         # # Add a toolbar "tools"
         #
@@ -694,7 +694,7 @@ class ModernMenu(RibbonBar):
                 ]
         except:  # noqa: E722
             if Parameters.DEBUG_MODE:
-                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
 
         # Set the preferred toolbars
         PreferredToolbar = Parameters_Ribbon.Settings.GetIntSetting("Preferred_view")
@@ -774,7 +774,7 @@ class ModernMenu(RibbonBar):
         except:  # noqa: E722
             e = traceback.format_exc()
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(f"Ribbon UI: New panels have wrong format. Please create them again!\n{e}", "Error")
+                StandardFunctions.Print(f"Ribbon UI: New panels have wrong format. Please create them again!\n{e}", 'Error')
 
         # Activate the workbenches used in the dropdown buttons otherwise the button stays empty
         try:
@@ -791,7 +791,7 @@ class ModernMenu(RibbonBar):
         except:  # noqa: E722
             e = traceback.format_exc()
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(f"Ribbon UI: Dropdownbuttons have wrong format. Please create them again!\n{e}", "Error")
+                StandardFunctions.Print(f"Ribbon UI: Dropdownbuttons have wrong format. Please create them again!\n{e}", 'Error')
 
         # Check if there is a new version
         # Get the latest version
@@ -840,7 +840,7 @@ class ModernMenu(RibbonBar):
                             self.UpdateVersion = self.LatestVersion
         except:  # noqa: E722
             if Parameters.DEBUG_MODE:
-                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
             pass
         # ------------------------------------------------------------------------------------------------------------------     
 
@@ -1121,7 +1121,7 @@ class ModernMenu(RibbonBar):
                 ShortcutKey = CustomShortCuts.GetString("Ribbon_Menu")
         except:  # noqa: E722
             if Parameters.DEBUG_MODE:
-                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
         self.applicationOptionButton().setShortcut(ShortcutKey)
         ToolTip = (
             f"<b>FreeCAD menu</b><br></br>(<i>{ShortcutKey}</i>)"
@@ -1293,7 +1293,7 @@ class ModernMenu(RibbonBar):
                     )
                 except:  # noqa: E722
                     if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
             # If the mainwindow is not maximized, set the window state to no state and set the correct icon
             if mw.isMaximized() is False:
                 try:
@@ -1302,10 +1302,10 @@ class ModernMenu(RibbonBar):
                     )
                 except:  # noqa: E722
                     if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
         except:  # noqa: E722
             if Parameters.DEBUG_MODE:
-                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
         # ------------------------------------------------------------------------------------------------------------------     
         
         # Install eventfilters and connect custom events -------------------------------------------------------------------
@@ -1326,7 +1326,7 @@ class ModernMenu(RibbonBar):
                     self.isWbLoaded[Wb] = True
             except:  # noqa: E722
                 if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
         
          # Activate the last used wb 
          # This is needed when buttons from other workbenches are added to a panel
@@ -1341,7 +1341,7 @@ class ModernMenu(RibbonBar):
                     Gui.runCommand('Std_Workbench',index)
         except:  # noqa: E722
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
             pass
         
         # This is needed to be able to drag the main window properly when the titlebar is hidden
@@ -1406,7 +1406,7 @@ class ModernMenu(RibbonBar):
                         dockWidget.close()
                 except:  # noqa: E722
                     if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
         
         # Add a custom context menu to the dockwidgets. With this, the custom toolbar placement functions can be used
         for dockWidget in mw.findChildren(QDockWidget):            
@@ -1503,7 +1503,7 @@ class ModernMenu(RibbonBar):
                 self.initialPos = event.pos().toPoint()
         except:  # noqa: E722
             if Parameters.DEBUG_MODE:
-                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
 
     def mouseMove_Titlebar(self, event):
         if self.initialPos is not None:
@@ -1943,7 +1943,7 @@ class ModernMenu(RibbonBar):
                             textVisible = self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["commands"][CommandName]["textEnabled"]
                         except:  # noqa: E722
                             if Parameters.DEBUG_MODE:
-                                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                         if textVisible is None:
                             for child in widget.children():
                                 if type(child) is QLabel:
@@ -2369,7 +2369,7 @@ class ModernMenu(RibbonBar):
                                     WorkbenchDict["newPanels"]["Global"].update(loadedDict["newPanels"]["Global"])
                         except:
                             if Parameters.DEBUG_MODE is True: 
-                                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
             
             # Go through all the installed workbenches
             for WorkBenchName, Workbench in Gui.listWorkbenches().items():
@@ -2549,7 +2549,7 @@ class ModernMenu(RibbonBar):
             shutil.rmtree(UserLayoutDir, ignore_errors=True)
         except Exception:
             if Parameters.DEBUG_MODE:
-                StandardFunctions.Print("RibbonUI: User layout not completly removed!", "Warning")
+                StandardFunctions.Print("RibbonUI: User layout not completly removed!", 'Warning')
         
         self.contextMenu.close()
         return
@@ -2780,10 +2780,10 @@ class ModernMenu(RibbonBar):
                             self.ButtonState[panelName][control.actions().data()] = control.actions().isEnabled()
                     except:  # noqa: E722
                         if Parameters.DEBUG_MODE:
-                            StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", "Warning")
+                            StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
             except:  # noqa: E722
                 if Parameters.DEBUG_MODE is True:
-                    StandardFunctions.Print(f"Ribbon UI: {title} had a problem with storing the state of its buttons\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI: {title} had a problem with storing the state of its buttons\n{traceback.format_exc()}", 'Warning')
                 pass
 
         # Enable all buttons, so you can access them with a right click
@@ -2816,7 +2816,7 @@ class ModernMenu(RibbonBar):
                         skip = True   
                 except:  # noqa: E722
                     if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")        
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')        
             if skip is True:
                 objPanel.close()
             # If  the panel is not replaced by a custom panel, show it
@@ -3031,7 +3031,7 @@ class ModernMenu(RibbonBar):
             except:  # noqa: E722
                 if Parameters.DEBUG_MODE:
                     e = traceback.format_exc()
-                    StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
                 continue
             
             # If it is an new panel without a set title, remove it
@@ -3041,7 +3041,7 @@ class ModernMenu(RibbonBar):
                 except:  # noqa: E722
                     if Parameters.DEBUG_MODE:
                         e = traceback.format_exc()
-                        StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
                 continue
             
             IsRemoved = False
@@ -3052,7 +3052,7 @@ class ModernMenu(RibbonBar):
                 except:  # noqa: E722
                     if Parameters.DEBUG_MODE:
                         e = traceback.format_exc()
-                        StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
   
             # hide the enable checkboxes and hide the panel if it is unchecked
             titleLayout: QHBoxLayout = objPanel._titleLayout
@@ -3437,7 +3437,7 @@ class ModernMenu(RibbonBar):
                 addedPanel.show()
             except:  # noqa: E722
                 if Parameters.DEBUG_MODE is True:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                 pass
             
         # Restore any custom panel
@@ -3460,7 +3460,7 @@ class ModernMenu(RibbonBar):
           
         except:  # noqa: E722
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
             pass
         
         # Remove any newly added panels
@@ -3474,7 +3474,7 @@ class ModernMenu(RibbonBar):
                     del self.currentCategory().panels()[addedPanel.objectName()]
                 except Exception: # noqa: BLE001, S110
                     if Parameters.DEBUG_MODE is True:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                     pass              
                 else:
                     if Parameters.DEBUG_MODE:
@@ -3483,23 +3483,23 @@ class ModernMenu(RibbonBar):
                     Dict["newPanels"][workbenchName] = StandardFunctions.remove_keys_with_values(Dict["newPanels"][workbenchName], addedPanel.objectName())
                 except Exception: # noqa: BLE001, S110
                     if Parameters.DEBUG_MODE is True:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                     pass       
                 try:                
                     Dict["newPanels"]["Global"] = StandardFunctions.remove_keys_with_values(Dict["newPanels"]["Global"], addedPanel.objectName())                    
                 except Exception: # noqa: BLE001, S110
                     if Parameters.DEBUG_MODE is True:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                     pass                         
                 try:
                     Dict["workbenches"][workbenchName]["toolbars"] = StandardFunctions.remove_keys_with_values(Dict["workbenches"][workbenchName]["toolbars"], addedPanel.objectName())
                 except Exception:                    
                     if Parameters.DEBUG_MODE is True:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                     pass
         except:  # noqa: E722
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
             pass  
         
         # Check the newPanels for empty panels
@@ -3829,7 +3829,7 @@ class ModernMenu(RibbonBar):
                 StandardFunctions.Mbox(
                     translate("FreeCAD Ribbon", "The command is not present in the Ribbon Layout.\n Close the customize enviroment to update the layout file and try again."),
                 "",
-                "Warning",
+                'Warning',
                 )
             
             # Add the separator either let or right
@@ -4597,7 +4597,7 @@ class ModernMenu(RibbonBar):
                                     self.dropPanel.close()
                 except Exception as e:
                 # if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                     return
             
             # Add buttons to the quickaccess toolbar
@@ -4650,7 +4650,7 @@ class ModernMenu(RibbonBar):
                         event.accept()
                 except Exception as e:
                     if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                 return
          
         # Reorder buttons on panel by Drag        
@@ -4859,7 +4859,7 @@ class ModernMenu(RibbonBar):
                 return
             except Exception as e:
                 if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                     return
         
         # Reorder panels by drag           
@@ -4921,7 +4921,7 @@ class ModernMenu(RibbonBar):
                 self.dragIndicator_Panels.close()
             except Exception as e:
                 if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                     return
                            
         if event is not None:
@@ -5009,7 +5009,7 @@ class ModernMenu(RibbonBar):
                 return [position[0], position[1], position[2], w_origin]
             except Exception as e:
                 if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                 return None
         
         if type(widget) is RibbonPanel:
@@ -5122,7 +5122,7 @@ class ModernMenu(RibbonBar):
         if not hasattr(workbench, "__Workbench__"):
             # XXX for debugging purposes
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(f"Ribbon UI: Workbench {workbench.MenuText} not loaded when trying to activate the workbench.\nTried again after 1000ms.", "Warning")
+                StandardFunctions.Print(f"Ribbon UI: Workbench {workbench.MenuText} not loaded when trying to activate the workbench.\nTried again after 1000ms.", 'Warning')
 
             # wait for 0.1s hoping that after that time the workbench is loaded
             Timer.timeout.connect(self.onWbActivated)
@@ -5400,7 +5400,7 @@ class ModernMenu(RibbonBar):
 
                     drag.exec_(Qt.DropAction.MoveAction)
                 except Exception as e:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
         self.tabBar().mouseMoveEvent = lambda e: mouseMoveEvent(self.currentCategory() ,e, self.CustomizeEnabled)
       
         # Set the size of the collapseRibbonButton
@@ -6280,7 +6280,7 @@ class ModernMenu(RibbonBar):
                         else:
                             Action.setChecked(False)
                 except Exception:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                     pass
 
         return Action 
@@ -6486,11 +6486,11 @@ class ModernMenu(RibbonBar):
                                 ListToolbars.remove(OriginalToolbar)
                         except:
                             if Parameters.DEBUG_MODE:
-                                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                             continue
         except:
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
             pass
 
         # Add the new panels to the toolbar list
@@ -6561,7 +6561,7 @@ class ModernMenu(RibbonBar):
                 panel = self.CreatePanel(workbenchName=workbenchName, panelName=toolbar, addPanel=True, Dict=Dict, UpdateDict=False)
                 if panel is None:
                     if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{toolbar} resulted in an empty panel", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{toolbar} resulted in an empty panel", 'Warning')
                     continue
                 # Hide the panel if stated in the ribbon structure
                 if workbenchName in Dict["workbenches"] and "toolbars" in Dict["workbenches"][workbenchName]:
@@ -7146,7 +7146,7 @@ class ModernMenu(RibbonBar):
                 except:  # noqa: E722
                     e = traceback.format_exc()
                     if Parameters.DEBUG_MODE is True:
-                        StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
                     continue
         return ButtonList
 
@@ -7338,7 +7338,7 @@ class ModernMenu(RibbonBar):
             except:  # noqa: E722
                 e = traceback.format_exc()
                 if Parameters.DEBUG_MODE is True:
-                    StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
                 return None
         
         if CommandName.endswith("_ddb"):
@@ -7362,7 +7362,7 @@ class ModernMenu(RibbonBar):
             except:  # noqa: E722
                 e = traceback.format_exc()
                 if Parameters.DEBUG_MODE is True:
-                    StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
                 return None
         return None
 
@@ -7391,7 +7391,7 @@ class ModernMenu(RibbonBar):
         except:  # noqa: E722
             e = traceback.format_exc()
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
             pass
 
     def LoadMarcoFreeCAD(self, scriptName):
@@ -7525,7 +7525,7 @@ class ModernMenu(RibbonBar):
                 except:
                     e = traceback.format_exc()
                     if Parameters.DEBUG_MODE is True:
-                        StandardFunctions.Print(f"Ribbon UI: Trying the get an icon for {CommandName}\n{e}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI: Trying the get an icon for {CommandName}\n{e}", 'Warning')
                     pass
         if Icon is None or (Icon is not None and Icon.isNull()):
             Icon = None
@@ -7589,7 +7589,7 @@ class ModernMenu(RibbonBar):
         except:  # noqa: E722
             e = traceback.format_exc()
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
             return []
 
     def CheckLanguage(self):
@@ -7807,7 +7807,7 @@ class ModernMenu(RibbonBar):
                 except:  # noqa: E722
                     e = traceback.format_exc()
                     if Parameters.DEBUG_MODE is True:
-                        StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
         
         panel.mouseMoveEvent = lambda e: mouseMoveEvent(panel, e, self.CustomizeEnabled)
 
@@ -8439,7 +8439,7 @@ class ModernMenu(RibbonBar):
                             except:  # noqa: E722
                                 e = traceback.format_exc()
                                 if Parameters.DEBUG_MODE is True:
-                                    StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                                    StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
                                 pass
 
                             # Create a custom toolbutton
@@ -8512,7 +8512,7 @@ class ModernMenu(RibbonBar):
                     except:  # noqa: E722
                         e = traceback.format_exc()
                         if Parameters.DEBUG_MODE is True:
-                            StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                            StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
                         continue
                 
                 if UpdateDict:
@@ -8561,11 +8561,11 @@ class ModernMenu(RibbonBar):
                     Category.removePanel(panel.title())
                     panel.deleteLater()
                 if Parameters.DEBUG_MODE is True:
-                    StandardFunctions.Print(f"Ribbon UI: The panel \"{panel.title()}\" did not have any buttons and is not loaded!", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI: The panel \"{panel.title()}\" did not have any buttons and is not loaded!", 'Warning')
                 return None
             except:
                 if Parameters.DEBUG_MODE is True: 
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                 return None
         return None
     
@@ -8919,7 +8919,7 @@ class ModernMenu(RibbonBar):
                 return
             BackupFile = os.path.join(pathBackup, SelectedFile)
             result = shutil.copy(BackupFile, JsonFile)
-            StandardFunctions.Print(translate( "FreeCAD Ribbon", "Ribbon bar set back to settings from: {}" ).format(result), "Warning")
+            StandardFunctions.Print(translate( "FreeCAD Ribbon", "Ribbon bar set back to settings from: {}" ).format(result), 'Warning')
             
             # update the ribbon structure from the backup file
             with open(BackupFile, "r") as file:
@@ -9006,7 +9006,7 @@ class ModernMenu(RibbonBar):
         except:  # noqa: E722
             e = traceback.format_exc()
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
 
         return False
     
@@ -9126,7 +9126,7 @@ class ModernMenu(RibbonBar):
             except:  # noqa: E722
                 e = traceback.format_exc()
                 if Parameters.DEBUG_MODE is True:
-                    StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
                 continue
         
         # Update the ribbon structure with the order list
@@ -9151,7 +9151,7 @@ class ModernMenu(RibbonBar):
             except:  # noqa: E722
                 e = traceback.format_exc()
                 if Parameters.DEBUG_MODE is True:
-                    StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
             QuickAction = Gui.Command.get(commandName).getAction()
 
             if len(QuickAction) == 1:
@@ -9725,7 +9725,7 @@ class ModernMenu(RibbonBar):
                                     except:  # noqa: E722
                                         e = traceback.format_exc()
                                         if Parameters.DEBUG_MODE is True:
-                                            StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                                            StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
                                         continue
                         self.ribbonStructure["customToolbars"][WorkBenchName][ToolbarName]["commands"] = newDict
                                     
@@ -9948,7 +9948,7 @@ class EventInspector_Patch_1(QObject):
                         return QObject.eventFilter(self, obj, event)
         except Exception:  # noqa: BLE001
             if Parameters.DEBUG_MODE:
-                StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", "Warning")
+                StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
         
         return QObject.eventFilter(self, obj, event)
 
@@ -9969,7 +9969,7 @@ class EventInspector_RibbonUI_1(QObject):
             except:  # noqa: E722
                 e = traceback.format_exc()
                 if Parameters.DEBUG_MODE is True:
-                    StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
                 self.DataChecked = True
         
         if event.type() == QEvent.Type.KeyRelease:
@@ -10007,7 +10007,7 @@ class EventInspector_RibbonUI_1(QObject):
                             StoredShortCutKey_MenuBar = CustomShortCuts.GetString("Ribbon_Menubar")                   
                 except:  # noqa: E722
                     if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
 
                 # Check if the shortcut for the pin button matches the pressed key and modifier key.
                 # If so, use the pin function
@@ -10039,7 +10039,7 @@ class EventInspector_RibbonUI_1(QObject):
                 #         return QObject.eventFilter(self, obj, event)
             except:  # noqa: E722
                 if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                 return False
         
         if event.type() == QEvent.Type.WindowActivate or event.type() == QEvent.Type.WindowDeactivate:
@@ -10053,7 +10053,7 @@ class EventInspector_RibbonUI_1(QObject):
                         DockWidget_Ribbon.setFixedHeight(RibbonBar.RibbonHeight)
                     except:  # noqa: E722
                         if Parameters.DEBUG_MODE:
-                            StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                            StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
 
         if event.type() == QEvent.Type.Close:       
             OverlayParam_Top = App.ParamGet("User parameter:BaseApp/MainWindow/DockWindows/OverlayTop")
@@ -10148,7 +10148,7 @@ class EventInspector_RibbonUI_1(QObject):
                 )
             except:  # noqa: E722
                 if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                                             
             return QObject.eventFilter(self, obj, event)
         # This is a workaround for windows
@@ -10168,7 +10168,7 @@ class EventInspector_RibbonUI_1(QObject):
                     )
                 except:  # noqa: E722
                     if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                 return QObject.eventFilter(self, obj, event)
             # If the mainwindow is not maximized, set the window state to no state and set the correct icon
             if mw.isMaximized() is False:
@@ -10179,7 +10179,7 @@ class EventInspector_RibbonUI_1(QObject):
                     )
                 except:  # noqa: E722
                     if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                 # mw.setWindowState(Qt.WindowState.WindowNoState)
                 return QObject.eventFilter(self, obj, event)
         # If the event is a modfied event, update the title

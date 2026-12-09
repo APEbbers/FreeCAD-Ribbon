@@ -241,7 +241,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 if item not in self.List_CommandIcons:
                     self.List_WorkBenchIcons.append(item)
         except Exception as e:
-            StandardFunctions.Print(f"{e.with_traceback(e.__traceback__)}", "Warning")
+            StandardFunctions.Print(f"{e.with_traceback(e.__traceback__)}", 'Warning')
             pass
         
         # Load icons for all commands
@@ -288,7 +288,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     item = [CommandItem[0], Icon]
                     self.List_CommandIcons.append(item)
         except Exception as e:
-            StandardFunctions.Print(f"{e.with_traceback(e.__traceback__)}", "Warning")
+            StandardFunctions.Print(f"{e.with_traceback(e.__traceback__)}", 'Warning')
             pass
 
         # check if the list with workbenches is up-to-date
