@@ -691,7 +691,7 @@
        <string>Create dropdown buttons</string>
       </attribute>
       <layout class="QGridLayout" name="gridLayout_5">
-       <item row="0" column="0">
+       <item row="1" column="0">
         <widget class="QGroupBox" name="groupBox_5">
          <property name="title">
           <string/>
@@ -950,17 +950,17 @@
             </item>
            </layout>
           </item>
-          <item row="0" column="0" colspan="3">
-           <widget class="QLabel" name="label_23">
-            <property name="text">
-             <string>Select commands to add to the new dropdown button. Drop down buttons can be added to the Ribbon or Quick Access Toolbar from the &quot;Add commands tab&quot;.</string>
-            </property>
-            <property name="wordWrap">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
          </layout>
+        </widget>
+       </item>
+       <item row="0" column="0">
+        <widget class="QLabel" name="label_23">
+         <property name="text">
+          <string>Select commands to add to the new dropdown button. Drop down buttons can be added to the Ribbon or Quick Access Toolbar from the &quot;Add commands tab&quot;.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
         </widget>
        </item>
       </layout>
@@ -1613,7 +1613,7 @@
        <item row="0" column="0" colspan="2">
         <widget class="QLabel" name="label_15">
          <property name="text">
-          <string>Create macro buttons from macros. The macro button  can be added to the Ribbon or Quick Access Toolbar from here or the &quot;Add commands tab&quot;.</string>
+          <string>Create macro buttons from macros. Macro buttons  can be added to the Ribbon or Quick Access Toolbar from here or from the &quot;Add commands tab&quot;.</string>
          </property>
          <property name="wordWrap">
           <bool>true</bool>

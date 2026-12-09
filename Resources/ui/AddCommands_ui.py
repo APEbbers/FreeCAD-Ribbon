@@ -1,21 +1,21 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'AddCommandsQWlFNC.ui'
+## Form generated from reading UI file 'AddCommandsneTVWD.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+from PySide.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
     QMetaObject, QObject, QPoint, QRect,
     QSize, QTime, QUrl, Qt)
-from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+from PySide.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox,
+from PySide.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox,
     QFrame, QGridLayout, QGroupBox, QHBoxLayout,
     QHeaderView, QLabel, QLayout, QLineEdit,
     QListView, QListWidget, QListWidgetItem, QPushButton,
@@ -519,14 +519,14 @@ class Ui_Form(object):
 
         self.gridLayout_50.addLayout(self.gridLayout_36, 1, 2, 1, 1)
 
-        self.label_23 = QLabel(self.groupBox_5)
+
+        self.gridLayout_5.addWidget(self.groupBox_5, 1, 0, 1, 1)
+
+        self.label_23 = QLabel(self.widget)
         self.label_23.setObjectName(u"label_23")
         self.label_23.setWordWrap(True)
 
-        self.gridLayout_50.addWidget(self.label_23, 0, 0, 1, 3)
-
-
-        self.gridLayout_5.addWidget(self.groupBox_5, 0, 0, 1, 1)
+        self.gridLayout_5.addWidget(self.label_23, 0, 0, 1, 1)
 
         self.tabWidget.addTab(self.widget, "")
         self.CreateMacroButtons = QWidget()
@@ -998,7 +998,7 @@ class Ui_Form(object):
         self.ListMacroButtons.setSortingEnabled(__sortingEnabled5)
 
         self.BrowseIcons.setText(QCoreApplication.translate("Form", u"Browse for icons...", None))
-        self.label_15.setText(QCoreApplication.translate("Form", u"Create macro buttons from macros. The macro button  can be added to the Ribbon or Quick Access Toolbar from here or the \"Add commands tab\".", None))
+        self.label_15.setText(QCoreApplication.translate("Form", u"Create macro buttons from macros. Macro buttons  can be added to the Ribbon or Quick Access Toolbar from here or from the \"Add commands tab\".", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.CreateMacroButtons), QCoreApplication.translate("Form", u"Create macro buttons", None))
     # retranslateUi
 
