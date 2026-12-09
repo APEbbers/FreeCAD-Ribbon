@@ -958,7 +958,7 @@ class ModernMenu(RibbonBar):
         # add a stylesheet entry for the hover color for menus
         if Parameters.ENABLE_BACKGROUND_COLOR_HOVER:
             StyleSheet_Addition_6 = (
-                "QMenu::item:selected, QMenu::menuAction:selected {background-color: "
+                "QMenu::item:selected, QMenu::menuAction:selected, QMenuBar::item:selected {background-color: "
                 + Parameters.COLOR_BACKGROUND_HOVER
                 + ";}"
             )
