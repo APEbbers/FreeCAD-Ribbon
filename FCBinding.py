@@ -19,8 +19,6 @@
 # * USA                                                                   *
 # *                                                                       *
 # *************************************************************************
-from typing import override
-
 import FreeCAD as App
 import FreeCADGui as Gui
 from pathlib import Path
@@ -1665,9 +1663,9 @@ class ModernMenu(RibbonBar):
                 + "Applies a layout with large, medium and small buttons.<br></br>"
                 + "Text is standard enabled for large buttons."
                 + f"<p>Button sizes:<br></br>"
-                + f"&nbsp; Large: {SettingsFile["IconSize_Large"]}, medium: {SettingsFile["IconSize_Medium"]}, small: {SettingsFile["IconSize_Small"]}<br></br>"
+                + f"&nbsp; Large: {SettingsFile['IconSize_Large']}, medium: {SettingsFile['IconSize_Medium']}, small: {SettingsFile['IconSize_Small']}<br></br>"
                 + f"Text sizes:<br></br>"
-                + f"&nbsp; Menu: {SettingsFile["FontSize_Menus"]}, buttons: {SettingsFile["FontSize_Buttons"]}, tabs: {SettingsFile["FontSize_Tabs"]}, panels: {SettingsFile["FontSize_Panels"]}</p>"
+                + f"&nbsp; Menu: {SettingsFile['FontSize_Menus']}, buttons: {SettingsFile['FontSize_Buttons']}, tabs: {SettingsFile['FontSize_Tabs']}, panels: {SettingsFile['FontSize_Panels']}</p>"
                 )
             Default_Act.triggered.connect(lambda: self.handleLayoutMenuAction("Default"))
             
@@ -1679,9 +1677,9 @@ class ModernMenu(RibbonBar):
                 + "Applies a layout with large and medium buttons.<br></br>"
                 + "Text is standard enabled for large buttons."
                 + f"<p>Button sizes:<br></br>"
-                + f"&nbsp; Large: {SettingsFile["IconSize_Large"]}, medium: {SettingsFile["IconSize_Medium"]}<br></br>"
+                + f"&nbsp; Large: {SettingsFile['IconSize_Large']}, medium: {SettingsFile['IconSize_Medium']}<br></br>"
                 + f"Text sizes:<br></br>"
-                + f"&nbsp; Menu: {SettingsFile["FontSize_Menus"]}, buttons: {SettingsFile["FontSize_Buttons"]}, tabs: {SettingsFile["FontSize_Tabs"]}, panels: {SettingsFile["FontSize_Panels"]}</p>"
+                + f"&nbsp; Menu: {SettingsFile['FontSize_Menus']}, buttons: {SettingsFile['FontSize_Buttons']}, tabs: {SettingsFile['FontSize_Tabs']}, panels: {SettingsFile['FontSize_Panels']}</p>"
                 )
             LargeAndMedium_Act.triggered.connect(lambda: self.handleLayoutMenuAction("LargeAndMedium"))
             
@@ -1692,9 +1690,9 @@ class ModernMenu(RibbonBar):
                 "<b>Default layout</b><br></br>"
                 + "Applies a layout with only small buttons.<br></br>"
                 + "Text is standard disabled."
-                + f"<p>Button size: {SettingsFile["IconSize_Small"]}<br></br>"
+                + f"<p>Button size: {SettingsFile['IconSize_Small']}<br></br>"
                 + f"Text sizes:<br></br>"
-                + f"&nbsp; Menu: {SettingsFile["FontSize_Menus"]}, buttons: {SettingsFile["FontSize_Buttons"]}, tabs: {SettingsFile["FontSize_Tabs"]}, panels: {SettingsFile["FontSize_Panels"]}</p>"
+                + f"&nbsp; Menu: {SettingsFile['FontSize_Menus']}, buttons: {SettingsFile['FontSize_Buttons']}, tabs: {SettingsFile['FontSize_Tabs']}, panels: {SettingsFile['FontSize_Panels']}</p>"
                 )
             AllSmall_Act.triggered.connect(lambda: self.handleLayoutMenuAction("AllSmall"))
             
@@ -1705,9 +1703,9 @@ class ModernMenu(RibbonBar):
                 "<b>Default layout</b><br></br>"
                 + "Applies a layout with only medium buttons.<br></br>"
                 + "Text is standard disabled."
-                + f"<p>Button size: {SettingsFile["IconSize_Medium"]}<br></br>"
+                + f"<p>Button size: {SettingsFile['IconSize_Medium']}<br></br>"
                 + f"Text sizes:<br></br>"
-                + f"&nbsp; Menu: {SettingsFile["FontSize_Menus"]}, buttons: {SettingsFile["FontSize_Buttons"]}, tabs: {SettingsFile["FontSize_Tabs"]}, panels: {SettingsFile["FontSize_Panels"]}</p>"
+                + f"&nbsp; Menu: {SettingsFile['FontSize_Menus']}, buttons: {SettingsFile['FontSize_Buttons']}, tabs: {SettingsFile['FontSize_Tabs']}, panels: {SettingsFile['FontSize_Panels']}</p>"
                 )
             AllMedium_Act.triggered.connect(lambda: self.handleLayoutMenuAction("AllMedium"))
             
@@ -2523,17 +2521,17 @@ class ModernMenu(RibbonBar):
                     
             # Write the preferences file
             preferencesDict = {}
-            preferencesDict["IconSize_Small"] = Parameters_Ribbon.Settings.GetIntSetting("IconSize_Small")
-            preferencesDict["IconSize_Medium"] = Parameters_Ribbon.Settings.GetIntSetting("IconSize_Medium")
-            preferencesDict["IconSize_Large"] = Parameters_Ribbon.Settings.GetIntSetting("IconSize_Large")
+            preferencesDict['IconSize_Small'] = Parameters_Ribbon.Settings.GetIntSetting('IconSize_Small')
+            preferencesDict['IconSize_Medium'] = Parameters_Ribbon.Settings.GetIntSetting('IconSize_Medium')
+            preferencesDict['IconSize_Large'] = Parameters_Ribbon.Settings.GetIntSetting('IconSize_Large')
             preferencesDict["Link_IconSizes"] = Parameters_Ribbon.Settings.GetBoolSetting("Link_IconSizes")
             preferencesDict["ShowIconText_Small"] = Parameters_Ribbon.Settings.GetBoolSetting("ShowIconText_Small")
             preferencesDict["ShowIconText_Medium"] = Parameters_Ribbon.Settings.GetBoolSetting("ShowIconText_Medium")
             preferencesDict["ShowIconText_Large"] = Parameters_Ribbon.Settings.GetBoolSetting("ShowIconText_Large")
-            preferencesDict["FontSize_Menus"] = Parameters_Ribbon.Settings.GetIntSetting("FontSize_Menus")
-            preferencesDict["FontSize_Buttons"] = Parameters_Ribbon.Settings.GetIntSetting("FontSize_Buttons")
-            preferencesDict["FontSize_Tabs"] = Parameters_Ribbon.Settings.GetIntSetting("FontSize_Tabs")
-            preferencesDict["FontSize_Panels"] = Parameters_Ribbon.Settings.GetIntSetting("FontSize_Panels")
+            preferencesDict['FontSize_Menus'] = Parameters_Ribbon.Settings.GetIntSetting('FontSize_Menus')
+            preferencesDict['FontSize_Buttons'] = Parameters_Ribbon.Settings.GetIntSetting('FontSize_Buttons')
+            preferencesDict['FontSize_Tabs'] = Parameters_Ribbon.Settings.GetIntSetting('FontSize_Tabs')
+            preferencesDict['FontSize_Panels'] = Parameters_Ribbon.Settings.GetIntSetting('FontSize_Panels')
             # Define a file
             PreferencesFile = os.path.join(UserLayoutDir, answer, "Preferences.json")
             # Writing to file
@@ -9914,7 +9912,6 @@ class EventInspector_Patch_1(QObject):
     widget = None
     pos = None
     
-    @override
     def eventFilter(self, obj, event: QEvent):
         # This is an alternative drop function which works only with QT6.
         # It is needed to avoid problems with older Nvidia Cards (Pascal and older) and Wayland        
@@ -9955,7 +9952,6 @@ class EventInspector_Patch_1(QObject):
 class EventInspector_RibbonUI_1(QObject):   
     DataChecked = False
 
-    @override
     def eventFilter(self, obj, event: QEvent):
         # Check the datafile version after the ribbonbar is loaded in memory
         if self.DataChecked is False:
