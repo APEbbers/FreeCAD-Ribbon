@@ -195,7 +195,7 @@
       <string notr="true"/>
      </property>
      <property name="currentIndex">
-      <number>0</number>
+      <number>2</number>
      </property>
      <property name="elideMode">
       <enum>Qt::TextElideMode::ElideRight</enum>
@@ -1950,7 +1950,7 @@
                      </property>
                      <property name="maximumSize">
                       <size>
-                       <width>200</width>
+                       <width>250</width>
                        <height>16777215</height>
                       </size>
                      </property>
@@ -1969,18 +1969,18 @@
                      </property>
                      <property name="minimumSize">
                       <size>
-                       <width>0</width>
+                       <width>250</width>
                        <height>0</height>
                       </size>
                      </property>
                      <property name="maximumSize">
                       <size>
-                       <width>200</width>
+                       <width>250</width>
                        <height>16777215</height>
                       </size>
                      </property>
                      <property name="text">
-                      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Set the background color for buttons when hovering over them:&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Set the background color for buttons and menus when hovering over them:&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                      </property>
                      <property name="wordWrap">
                       <bool>true</bool>

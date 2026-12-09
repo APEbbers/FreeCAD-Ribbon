@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'SettingsgfuIMY.ui'
+## Form generated from reading UI file 'SettingsVnkMuq.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -20,6 +20,8 @@ from PySide.QtWidgets import (QAbstractSpinBox, QApplication, QCheckBox, QComboB
     QLabel, QPushButton, QScrollArea, QSizePolicy,
     QSlider, QSpacerItem, QSpinBox, QTabWidget,
     QToolButton, QVBoxLayout, QWidget)
+
+from Gui.Widgets import Gui
 
 class Ui_Settings(object):
     def setupUi(self, Settings):
@@ -920,7 +922,7 @@ class Ui_Settings(object):
         self.label_9.setObjectName(u"label_9")
         self.label_9.setEnabled(False)
         self.label_9.setMinimumSize(QSize(0, 0))
-        self.label_9.setMaximumSize(QSize(200, 16777215))
+        self.label_9.setMaximumSize(QSize(250, 16777215))
         self.label_9.setWordWrap(True)
 
         self.gridLayout_20.addWidget(self.label_9, 3, 1, 1, 1)
@@ -928,8 +930,8 @@ class Ui_Settings(object):
         self.label_30 = QLabel(self.ColorS)
         self.label_30.setObjectName(u"label_30")
         self.label_30.setEnabled(False)
-        self.label_30.setMinimumSize(QSize(0, 0))
-        self.label_30.setMaximumSize(QSize(200, 16777215))
+        self.label_30.setMinimumSize(QSize(250, 0))
+        self.label_30.setMaximumSize(QSize(250, 16777215))
         self.label_30.setWordWrap(True)
 
         self.gridLayout_20.addWidget(self.label_30, 2, 1, 1, 1)
@@ -1581,7 +1583,7 @@ class Ui_Settings(object):
         self.EnableBackGroundColor.toggled.connect(self.label_48.setEnabled)
         self.EnableBackGroundColor.toggled.connect(self.Color_Background.setEnabled)
 
-        self.tabWidget.setCurrentIndex(0)
+        self.tabWidget.setCurrentIndex(2)
 
 
         QMetaObject.connectSlotsByName(Settings)
@@ -1666,7 +1668,7 @@ class Ui_Settings(object):
         self.groupBox_8.setTitle(QCoreApplication.translate("Settings", u"Colors", None))
         self.label_47.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the background color for titlebar:</p></body></html>", None))
         self.label_9.setText(QCoreApplication.translate("Settings", u"Set the background color for the application button:", None))
-        self.label_30.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the background color for buttons when hovering over them:</p></body></html>", None))
+        self.label_30.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the background color for buttons and menus when hovering over them:</p></body></html>", None))
         self.EnableBackGroundColor_TitleBar.setText("")
         self.EnableBackGroundColor_Hover.setText("")
         self.EnableBorderColor.setText("")

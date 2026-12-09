@@ -954,6 +954,18 @@ class ModernMenu(RibbonBar):
         )
         self.StyleSheet = self.StyleSheet + StyleSheet_Addition_5
         self.setStyleSheet(self.StyleSheet)
+                
+        # add a stylesheet entry for the hover color for menus
+        if Parameters.ENABLE_BACKGROUND_COLOR_HOVER:
+            StyleSheet_Addition_6 = (
+                "QMenu::item:selected, QMenu::menuAction:selected {background-color: "
+                + Parameters.COLOR_BACKGROUND_HOVER
+                + ";}"
+            )
+            self.StyleSheet = self.StyleSheet + StyleSheet_Addition_6
+            self.setStyleSheet(self.StyleSheet)
+            mw.setStyleSheet(mw.styleSheet() + StyleSheet_Addition_6)
+            self.SettingsMenu.setStyleSheet(self.SettingsMenu.styleSheet() + StyleSheet_Addition_6)
         
         # get the state of the mainwindow
         self.MainWindowLoaded = True
