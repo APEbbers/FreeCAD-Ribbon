@@ -1423,6 +1423,7 @@ class ModernMenu(RibbonBar):
         if Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") is True or Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") == None:
             Dialog = LoadLayoutIntroDialog.LoadDialog().form
             Dialog.show()
+            self.BetaFunctionsEnabled = True
 
         return
 
