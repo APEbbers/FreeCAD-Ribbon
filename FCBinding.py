@@ -1593,38 +1593,241 @@ class ModernMenu(RibbonBar):
         self.contextMenu = QMenu(self)
         self.contextMenu.setStyleSheet("spacing: 0px;margin: 0px;padding: 0px;")
         self.contextMenu.setToolTipsVisible(True)
-    
-        # If betaFunctions is enabled, coninue
-        if self.BetaFunctionsEnabled is True:
-            # Get the widget and the panel
-            widget = self.childAt(event.pos()).parent()
-            panel = widget.parent().parent().parent()     
-            separator = widget.findChild(CustomSeparator)
-            titleWidget = widget.findChild(RibbonPanelTitle)
-            # try to get a quickaccess button or separator if the mouse is over it
-            quickaccessbutton = None
-            quickaccessseparator = None
-            quickaccesstoolbar = None
-            # if type(widget) is QToolBar:
-            if self.quickAccessToolBar().underMouse():
-                quickaccesstoolbar = widget
                 
-                for button in self.quickAccessToolBar().findChildren(QToolButton):
-                    # Map the for corners of the button to global
-                    pos_tl = button.mapToGlobal(button.rect().topLeft())
-                    pos_tr = button.mapToGlobal(button.rect().topRight())
-                    pos_bl = button.mapToGlobal(button.rect().bottomLeft())
-                    pos_br = button.mapToGlobal(button.rect().bottomRight())
+        # Get the widget and the panel
+        widget = self.childAt(event.pos()).parent()
+        panel = widget.parent().parent().parent()     
+        separator = widget.findChild(CustomSeparator)
+        titleWidget = widget.findChild(RibbonPanelTitle)
+        # try to get a quickaccess button or separator if the mouse is over it
+        quickaccessbutton = None
+        quickaccessseparator = None
+        quickaccesstoolbar = None
 
-                    # If the position of the context menu event is within the global corners
-                    # redefine the quickaccess button or control
-                    if event.globalPos().x() > pos_tl.x() and event.globalPos().x() < pos_tr.x():
-                        if event.globalPos().y() > pos_tl.y() and event.globalPos().y() < pos_bl.y():                            
-                            if type(button) is QuickAccessToolButton:
-                                quickaccessbutton = button
-                            if type(button) is QuickAccessSeparator:
-                                quickaccessseparator = button
+        if self.quickAccessToolBar().underMouse():
+            quickaccesstoolbar = widget
             
+            for button in self.quickAccessToolBar().findChildren(QToolButton):
+                # Map the for corners of the button to global
+                pos_tl = button.mapToGlobal(button.rect().topLeft())
+                pos_tr = button.mapToGlobal(button.rect().topRight())
+                pos_bl = button.mapToGlobal(button.rect().bottomLeft())
+                pos_br = button.mapToGlobal(button.rect().bottomRight())
+
+                # If the position of the context menu event is within the global corners
+                # redefine the quickaccess button or control
+                if event.globalPos().x() > pos_tl.x() and event.globalPos().x() < pos_tr.x():
+                    if event.globalPos().y() > pos_tl.y() and event.globalPos().y() < pos_bl.y():                            
+                        if type(button) is QuickAccessToolButton:
+                            quickaccessbutton = button
+                        if type(button) is QuickAccessSeparator:
+                            quickaccessseparator = button
+        
+        # Add the context menu for the ribbon
+        if (
+            panel is not None and type(panel) is not RibbonPanel 
+            and quickaccessbutton is None 
+            and quickaccesstoolbar is None 
+            and self.tabBar().underMouse() is False
+            ):                
+            # Add a menu to select layout (themes)                
+            self.SetLayoutsMenu = self.contextMenu.addMenu(translate("FreeCAD Ribbon", "Set layouts..."))
+            self.SetLayoutsMenu.setToolTipsVisible(True)
+            
+            # Add a label to indicate the standard layout section
+            label = QLabel(translate("FreeCAD Ribbon", "Standard layouts"))
+            label.setAlignment(Qt.AlignmentFlag.AlignLeading)
+            label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+            label.setStyleSheet("QLabel {font-weight: bold; padding: 4px;}")
+            label.setObjectName("StandardLayout_Label")
+            widget_action = QWidgetAction(self.SetLayoutsMenu)
+            widget_action.setDefaultWidget(label)
+            self.SetLayoutsMenu.addAction(widget_action)
+            self.SetLayoutsMenu.addSeparator()
+
+            Default_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Default layout"))
+            with open(os.path.join(pathLayouts, "Default", "Preferences.json"), "r") as file:
+                SettingsFile = json.load(file)
+                Default_Act.setToolTip(
+                "<b>Default layout</b><br></br>"
+                + "Applies a layout with large, medium and small buttons.<br></br>"
+                + "Text is standard enabled for large buttons."
+                + f"<p>Button sizes:<br></br>"
+                + f"&nbsp; Large: {SettingsFile["IconSize_Large"]}, medium: {SettingsFile["IconSize_Medium"]}, small: {SettingsFile["IconSize_Small"]}<br></br>"
+                + f"Text sizes:<br></br>"
+                + f"&nbsp; Menu: {SettingsFile["FontSize_Menus"]}, buttons: {SettingsFile["FontSize_Buttons"]}, tabs: {SettingsFile["FontSize_Tabs"]}, panels: {SettingsFile["FontSize_Panels"]}</p>"
+                )
+            Default_Act.triggered.connect(lambda: self.handleLayoutMenuAction("Default"))
+            
+            LargeAndMedium_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Large and medium buttons"))
+            with open(os.path.join(pathLayouts, "LargeAndMedium", "Preferences.json"), "r") as file:
+                SettingsFile = json.load(file)
+                LargeAndMedium_Act.setToolTip(
+                "<b>Default layout</b><br></br>"
+                + "Applies a layout with large and medium buttons.<br></br>"
+                + "Text is standard enabled for large buttons."
+                + f"<p>Button sizes:<br></br>"
+                + f"&nbsp; Large: {SettingsFile["IconSize_Large"]}, medium: {SettingsFile["IconSize_Medium"]}<br></br>"
+                + f"Text sizes:<br></br>"
+                + f"&nbsp; Menu: {SettingsFile["FontSize_Menus"]}, buttons: {SettingsFile["FontSize_Buttons"]}, tabs: {SettingsFile["FontSize_Tabs"]}, panels: {SettingsFile["FontSize_Panels"]}</p>"
+                )
+            LargeAndMedium_Act.triggered.connect(lambda: self.handleLayoutMenuAction("LargeAndMedium"))
+            
+            AllSmall_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "All small"))
+            with open(os.path.join(pathLayouts, "AllSmall", "Preferences.json"), "r") as file:
+                SettingsFile = json.load(file)
+                AllSmall_Act.setToolTip(
+                "<b>Default layout</b><br></br>"
+                + "Applies a layout with only small buttons.<br></br>"
+                + "Text is standard disabled."
+                + f"<p>Button size: {SettingsFile["IconSize_Small"]}<br></br>"
+                + f"Text sizes:<br></br>"
+                + f"&nbsp; Menu: {SettingsFile["FontSize_Menus"]}, buttons: {SettingsFile["FontSize_Buttons"]}, tabs: {SettingsFile["FontSize_Tabs"]}, panels: {SettingsFile["FontSize_Panels"]}</p>"
+                )
+            AllSmall_Act.triggered.connect(lambda: self.handleLayoutMenuAction("AllSmall"))
+            
+            AllMedium_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "All medium"))
+            with open(os.path.join(pathLayouts, "AllMedium", "Preferences.json"), "r") as file:
+                SettingsFile = json.load(file)
+                AllMedium_Act.setToolTip(
+                "<b>Default layout</b><br></br>"
+                + "Applies a layout with only medium buttons.<br></br>"
+                + "Text is standard disabled."
+                + f"<p>Button size: {SettingsFile["IconSize_Medium"]}<br></br>"
+                + f"Text sizes:<br></br>"
+                + f"&nbsp; Menu: {SettingsFile["FontSize_Menus"]}, buttons: {SettingsFile["FontSize_Buttons"]}, tabs: {SettingsFile["FontSize_Tabs"]}, panels: {SettingsFile["FontSize_Panels"]}</p>"
+                )
+            AllMedium_Act.triggered.connect(lambda: self.handleLayoutMenuAction("AllMedium"))
+            
+            # Add any user defined layout to the menu
+            UserLayoutDir = os.path.join(ConfigDirectory, "UserLayouts")
+            userLayouts = []
+            if os.path.exists(UserLayoutDir) is True:
+                for root, dirs, files in os.walk(UserLayoutDir):
+                    for dir in dirs:
+                        userLayouts.append(dir)
+            if len(userLayouts) > 0:
+                # Add a label to indicate the user layout section
+                self.SetLayoutsMenu.addSeparator().setVisible(False)
+                label = QLabel(translate("FreeCAD Ribbon", "User layouts"))
+                label.setAlignment(Qt.AlignmentFlag.AlignLeading)
+                label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+                label.setStyleSheet("QLabel {font-weight: bold; padding: 4px;}")
+                label.setObjectName("StandardLayout_Label")
+                widget_action = QWidgetAction(self.SetLayoutsMenu)
+                widget_action.setDefaultWidget(label)
+                self.SetLayoutsMenu.addAction(widget_action)
+                self.SetLayoutsMenu.addSeparator()
+                
+                for layout in userLayouts:
+                    # Create a widgetAction with a layout containing two buttons
+                    widget_action = QWidgetAction(self.SetLayoutsMenu)
+                    buttonLayout = QHBoxLayout()
+                    # Create the first button for activating the layout
+                    button = QPushButton()
+                    button.setText(translate("FreeCAD Ribbon", layout))
+                    button.setStyleSheet(button.styleSheet()
+                        + "QPushButton { "
+                        + "border: none;"                            
+                        + "text-align:left;"
+                        + "background-color: none;"
+                        + "padding: 3px;"
+                        + "padding-left: 6px;}"
+                        + "QPushButton:hover { border: 0.5px solid "
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + ";background-color: "
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + ";border-radius: 0px;}"
+                        )
+                    Font = QFont()
+                    Font.setPixelSize(Parameters.FONTSIZE_MENUS)
+                    button.setFont(Font)
+                    button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+                    button.setObjectName(layout)
+                    button.clicked.connect(lambda e, x=layout: self.handleLayoutMenuAction(x))
+                    # Create a delete button
+                    deleteButton = QToolButton()
+                    deleteButton.setObjectName(f"del_{layout}")
+                    deleteButton.setStyleSheet(deleteButton.styleSheet()
+                        + "QToolButton { border: none;padding: 3px} "
+                        + "QToolButton:hover { border: 0.5px solid "
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + ";background-color: "
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + ";border-radius: 0px;}"
+                    )
+                    pixmap = QPixmap(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons", "edit_Cancel.svg"))
+                    icon = QIcon(pixmap)
+                    deleteButton.setIcon(icon)
+                    deleteButton.clicked.connect(lambda e, x=layout: self.RemoveUserLayout(x))
+                    # Add the two buttons to the layout
+                    buttonLayout.addWidget(button)
+                    buttonLayout.addWidget(deleteButton)
+                    buttonLayout.setContentsMargins(0,0,0,0)
+                    # Create a widget to set the layout on
+                    widget = QWidget()
+                    widget.setLayout(buttonLayout)
+                    widget.setStyleSheet("background-color: none")
+                    # Add the widget to the widget action and add the widgetAction to the men
+                    widget_action.setDefaultWidget(widget)                        
+                    self.SetLayoutsMenu.addAction(widget_action)
+
+            # Add a separator
+            self.contextMenu.addSeparator()
+
+            # Add a menu to select tabs to be shown
+            menu = StayOpenMenu(self.contextMenu)
+            menu.setObjectName("TabsMenu")
+            GroupName: QComboBox = self._titleWidget.findChild(QComboBox, "GroupBox").currentText()                
+            for i in range(self.tabBar().count()):
+                WorkbenchName = self.tabBar().tabData(i)
+                if "tabGroups" in self.ribbonStructure and GroupName in self.ribbonStructure["tabGroups"]:
+                    if WorkbenchName != "NoneWorkbench" and WorkbenchName in self.ribbonStructure["tabGroups"][GroupName]:
+                        menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
+                elif "tabGroups" not in self.ribbonStructure and WorkbenchName != "NoneWorkbench":
+                    menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
+                else:
+                    menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
+                    
+                    
+            SetTabAct = self.contextMenu.addMenu(menu)
+            SetTabAct.setText(translate("FreeCAD Ribbon", "Show/hide tabs..."))
+            
+            # Add a menu to select toolbars to be shown
+            #
+            # Store the toolbar names
+            workBench = Gui.activeWorkbench()
+            Toolbar_Names = workBench.listToolbars()
+            # Fill the toolbar menu with actions                     
+            menu = StayOpenMenu(mw)
+            for Toolbar_Name in Toolbar_Names:
+                Action = self.createAction_ToolBar(Toolbar_Name, menu)
+                menu.addAction(Action)
+            SetToolbarAct = self.contextMenu.addMenu(menu)
+            SetToolbarAct.setText(translate("FreeCAD Ribbon", "Show/hide toolbars..."))
+            
+            # Add a menu to select panels to be shown
+            #
+            # Get the active workbench
+            workBench = Gui.activeWorkbench()
+            # Store the panel names
+            panel_Names = []
+            for dockWidget in  mw.findChildren(QDockWidget):
+                if dockWidget.objectName() not in self.ExcludedPanels:
+                    panel_Names.append(dockWidget.objectName())
+            menu = StayOpenMenu(mw)
+            for Panel_Name in panel_Names:
+                Action = self.createAction_DockWidget(Panel_Name, menu)
+                menu.addAction(Action)
+            SetPanelAct = self.contextMenu.addMenu(menu)
+            SetPanelAct.setText(translate("FreeCAD Ribbon", "Show/hide panels..."))
+
+        # If betaFunctions is enabled, Add more
+        if self.BetaFunctionsEnabled is True:
+            # Add Customize buttons for entering and exiting customize enviroment
+            self.contextMenu.addSeparator()
+            title = translate("FreeCAD Ribbon", "Customize...")
+                
             # Add actions for a context menu for the tabs
             if self.tabBar().underMouse() and self.CustomizeEnabled:
                 # Create a stylesheet for buttons
@@ -1698,13 +1901,17 @@ class ModernMenu(RibbonBar):
                 self.RemoveFromTabGroupAct.setStyleSheet(StyleSheet)
                 
                 # create the context menu action
-                action = self.contextMenu.exec_(event.globalPos())
+                self.contextMenu.exec_(event.globalPos())
+                
+                                        
+                                                
+                print("got here")
 
                 # Disconnect the widgetActions
                 self.AddToTabGroupAct.combobox.currentIndexChanged.disconnect()                
                 self.AddToTabGroupAct.combobox.activated.disconnect()  
                 self.RemoveFromTabGroupAct.clicked.disconnect()     
-                return
+                # return
             
             # Check if the panel is not none and of type RibbonPanel. If so, continue
             if panel is not None and type(panel) is RibbonPanel:  # noqa: SIM102
@@ -1825,9 +2032,9 @@ class ModernMenu(RibbonBar):
                         AddSeparator_Left.triggered.connect(lambda: self.on_AddSeparator_Clicked(panel, widget,"left"))
                         AddSeparator_Right = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Add separator right"))
                         AddSeparator_Right.triggered.connect(lambda: self.on_AddSeparator_Clicked(panel, widget,"right"))                        
-                        
+
                         # create the context menu action
-                        action = self.contextMenu.exec_(self.mapFromGlobal(event.globalPos()))
+                        self.contextMenu.exec_(self.mapFromGlobal(event.globalPos()))
 
                         # Disconnect the widgetActions
                         RibbonButtonAction_Style.currentTextChanged.disconnect()
@@ -1837,7 +2044,7 @@ class ModernMenu(RibbonBar):
                         ChangeButtonText.textChanged.disconnect()                            
                         # ChangeButtonText.editingFinished.disconnect()
                        
-                        return
+                        # return
 
             # Create a context menu to change a panel title
             if titleWidget is not None and self.CustomizeEnabled is True and titleWidget.underMouse():
@@ -1859,7 +2066,7 @@ class ModernMenu(RibbonBar):
                 self.contextMenu.addAction(ChangePanelTitle)
                 
                 # create the context menu action
-                action = self.contextMenu.exec_(event.globalPos())
+                self.contextMenu.exec_(event.globalPos())
                 
                 # Disconnect the widgetActions
                 ChangePanelTitle.textChanged.disconnect()
@@ -1876,284 +2083,81 @@ class ModernMenu(RibbonBar):
                     RemoveSeparator.triggered.connect(lambda: self.on_RemoveSeparator_Clicked(panel, separator))
                     
                     # create the context menu action
-                    action = self.contextMenu.exec_(event.globalPos())
+                    self.contextMenu.exec_(event.globalPos())
                     return
-            
-            # Add the context menu for the ribbon
-            if (
-                panel is not None and type(panel) is not RibbonPanel 
-                and quickaccessbutton is None 
-                and quickaccesstoolbar is None 
-                and self.tabBar().underMouse() is False
-                ):                
-                # Add a menu to select layout (themes)                
-                self.SetLayoutsMenu = self.contextMenu.addMenu(translate("FreeCAD Ribbon", "Set layouts..."))
-                self.SetLayoutsMenu.setToolTipsVisible(True)
                 
-                # Add a label to indicate the standard layout section
-                label = QLabel(translate("FreeCAD Ribbon", "Standard layouts"))
-                label.setAlignment(Qt.AlignmentFlag.AlignLeading)
-                label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-                label.setStyleSheet("QLabel {font-weight: bold; padding: 4px;}")
-                label.setObjectName("StandardLayout_Label")
-                widget_action = QWidgetAction(self.SetLayoutsMenu)
-                widget_action.setDefaultWidget(label)
-                self.SetLayoutsMenu.addAction(widget_action)
-                self.SetLayoutsMenu.addSeparator()
-
-                Default_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Default layout"))
-                with open(os.path.join(pathLayouts, "Default", "Preferences.json"), "r") as file:
-                    SettingsFile = json.load(file)
-                    Default_Act.setToolTip(
-                    "<b>Default layout</b><br></br>"
-                    + "Applies a layout with large, medium and small buttons.<br></br>"
-                    + "Text is standard enabled for large buttons."
-                    + f"<p>Button sizes:<br></br>"
-                    + f"&nbsp; Large: {SettingsFile["IconSize_Large"]}, medium: {SettingsFile["IconSize_Medium"]}, small: {SettingsFile["IconSize_Small"]}<br></br>"
-                    + f"Text sizes:<br></br>"
-                    + f"&nbsp; Menu: {SettingsFile["FontSize_Menus"]}, buttons: {SettingsFile["FontSize_Buttons"]}, tabs: {SettingsFile["FontSize_Tabs"]}, panels: {SettingsFile["FontSize_Panels"]}</p>"
-                    )
-                Default_Act.triggered.connect(lambda: self.handleLayoutMenuAction("Default"))
+            if self.CustomizeEnabled is True:
+                # Set the tabs movable
+                self.tabBar().setMovable(True)
                 
-                LargeAndMedium_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Large and medium buttons"))
-                with open(os.path.join(pathLayouts, "LargeAndMedium", "Preferences.json"), "r") as file:
-                    SettingsFile = json.load(file)
-                    LargeAndMedium_Act.setToolTip(
-                    "<b>Default layout</b><br></br>"
-                    + "Applies a layout with large and medium buttons.<br></br>"
-                    + "Text is standard enabled for large buttons."
-                    + f"<p>Button sizes:<br></br>"
-                    + f"&nbsp; Large: {SettingsFile["IconSize_Large"]}, medium: {SettingsFile["IconSize_Medium"]}<br></br>"
-                    + f"Text sizes:<br></br>"
-                    + f"&nbsp; Menu: {SettingsFile["FontSize_Menus"]}, buttons: {SettingsFile["FontSize_Buttons"]}, tabs: {SettingsFile["FontSize_Tabs"]}, panels: {SettingsFile["FontSize_Panels"]}</p>"
-                    )
-                LargeAndMedium_Act.triggered.connect(lambda: self.handleLayoutMenuAction("LargeAndMedium"))
+                setUserLayout = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Save current layout"))
+                setUserLayout.triggered.connect(lambda: self.AddUserLayout())
+                # setUserLayout.triggered.connect
                 
-                AllSmall_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "All small"))
-                with open(os.path.join(pathLayouts, "AllSmall", "Preferences.json"), "r") as file:
-                    SettingsFile = json.load(file)
-                    AllSmall_Act.setToolTip(
-                    "<b>Default layout</b><br></br>"
-                    + "Applies a layout with only small buttons.<br></br>"
-                    + "Text is standard disabled."
-                    + f"<p>Button size: {SettingsFile["IconSize_Small"]}<br></br>"
-                    + f"Text sizes:<br></br>"
-                    + f"&nbsp; Menu: {SettingsFile["FontSize_Menus"]}, buttons: {SettingsFile["FontSize_Buttons"]}, tabs: {SettingsFile["FontSize_Tabs"]}, panels: {SettingsFile["FontSize_Panels"]}</p>"
-                    )
-                AllSmall_Act.triggered.connect(lambda: self.handleLayoutMenuAction("AllSmall"))
-                
-                AllMedium_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "All medium"))
-                with open(os.path.join(pathLayouts, "AllMedium", "Preferences.json"), "r") as file:
-                    SettingsFile = json.load(file)
-                    AllMedium_Act.setToolTip(
-                    "<b>Default layout</b><br></br>"
-                    + "Applies a layout with only medium buttons.<br></br>"
-                    + "Text is standard disabled."
-                    + f"<p>Button size: {SettingsFile["IconSize_Medium"]}<br></br>"
-                    + f"Text sizes:<br></br>"
-                    + f"&nbsp; Menu: {SettingsFile["FontSize_Menus"]}, buttons: {SettingsFile["FontSize_Buttons"]}, tabs: {SettingsFile["FontSize_Tabs"]}, panels: {SettingsFile["FontSize_Panels"]}</p>"
-                    )
-                AllMedium_Act.triggered.connect(lambda: self.handleLayoutMenuAction("AllMedium"))
-                
-                # Add any user defined layout to the menu
-                UserLayoutDir = os.path.join(ConfigDirectory, "UserLayouts")
-                userLayouts = []
-                if os.path.exists(UserLayoutDir) is True:
-                    for root, dirs, files in os.walk(UserLayoutDir):
-                        for dir in dirs:
-                            userLayouts.append(dir)
-                if len(userLayouts) > 0:
-                    # Add a label to indicate the user layout section
-                    self.SetLayoutsMenu.addSeparator().setVisible(False)
-                    label = QLabel(translate("FreeCAD Ribbon", "User layouts"))
-                    label.setAlignment(Qt.AlignmentFlag.AlignLeading)
-                    label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-                    label.setStyleSheet("QLabel {font-weight: bold; padding: 4px;}")
-                    label.setObjectName("StandardLayout_Label")
-                    widget_action = QWidgetAction(self.SetLayoutsMenu)
-                    widget_action.setDefaultWidget(label)
-                    self.SetLayoutsMenu.addAction(widget_action)
-                    self.SetLayoutsMenu.addSeparator()
-                    
-                    for layout in userLayouts:
-                        # Create a widgetAction with a layout containing two buttons
-                        widget_action = QWidgetAction(self.SetLayoutsMenu)
-                        buttonLayout = QHBoxLayout()
-                        # Create the first button for activating the layout
-                        button = QPushButton()
-                        button.setText(translate("FreeCAD Ribbon", layout))
-                        button.setStyleSheet(button.styleSheet()
-                            + "QPushButton { "
-                            + "border: none;"                            
-                            + "text-align:left;"
-                            + "background-color: none;"
-                            + "padding: 3px;"
-                            + "padding-left: 6px;}"
-                            + "QPushButton:hover { border: 0.5px solid "
-                            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                            + ";background-color: "
-                            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                            + ";border-radius: 0px;}"
-                            )
-                        Font = QFont()
-                        Font.setPixelSize(Parameters.FONTSIZE_MENUS)
-                        button.setFont(Font)
-                        button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-                        button.setObjectName(layout)
-                        button.clicked.connect(lambda e, x=layout: self.handleLayoutMenuAction(x))
-                        # Create a delete button
-                        deleteButton = QToolButton()
-                        deleteButton.setObjectName(f"del_{layout}")
-                        deleteButton.setStyleSheet(deleteButton.styleSheet()
-                            + "QToolButton { border: none;padding: 3px} "
-                            + "QToolButton:hover { border: 0.5px solid "
-                            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                            + ";background-color: "
-                            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                            + ";border-radius: 0px;}"
-                        )
-                        pixmap = QPixmap(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons", "edit_Cancel.svg"))
-                        icon = QIcon(pixmap)
-                        deleteButton.setIcon(icon)
-                        deleteButton.clicked.connect(lambda e, x=layout: self.RemoveUserLayout(x))
-                        # Add the two buttons to the layout
-                        buttonLayout.addWidget(button)
-                        buttonLayout.addWidget(deleteButton)
-                        buttonLayout.setContentsMargins(0,0,0,0)
-                        # Create a widget to set the layout on
-                        widget = QWidget()
-                        widget.setLayout(buttonLayout)
-                        widget.setStyleSheet("background-color: none")
-                        # Add the widget to the widget action and add the widgetAction to the men
-                        widget_action.setDefaultWidget(widget)                        
-                        self.SetLayoutsMenu.addAction(widget_action)
-
                 # Add a separator
                 self.contextMenu.addSeparator()
+                # Add a menu for exporting layouts
+                ExportLayoutsMenu = self.contextMenu.addMenu(translate("FreeCAD Ribbon", "Export..."))
+                ExportLayoutsMenu.setToolTipsVisible(True)
+                ExportAll = ExportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Export layout for all tabs"))
+                ExportAll.setToolTip(translate("FreeCAD Ribbon", "Export the complete structure including all tabs"))
+                ExportAll.triggered.connect(lambda: self.ExportLayout())
+                #
+                ExportAll_SeparateFiles = ExportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Export layout for all tabs in separate files"))
+                ExportAll_SeparateFiles.setToolTip(translate("FreeCAD Ribbon", "Export a separate layout file for each tab"))
+                ExportAll_SeparateFiles.triggered.connect(lambda: self.ExportLayout("All_SeparateFiles"))
+                #
+                ExportSingle = ExportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Export layout for current tab"))
+                ExportSingle.setToolTip(translate("FreeCAD Ribbon", "Export the layout from the current tab to a file"))
+                ExportSingle.triggered.connect(lambda: self.ExportLayout(self.currentCategory().objectName()))
 
-                # Add a menu to select tabs to be shown
-                menu = StayOpenMenu(self.contextMenu)
-                menu.setObjectName("TabsMenu")
-                GroupName: QComboBox = self._titleWidget.findChild(QComboBox, "GroupBox").currentText()                
-                for i in range(self.tabBar().count()):
-                    WorkbenchName = self.tabBar().tabData(i)
-                    if "tabGroups" in self.ribbonStructure and GroupName in self.ribbonStructure["tabGroups"]:
-                        if WorkbenchName != "NoneWorkbench" and WorkbenchName in self.ribbonStructure["tabGroups"][GroupName]:
-                            menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
-                    elif "tabGroups" not in self.ribbonStructure and WorkbenchName != "NoneWorkbench":
-                        menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
-                    else:
-                        menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
-                        
-                        
-                SetTabAct = self.contextMenu.addMenu(menu)
-                SetTabAct.setText(translate("FreeCAD Ribbon", "Show/hide tabs..."))
-                
-                # Add a menu to select toolbars to be shown
+                # Add a menu for importing a layout
+                ImportLayoutsMenu = self.contextMenu.addMenu(translate("FreeCAD Ribbon", "Import..."))
+                ImportLayoutsMenu.setToolTipsVisible(True)
+                ImportAll = ImportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Import a layout for all tabs"))
+                ImportAll.setToolTip(translate("FreeCAD Ribbon", "Import a layout for all tabs. (Restart required)"))
+                ImportAll.triggered.connect(self.ImportLayout)
                 #
-                # Store the toolbar names
-                workBench = Gui.activeWorkbench()
-                Toolbar_Names = workBench.listToolbars()
-                # Fill the toolbar menu with actions                     
-                menu = StayOpenMenu(mw)
-                for Toolbar_Name in Toolbar_Names:
-                    Action = self.createAction_ToolBar(Toolbar_Name, menu)
-                    menu.addAction(Action)
-                SetToolbarAct = self.contextMenu.addMenu(menu)
-                SetToolbarAct.setText(translate("FreeCAD Ribbon", "Show/hide toolbars..."))
+                ImportSingle = ImportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Import a layout for current tab"))
+                ImportSingle.setToolTip(translate("FreeCAD Ribbon", "Import a layout for the current tab. (Restart required)"))
+                ImportSingle.triggered.connect(self.ImportLayout_WorkBench)
                 
-                # Add a menu to select panels to be shown
-                #
-                # Get the active workbench
-                workBench = Gui.activeWorkbench()
-                # Store the panel names
-                panel_Names = []
-                for dockWidget in  mw.findChildren(QDockWidget):
-                    if dockWidget.objectName() not in self.ExcludedPanels:
-                        panel_Names.append(dockWidget.objectName())
-                menu = StayOpenMenu(mw)
-                for Panel_Name in panel_Names:
-                    Action = self.createAction_DockWidget(Panel_Name, menu)
-                    menu.addAction(Action)
-                SetPanelAct = self.contextMenu.addMenu(menu)
-                SetPanelAct.setText(translate("FreeCAD Ribbon", "Show/hide panels..."))
+                # Add a button to restore a layout
+                RestoreLayoutAct = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Restore a Ribbon layout"))
+                RestoreLayoutAct.setToolTip(translate("FreeCAD Ribbon", "Import a layout from the backup folder. (Restart required)"))
+                RestoreLayoutAct.triggered.connect(self.RestoreJson)
                 
-                # Add Customize buttons for entering and exiting customize enviroment
+                # Add a separator
                 self.contextMenu.addSeparator()
-                title = translate("FreeCAD Ribbon", "Customize...")
-                    
-                if self.CustomizeEnabled is True:
-                    # Set the tabs movable
-                    self.tabBar().setMovable(True)
-                    
-                    setUserLayout = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Save current layout"))
-                    setUserLayout.triggered.connect(lambda: self.AddUserLayout())
-                    # setUserLayout.triggered.connect
-                    
-                    # Add a separator
-                    self.contextMenu.addSeparator()
-                    # Add a menu for exporting layouts
-                    ExportLayoutsMenu = self.contextMenu.addMenu(translate("FreeCAD Ribbon", "Export..."))
-                    ExportLayoutsMenu.setToolTipsVisible(True)
-                    ExportAll = ExportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Export layout for all tabs"))
-                    ExportAll.setToolTip(translate("FreeCAD Ribbon", "Export the complete structure including all tabs"))
-                    ExportAll.triggered.connect(lambda: self.ExportLayout())
-                    #
-                    ExportAll_SeparateFiles = ExportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Export layout for all tabs in separate files"))
-                    ExportAll_SeparateFiles.setToolTip(translate("FreeCAD Ribbon", "Export a separate layout file for each tab"))
-                    ExportAll_SeparateFiles.triggered.connect(lambda: self.ExportLayout("All_SeparateFiles"))
-                    #
-                    ExportSingle = ExportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Export layout for current tab"))
-                    ExportSingle.setToolTip(translate("FreeCAD Ribbon", "Export the layout from the current tab to a file"))
-                    ExportSingle.triggered.connect(lambda: self.ExportLayout(self.currentCategory().objectName()))
-
-                    # Add a menu for importing a layout
-                    ImportLayoutsMenu = self.contextMenu.addMenu(translate("FreeCAD Ribbon", "Import..."))
-                    ImportLayoutsMenu.setToolTipsVisible(True)
-                    ImportAll = ImportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Import a layout for all tabs"))
-                    ImportAll.setToolTip(translate("FreeCAD Ribbon", "Import a layout for all tabs. (Restart required)"))
-                    ImportAll.triggered.connect(self.ImportLayout)
-                    #
-                    ImportSingle = ImportLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Import a layout for current tab"))
-                    ImportSingle.setToolTip(translate("FreeCAD Ribbon", "Import a layout for the current tab. (Restart required)"))
-                    ImportSingle.triggered.connect(self.ImportLayout_WorkBench)
-                    
-                    # Add a button to restore a layout
-                    RestoreLayoutAct = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Restore a Ribbon layout"))
-                    RestoreLayoutAct.setToolTip(translate("FreeCAD Ribbon", "Import a layout from the backup folder. (Restart required)"))
-                    RestoreLayoutAct.triggered.connect(self.RestoreJson)
-                    
-                    # Add a separator
-                    self.contextMenu.addSeparator()
-                    title = translate("FreeCAD Ribbon", "Save and exit")
-                CustomizeStartAct = self.contextMenu.addAction(title)
-                CustomizeStartAct.triggered.connect(lambda: self.handleContextMenuAction("Start"))
-                if self.CustomizeEnabled is False:
-                    ShortcutKey = "Alt+L"
-                    try:
-                        CustomShortCuts = App.ParamGet(
-                            "User parameter:BaseApp/Preferences/Shortcut"
-                        )
-                        if "Ribbon_Layout" in CustomShortCuts.GetStrings() and CustomShortCuts.GetString("Ribbon_Layout") != "":
-                            ShortcutKey = CustomShortCuts.GetString("Ribbon_Layout")
-                    except Exception:
-                        pass
-                    if ShortcutKey != "" and ShortcutKey is not None:
-                        CustomizeStartAct.setShortcut(ShortcutKey)
-                        self.LayoutMenuShortCut = ShortcutKey        
-                    
-                # Add a cancel button
-                CustomizeCancelAct = QAction()                 
-                CustomizeCancelAct = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Cancel"))
-                CustomizeCancelAct.triggered.connect(lambda: self.handleContextMenuAction("Cancel"))
-                CustomizeCancelAct.setVisible(self.CustomizeEnabled)
-                                
-                # create the context menu action
-                action = self.contextMenu.exec_(event.globalPos())
+                title = translate("FreeCAD Ribbon", "Save and exit")
+            CustomizeStartAct = self.contextMenu.addAction(title)
+            CustomizeStartAct.triggered.connect(lambda: self.handleContextMenuAction("Start"))
+            if self.CustomizeEnabled is False:
+                ShortcutKey = "Alt+L"
+                try:
+                    CustomShortCuts = App.ParamGet(
+                        "User parameter:BaseApp/Preferences/Shortcut"
+                    )
+                    if "Ribbon_Layout" in CustomShortCuts.GetStrings() and CustomShortCuts.GetString("Ribbon_Layout") != "":
+                        ShortcutKey = CustomShortCuts.GetString("Ribbon_Layout")
+                except Exception:
+                    pass
+                if ShortcutKey != "" and ShortcutKey is not None:
+                    CustomizeStartAct.setShortcut(ShortcutKey)
+                    self.LayoutMenuShortCut = ShortcutKey        
                 
-                CustomizeStartAct.triggered.disconnect()
-                if self.CustomizeEnabled is True:
-                    CustomizeCancelAct.triggered.disconnect()
+            # Add a cancel button
+            CustomizeCancelAct = QAction()                 
+            CustomizeCancelAct = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Cancel"))
+            CustomizeCancelAct.triggered.connect(lambda: self.handleContextMenuAction("Cancel"))
+            CustomizeCancelAct.setVisible(self.CustomizeEnabled)
+                            
+            # create the context menu action
+            self.contextMenu.exec_(event.globalPos())
+            
+            CustomizeStartAct.triggered.disconnect()
+            if self.CustomizeEnabled is True:
+                CustomizeCancelAct.triggered.disconnect()
             
             # Add a context menu to the quickaccess button
             if panel is not None and type(panel) is not RibbonPanel and quickaccessbutton is not None and self.CustomizeEnabled is True and quickaccessbutton.underMouse():
@@ -2168,8 +2172,8 @@ class ModernMenu(RibbonBar):
                 clearToolBar = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Clear toolbar"))
                 clearToolBar.triggered.connect(self.on_ClearToolBar_QC_Clicked)
                 
-                # create the context menu action
-                action = self.contextMenu.exec_(event.globalPos())
+                # # create the context menu action
+                self.contextMenu.exec_(event.globalPos())
                 
                 # Disconnect the widgetActions
                 AddSeparator_Left.triggered.disconnect()                                
@@ -2187,12 +2191,16 @@ class ModernMenu(RibbonBar):
                 clearToolBar.triggered.connect(self.on_ClearToolBar_QC_Clicked)
                 
                 # create the context menu action
-                action = self.contextMenu.exec_(event.globalPos())
+                self.contextMenu.exec_(event.globalPos())
                 
                 # Disconnect the widgetActions
                 removeSeparator.triggered.disconnect()
                 clearToolBar.triggered.disconnect()
-                  
+        else:
+            # create the context menu action
+            self.contextMenu.exec_(event.globalPos())  
+            return
+               
         widget = None
         panel = None
         self.CancelClicked.clear()
