@@ -99,6 +99,10 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
         
         # Set the default layout pre-selected
         self.form.Layout_1.setChecked(True)
+        
+        # Enable the beta functions
+        Parameters.BETA_FUNCTIONS_ENABLED = True
+        Settings.SetBoolSetting("BetaFunctions", True)
         return
 
 
