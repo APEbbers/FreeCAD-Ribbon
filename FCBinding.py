@@ -9411,8 +9411,7 @@ class ModernMenu(RibbonBar):
         Timer.setSingleShot(True)
         Timer.start(1000)
         
-        e = QCloseEvent()
-        mw.closeEvent(e)
+        mw.close()
         return
 
     def MinimizeFreeCAD(self):
