@@ -3356,14 +3356,14 @@ class ModernMenu(RibbonBar):
                 continue
             # If it is an new panel without a set title, remove it
             if objPanel.title() == "<New panel>":
-                objPanel.deleteLater()
+                objPanel.close()
                 continue
             # If the panel is not in the ribbon structure, remove it
             if "toolbars" in Dict["workbenches"][workbenchName] and objPanel.objectName() not in Dict["workbenches"][workbenchName]["toolbars"]:                
-                objPanel.deleteLater()
+                objPanel.close()
                 continue
             if objPanel in self.AddedPanels:
-                objPanel.deleteLater()
+                objPanel.close()
                 continue
             
             # Create a panel and replace the long panel with this one
@@ -3380,7 +3380,7 @@ class ModernMenu(RibbonBar):
             # Update the panel dict   
             self.currentCategory().panels()[title] = newPanel
             # Close the old panel
-            objPanel.deleteLater()
+            objPanel.close()
             
             # Set the buttonstate back as it was
             panelName = newPanel.objectName()
@@ -3452,10 +3452,10 @@ class ModernMenu(RibbonBar):
                 for command, toolbar in Dict["customToolbars"][workbenchName][addedPanel.objectName()]["commands"].items():
                     for panelName, panelObject in  self.currentCategory().panels().items():
                         if panelObject.title() == toolbar or panelObject.objectName() == toolbar:
-                            panelObject.deleteLater()
+                            panelObject.close()
                     for longPanel in self.longPanels:
                         if longPanel.title() == toolbar or longPanel.objectName() == toolbar:
-                            longPanel.deleteLater()
+                            longPanel.close()
           
         except:  # noqa: E722
             if Parameters.DEBUG_MODE is True:
@@ -3465,6 +3465,7 @@ class ModernMenu(RibbonBar):
         # Remove any newly added panels
         try:
             for addedPanel in self.AddedPanels:
+                addedPanel.close()
                 addedPanel.deleteLater()
                 self.AddedPanels.remove(addedPanel)
                 try:                
@@ -4567,11 +4568,11 @@ class ModernMenu(RibbonBar):
                                 # if the panel is a global panel, update it for all workbenches that are already loaded
                                 #
                                 # Update the workingdict first
-                                if title in self.workBenchDict["newPanels"]["Global"]:
+                                if "newPanels" in self.workBenchDict and  "Global" in self.workBenchDict["newPanels"] and title in self.workBenchDict["newPanels"]["Global"]:
                                     cmdList = self.workBenchDict["newPanels"]["Global"][title]
                                     cmdList.append([ExtraCommand, CommandWB])
                                     self.workBenchDict["newPanels"]["Global"][title] = cmdList
-                                if title in self.workBenchDict["newPanels"][workbenchName]:
+                                if "newPanels" in self.workBenchDict and workbenchName in self.workBenchDict["newPanels"] and  title in self.workBenchDict["newPanels"][workbenchName]:
                                     cmdList = self.workBenchDict["newPanels"][workbenchName][title]
                                     cmdList.append([ExtraCommand, CommandWB])
                                     self.workBenchDict["newPanels"][workbenchName][title] = cmdList
