@@ -19,8 +19,6 @@
 # * USA                                                                   *
 # *                                                                       *
 # *************************************************************************
-from typing import override
-
 import FreeCAD as App  # pyright: ignore[reportMissingModuleSource]
 import FreeCADGui as Gui  # pyright: ignore[reportMissingModuleSource]
 import os
