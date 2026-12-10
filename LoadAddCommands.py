@@ -19,12 +19,14 @@
 # * USA                                                                   *
 # *                                                                       *
 # *************************************************************************
+from typing import override
+
 import FreeCAD as App  # pyright: ignore[reportMissingModuleSource]
 import FreeCADGui as Gui  # pyright: ignore[reportMissingModuleSource]
 import os
 
-from PySide.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop, QTimer
-from PySide.QtWidgets import (
+from PySide6.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop, QTimer, QMimeData
+from PySide6.QtWidgets import (
     QTabWidget,
     QSlider,
     QSpinBox,
@@ -48,7 +50,7 @@ from PySide.QtWidgets import (
     QAbstractScrollArea,
     QAbstractItemView,    
 )
-from PySide.QtGui import QIcon, QPixmap, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QCursor, QKeyEvent, QKeySequence
+from PySide6.QtGui import QIcon, QPixmap, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QCursor, QKeyEvent, QKeySequence, QDrag
 
 import sys
 import json
@@ -295,7 +297,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                 if item not in self.List_CommandIcons:
                     self.List_WorkBenchIcons.append(item)
         except Exception as e:
-            StandardFunctions.Print(f"{e.with_traceback(e.__traceback__)}", 'Warning')
+            StandardFunctions.Print(f"{e.with_traceback(e.__traceback__)}", "Warning")
             pass
         
         # Load icons for all commands
@@ -306,7 +308,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                     if CommandItem[0] == IconItem[0]:
                         isInList = True
                         if Parameters.DEBUG_MODE:
-                            StandardFunctions.Print(f"Ribbon UI: {CommandItem[0]} already present in the list", 'Log')
+                            StandardFunctions.Print(f"Ribbon UI: {CommandItem[0]} already present in the list", "Log")
                         break
                     
                 if isInList is False:
@@ -320,14 +322,14 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                 Icon.addPixmap(QPixmap(os.path.join(root, fileName)))
                                 # Print a message when debug mode is enabled
                                 if Parameters.DEBUG_MODE:
-                                    StandardFunctions.Print(f"Ribbon UI: {fileName} created from resources", 'Log')
+                                    StandardFunctions.Print(f"Ribbon UI: {fileName} created from resources", "Log")
                     
                     if Icon is None or (Icon is not None and Icon.isNull()):
                         IconName = StandardFunctions.CommandInfoCorrections(CommandItem[0])["pixmap"]      
                         Icon = StandardFunctions.returnQiCons_Commands(CommandItem[0], IconName)
                         # Print a message when debug mode is enabled
                         if Parameters.DEBUG_MODE:
-                            StandardFunctions.Print(f"Ribbon UI: Icon for {CommandItem[0]} retrieved from FreeCAD", 'Log')
+                            StandardFunctions.Print(f"Ribbon UI: Icon for {CommandItem[0]} retrieved from FreeCAD", "Log")
                                     
                     # If the Icon is still none or empty, get it from the datafile
                     if Icon is None or (Icon is not None and Icon.isNull()):
@@ -336,13 +338,13 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                 Icon: QIcon = Serialize_Ribbon.deserializeIcon(IconItem[1])
                                 # Print a message when debug mode is enabled
                                 if Parameters.DEBUG_MODE:
-                                    StandardFunctions.Print(f"Ribbon UI: Icon for {CommandItem[0]} retrieved from data file", 'Log')
+                                    StandardFunctions.Print(f"Ribbon UI: Icon for {CommandItem[0]} retrieved from data file", "Log")
                     
                     # Add the icon to the icon list
                     item = [CommandItem[0], Icon]
                     self.List_CommandIcons.append(item)
         except Exception as e:
-            StandardFunctions.Print(f"{e.with_traceback(e.__traceback__)}", 'Warning')
+            StandardFunctions.Print(f"{e.with_traceback(e.__traceback__)}", "Warning")
             pass
 
         # check if the list with workbenches is up-to-date
@@ -393,12 +395,12 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                     del RibbonBar.workBenchDict["dropdownButtons"]
                     StandardFunctions.Print(
                         "dropdownbuttons have wrong format. Please create them again!",
-                        'Warning',
+                        "Warning",
                     )
         except Exception as e:
             if Parameters.DEBUG_MODE is True:
                 StandardFunctions.Print(
-                    f"{e.with_traceback(e.__traceback__)}", 'Warning'
+                    f"{e.with_traceback(e.__traceback__)}", "Warning"
                 )
             pass
 
@@ -573,14 +575,16 @@ class LoadDialog(AddCommands_ui.Ui_Form):
             TimeStamp = "-"
             self.form.TimeStamp_Reloaded.setText(translate("FreeCAD Ribbon", f"Last reloaded on: {TimeStamp}."))
         
-       # Connect the OK and Cancel buttons
-        self.form.cancelButton.clicked.connect(self.on_Cancel_Clicked)
-        self.form.okButton.clicked.connect(self.on_Ok_Clicked)
-        self.form.applyButton.clicked.connect(self.on_Apply_Clicked)
-        self.form.cancelButton_2.clicked.connect(self.on_Cancel_Clicked)
-        self.form.okButton_2.clicked.connect(self.on_Ok_Clicked)
-        self.form.applyButton_2.clicked.connect(self.on_Apply_Clicked)
-        
+        # Connect the OK and Cancel buttons
+        if Parameters.DOCKED_DIALOGS is True:
+            self.form.cancelButton_2.clicked.connect(self.on_Cancel_Clicked)
+            self.form.okButton_2.clicked.connect(self.on_Ok_Clicked)
+            self.form.applyButton_2.clicked.connect(self.on_Apply_Clicked)
+        else:
+            self.form.cancelButton.clicked.connect(self.on_Cancel_Clicked)
+            self.form.okButton.clicked.connect(self.on_Ok_Clicked)
+            self.form.applyButton.clicked.connect(self.on_Apply_Clicked)
+            
         # Connect the helpbutton
         self.form.HelpButton.setIcon(Gui.getIcon("help-browser"))
         self.form.HelpButton.clicked.connect(self.on_Helpbutton_clicked)
@@ -619,8 +623,8 @@ class LoadDialog(AddCommands_ui.Ui_Form):
             self.form.MacroList.setAcceptDrops(True)
             self.form.MacroList.setDragEnabled(True)
         except Exception:
-            pass             
-        
+            pass    
+       
         # self.form.SetShortcut.keyPressEvent = lambda event: self.KeyPressEvent_Macro(event)
         self.form.SetShortcut.installEventFilter(EventFilter_Macro(self.form))
 
@@ -974,7 +978,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                 self.form.PanelSelected_CP.clear()       
         except Exception as e:
             if Parameters.DEBUG_MODE:
-                StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
+                StandardFunctions.Print(f"Ribbon UI:\n{e}", "Warning")
             pass
         return
 
@@ -1078,7 +1082,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                 translate("FreeCAD Ribbon", "Enter a name for your panel first!"),
                 "",
                 0,
-                'Warning',
+                "Warning",
             )
             return
 
@@ -1088,7 +1092,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                 translate("FreeCAD Ribbon", "Add at least one panel first!"),
                 "",
                 0,
-                'Warning',
+                "Warning",
             )
             self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
             self.form.show()
@@ -1376,7 +1380,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                 ),
                 "",
                 0,
-                'Warning',
+                "Warning",
             )
             return
         IsInlist = False
@@ -1755,13 +1759,13 @@ class LoadDialog(AddCommands_ui.Ui_Form):
             Pixmap = self.form.SelectIcon.objectName()
             
             if MenuText == "":
-                StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Specify the menu text first"), style=0, IconType='Warning')
+                StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Specify the menu text first"), style=0, IconType="Warning")
                 return
             if MacroFile == "":
-                StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Select a macro first"), style=0, IconType='Warning')
+                StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Select a macro first"), style=0, IconType="Warning")
                 return
             if Pixmap == "":
-                StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Select an icon first"), style=0, IconType='Warning')
+                StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Select an icon first"), style=0, IconType="Warning")
                 return
             
             # if present get the command
@@ -2151,7 +2155,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                     WorkbenchTitle = WorkBenchName
                             except Exception:
                                 if Parameters.DEBUG_MODE is True:
-                                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
+                                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
                                 return
                             try:
                                 if (
@@ -2214,7 +2218,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                     if Icon.isNull() or Icon is None:
                                         if Parameters.DEBUG_MODE is True:
                                             StandardFunctions.Print(
-                                                f"{CommandName} has no icon!", 'Warning'
+                                                f"{CommandName} has no icon!", "Warning"
                                             )
                                         
                             except Exception as e:
@@ -2323,7 +2327,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                     ).MenuText
                                 except Exception:
                                     if Parameters.DEBUG_MODE is True:
-                                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
+                                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", "Warning")
                                     return
                                 if (
                                     ListWidget_WorkBenches.currentData(
@@ -2555,7 +2559,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                             
                             # Print a message when debug mode is enabled
                             if Parameters.DEBUG_MODE:
-                                StandardFunctions.Print(f"Ribbon UI: {fileName} created from resources", 'Log')
+                                StandardFunctions.Print(f"Ribbon UI: {fileName} created from resources", "Log")
                             return Icon
                         
                         if (str(CommandName).endswith("_ddb") and "dropdownButtons" in RibbonBar.workBenchDict):
@@ -2568,7 +2572,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                     
                                     # Print a message when debug mode is enabled
                                     if Parameters.DEBUG_MODE:
-                                        StandardFunctions.Print(f"Ribbon UI: {fileName} created from resources", 'Log')
+                                        StandardFunctions.Print(f"Ribbon UI: {fileName} created from resources", "Log")
                                     return Icon
                                     
                 # If the icon is still empty, try to get it from FreeCAD. This will only work with loaded workbenches.
@@ -2588,7 +2592,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                     self.List_CommandIcons.append(item)
                                     
                                     if Parameters.DEBUG_MODE:
-                                        StandardFunctions.Print(f"Ribbon UI: Icon for {Commands[0][0]} retrieved from FreeCAD", 'Log')
+                                        StandardFunctions.Print(f"Ribbon UI: Icon for {Commands[0][0]} retrieved from FreeCAD", "Log")
                                     return Icon
 
                     if Icon is None or (Icon is not None and Icon.isNull()):
@@ -2618,7 +2622,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                         )
                                         # Print a message when debug mode is enabled
                                         if Parameters.DEBUG_MODE:
-                                            StandardFunctions.Print(f"Ribbon UI: Icon for {CommandName} retrieved from data file", 'Log')
+                                            StandardFunctions.Print(f"Ribbon UI: Icon for {CommandName} retrieved from data file", "Log")
 
                                         # Add the icons to open the dialog faster a second time
                                         item = [IconItem[0], Icon]
@@ -2629,7 +2633,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
                                 if Parameters.DEBUG_MODE is True:
                                     StandardFunctions.Print(
                                         f"Trying the get an icon for {CommandName}\n{e}",
-                                        'Warning',
+                                        "Warning",
                                     )
                                 pass
         if Icon is None or (Icon is not None and Icon.isNull()):
@@ -2936,7 +2940,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
 
             except Exception:
                 if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI: When loading custom toolbars for {WorkBenchName}, the following error occured:\n{traceback.format_exc()}", 'Warning')
+                    StandardFunctions.Print(f"Ribbon UI: When loading custom toolbars for {WorkBenchName}, the following error occured:\n{traceback.format_exc()}", "Warning")
                 pass
 
         return Toolbars
@@ -3086,7 +3090,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         except Exception as e:
             if Parameters.DEBUG_MODE is True:
                 StandardFunctions.Print(
-                    f"{e.with_traceback(e.__traceback__)}", 'Warning'
+                    f"{e.with_traceback(e.__traceback__)}", "Warning"
                 )
             pass
         return
@@ -3249,16 +3253,7 @@ class EventInspector_Ribbon_2(QObject):
             Timer = mw.findChild(QTimer, "Timer_1")
             if Timer is not None:
                 Timer.stop()
-                
-            DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
-            if DockWidget is None:   
-                if LoadDialog.DialogClosed is False:        
-                    try:          
-                        RibbonBar.on_Cancel_Clicked()
-                    except Exception:
-                        pass
-                return True
-                     
+
         return False
 
 class EventFilter_Macro(QObject):
