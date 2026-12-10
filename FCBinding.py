@@ -2634,9 +2634,10 @@ class ModernMenu(RibbonBar):
         if action == "Cancel":
             # Roll all changes back
             for category in self.CustomizedCategories:
-                self.setCurrentCategory(category)        
-                self.on_Cancel_Clicked()
-            if len(self.CustomizedCategories) == 0:
+                self.setCurrentCategory(category)
+                if self.currentCategory().objectName() not in self.CancelClicked:     
+                    self.on_Cancel_Clicked()
+            if len(self.CustomizedCategories) == 0 and self.currentCategory().objectName() not in self.CancelClicked:
                 self.on_Cancel_Clicked()
             
             # Clear the lists
@@ -3345,7 +3346,7 @@ class ModernMenu(RibbonBar):
             Dict.update(json.load(file))
         
         # Restore the original panels
-        dictPanels = self.currentCategory().panels().copy()
+        dictPanels = self.currentCategory().panels()
         for title, objPanel in dictPanels.items():
             # Test if the panel is not already deleted.
             # This is needed, if a combined panel was added and then removed by clicking cancel
@@ -3355,14 +3356,14 @@ class ModernMenu(RibbonBar):
                 continue
             # If it is an new panel without a set title, remove it
             if objPanel.title() == "<New panel>":
-                objPanel.close()
+                objPanel.deleteLater()
                 continue
             # If the panel is not in the ribbon structure, remove it
             if "toolbars" in Dict["workbenches"][workbenchName] and objPanel.objectName() not in Dict["workbenches"][workbenchName]["toolbars"]:                
-                objPanel.close()
+                objPanel.deleteLater()
                 continue
             if objPanel in self.AddedPanels:
-                objPanel.close()
+                objPanel.deleteLater()
                 continue
             
             # Create a panel and replace the long panel with this one
@@ -3379,7 +3380,7 @@ class ModernMenu(RibbonBar):
             # Update the panel dict   
             self.currentCategory().panels()[title] = newPanel
             # Close the old panel
-            objPanel.close()
+            objPanel.deleteLater()
             
             # Set the buttonstate back as it was
             panelName = newPanel.objectName()
@@ -3451,10 +3452,10 @@ class ModernMenu(RibbonBar):
                 for command, toolbar in Dict["customToolbars"][workbenchName][addedPanel.objectName()]["commands"].items():
                     for panelName, panelObject in  self.currentCategory().panels().items():
                         if panelObject.title() == toolbar or panelObject.objectName() == toolbar:
-                            panelObject.close()
+                            panelObject.deleteLater()
                     for longPanel in self.longPanels:
                         if longPanel.title() == toolbar or longPanel.objectName() == toolbar:
-                            longPanel.close()
+                            longPanel.deleteLater()
           
         except:  # noqa: E722
             if Parameters.DEBUG_MODE is True:
@@ -3464,7 +3465,6 @@ class ModernMenu(RibbonBar):
         # Remove any newly added panels
         try:
             for addedPanel in self.AddedPanels:
-                addedPanel.close()
                 addedPanel.deleteLater()
                 self.AddedPanels.remove(addedPanel)
                 try:                
