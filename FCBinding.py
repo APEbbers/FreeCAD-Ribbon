@@ -9900,11 +9900,11 @@ class ModernMenu(RibbonBar):
 
     # endregion
 
-session_id = ""
-try:
-    session_id = subprocess.getoutput("env | grep -E -i 'x11|xorg|wayland'").split()[1].split("=")[1]
-except Exception:
-    pass
+# session_id = ""
+# try:
+#     session_id = subprocess.getoutput("env | grep -E -i 'x11|xorg|wayland'").split()[1].split("=")[1]
+# except Exception:
+#     pass
 
 class EventInspector_Patch_1(QObject):
     PatchApplicable = True
@@ -9917,32 +9917,34 @@ class EventInspector_Patch_1(QObject):
         # It is needed to avoid problems with older Nvidia Cards (Pascal and older) and Wayland        
         try:
             # Get the main window and the ribbon
-            if session_id == "wayland":         
-                mw = Gui.getMainWindow()
-                RibbonBar: ModernMenu = mw.findChild(ModernMenu, "Ribbon")  
-                if RibbonBar is not None and RibbonBar.CustomizeEnabled and self.PatchApplicable is True and platform.system() == "Linux":
-                    if self.dragEntered is True and QApplication.mouseButtons().value == 0:
-                        self.dragEntered = False
-                        if Parameters.DEBUG_MODE:
-                            StandardFunctions.Print("Ribbon UI: Wayland patch applied for an alternative drop event", "Log")
-                        
-                        if RibbonBar.dropPanelName != "":
-                            RibbonBar.dropEvent(widget=self.widget)
-                        self.widget = None
-                        self.pos = None
-                        return QObject.eventFilter(self, obj, event)
-                
-                    # Store the dragged widget
-                    if event.type() == QEvent.Type.DragEnter:
-                        if self.dragEntered is False and self.widget is None:
-                                if Parameters.DEBUG_MODE:
-                                    StandardFunctions.Print("Wayland patch: drag entered", "Log")
-                                self.dragEntered = True
-                                self.widget = event.source()
-                                # self.widget = self.widget.parent()
-                                self.pos= event.source().pos()
-                                event.accept()                        
-                        return QObject.eventFilter(self, obj, event)
+            # if session_id == "wayland":         
+            mw = Gui.getMainWindow()
+            RibbonBar: ModernMenu = mw.findChild(ModernMenu, "Ribbon")  
+            if (RibbonBar is not None and RibbonBar.CustomizeEnabled and self.PatchApplicable is True 
+                # and platform.system() == "Linux"
+            ):
+                if self.dragEntered is True and QApplication.mouseButtons().value == 0:
+                    self.dragEntered = False
+                    if Parameters.DEBUG_MODE:
+                        StandardFunctions.Print("Ribbon UI: Wayland patch applied for an alternative drop event", "Log")
+                    
+                    if RibbonBar.dropPanelName != "":
+                        RibbonBar.dropEvent(widget=self.widget)
+                    self.widget = None
+                    self.pos = None
+                    return QObject.eventFilter(self, obj, event)
+            
+                # Store the dragged widget
+                if event.type() == QEvent.Type.DragEnter:
+                    if self.dragEntered is False and self.widget is None:
+                            if Parameters.DEBUG_MODE:
+                                StandardFunctions.Print("Wayland patch: drag entered", "Log")
+                            self.dragEntered = True
+                            self.widget = event.source()
+                            # self.widget = self.widget.parent()
+                            self.pos= event.source().pos()
+                            event.accept()                        
+                    return QObject.eventFilter(self, obj, event)
         except Exception:  # noqa: BLE001
             if Parameters.DEBUG_MODE:
                 StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
