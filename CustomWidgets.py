@@ -2297,7 +2297,11 @@ class ComboBoxAction(QWidgetAction):
     combobox.setStyleSheet("""QComboBox {padding-left: 6px;}""")
             
     confirmButton = QToolButton()
-    confirmButton.setShortcut(Qt.Key.Key_Enter)
+    # This works not with PySide2
+    try:
+        confirmButton.setShortcut(Qt.Key.Key_Enter)
+    except Exception:
+        pass
 
     activated = combobox.activated
     currentTextChanged = combobox.currentTextChanged
