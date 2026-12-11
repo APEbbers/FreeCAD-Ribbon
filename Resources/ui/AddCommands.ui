@@ -210,13 +210,16 @@
    <item row="1" column="0">
     <widget class="QTabWidget" name="tabWidget">
      <property name="currentIndex">
-      <number>3</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="tab">
       <attribute name="title">
        <string>Add commands</string>
       </attribute>
       <layout class="QGridLayout" name="gridLayout_3">
+       <property name="spacing">
+        <number>3</number>
+       </property>
        <item row="2" column="0">
         <widget class="QGroupBox" name="groupBox">
          <property name="title">
@@ -278,7 +281,8 @@
        <item row="0" column="0">
         <widget class="QLabel" name="label_14">
          <property name="text">
-          <string>Select a button from the list and drag it to a panel on the Ribbon or the Quick Access Toolbar to add it. Drag a button from the Ribbon or Quick Access Toolbar to this dialog to remove it.</string>
+          <string>Select a button from the list and drag it to a panel on the Ribbon or the Quick Access Toolbar to add it. Drag a button from the Ribbon or Quick Access Toolbar to this dialog to remove it.
+</string>
          </property>
          <property name="wordWrap">
           <bool>true</bool>
@@ -362,6 +366,9 @@
        <string>Combine panels</string>
       </attribute>
       <layout class="QGridLayout" name="gridLayout_6">
+       <property name="spacing">
+        <number>3</number>
+       </property>
        <item row="2" column="0">
         <widget class="QGroupBox" name="groupBox_3">
          <property name="sizeIncrement">
@@ -542,7 +549,8 @@
        <item row="0" column="0">
         <widget class="QLabel" name="label_16">
          <property name="text">
-          <string>Combine two or more panels into one panel.</string>
+          <string>Combine two or more panels into one panel.
+</string>
          </property>
         </widget>
        </item>
@@ -695,6 +703,9 @@
        <string>Create dropdown buttons</string>
       </attribute>
       <layout class="QGridLayout" name="gridLayout_5">
+       <property name="spacing">
+        <number>3</number>
+       </property>
        <item row="1" column="0">
         <widget class="QGroupBox" name="groupBox_5">
          <property name="title">
@@ -960,7 +971,8 @@
        <item row="0" column="0">
         <widget class="QLabel" name="label_23">
          <property name="text">
-          <string>Select commands to add to the new dropdown button. Drop down buttons can be added to the Ribbon or Quick Access Toolbar from the &quot;Add commands tab&quot;.</string>
+          <string>Select commands to add to the new dropdown button. Drop down buttons can be added to the Ribbon or Quick Access Toolbar from the &quot;Add commands tab&quot;.
+</string>
          </property>
          <property name="wordWrap">
           <bool>true</bool>
@@ -1617,7 +1629,8 @@
        <item row="0" column="0" colspan="2">
         <widget class="QLabel" name="label_15">
          <property name="text">
-          <string>Create macro buttons from macros. Macro buttons  can be added to the Ribbon or Quick Access Toolbar from here or from the &quot;Add commands tab&quot;.</string>
+          <string>Create macro buttons from macros. Macro buttons  can be added to the Ribbon or Quick Access Toolbar from here or from the &quot;Add commands tab&quot;.
+</string>
          </property>
          <property name="wordWrap">
           <bool>true</bool>

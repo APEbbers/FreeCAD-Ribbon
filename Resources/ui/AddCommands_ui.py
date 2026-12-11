@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'AddCommandsPOKnDq.ui'
+## Form generated from reading UI file 'AddCommandskDsRhC.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -137,6 +137,7 @@ class Ui_Form(object):
         self.tab = QWidget()
         self.tab.setObjectName(u"tab")
         self.gridLayout_3 = QGridLayout(self.tab)
+        self.gridLayout_3.setSpacing(3)
         self.gridLayout_3.setObjectName(u"gridLayout_3")
         self.groupBox = QGroupBox(self.tab)
         self.groupBox.setObjectName(u"groupBox")
@@ -223,6 +224,7 @@ class Ui_Form(object):
         self.tab_2 = QWidget()
         self.tab_2.setObjectName(u"tab_2")
         self.gridLayout_6 = QGridLayout(self.tab_2)
+        self.gridLayout_6.setSpacing(3)
         self.gridLayout_6.setObjectName(u"gridLayout_6")
         self.groupBox_3 = QGroupBox(self.tab_2)
         self.groupBox_3.setObjectName(u"groupBox_3")
@@ -387,6 +389,7 @@ class Ui_Form(object):
         self.widget = QWidget()
         self.widget.setObjectName(u"widget")
         self.gridLayout_5 = QGridLayout(self.widget)
+        self.gridLayout_5.setSpacing(3)
         self.gridLayout_5.setObjectName(u"gridLayout_5")
         self.groupBox_5 = QGroupBox(self.widget)
         self.groupBox_5.setObjectName(u"groupBox_5")
@@ -848,7 +851,7 @@ class Ui_Form(object):
         self.retranslateUi(Form)
         self.PanelTitle.returnPressed.connect(self.CreateNewPanel.animateClick)
 
-        self.tabWidget.setCurrentIndex(3)
+        self.tabWidget.setCurrentIndex(0)
 
 
         QMetaObject.connectSlotsByName(Form)
@@ -878,7 +881,8 @@ class Ui_Form(object):
         self.label_2.setText("")
         self.GlobalPanel.setText(QCoreApplication.translate("Form", u"Add to all tabs", None))
         self.CreateNewPanel.setText(QCoreApplication.translate("Form", u"Add panel", None))
-        self.label_14.setText(QCoreApplication.translate("Form", u"Select a button from the list and drag it to a panel on the Ribbon or the Quick Access Toolbar to add it. Drag a button from the Ribbon or Quick Access Toolbar to this dialog to remove it.", None))
+        self.label_14.setText(QCoreApplication.translate("Form", u"Select a button from the list and drag it to a panel on the Ribbon or the Quick Access Toolbar to add it. Drag a button from the Ribbon or Quick Access Toolbar to this dialog to remove it.\n"
+"", None))
 
         __sortingEnabled = self.CommandsAvailable_NP.isSortingEnabled()
         self.CommandsAvailable_NP.setSortingEnabled(False)
@@ -916,7 +920,8 @@ class Ui_Form(object):
 #if QT_CONFIG(tooltip)
         self.AddPanel_CP.setToolTip(QCoreApplication.translate("Form", u"Add panel buttons", None))
 #endif // QT_CONFIG(tooltip)
-        self.label_16.setText(QCoreApplication.translate("Form", u"Combine two or more panels into one panel.", None))
+        self.label_16.setText(QCoreApplication.translate("Form", u"Combine two or more panels into one panel.\n"
+"", None))
         self.label_10.setText(QCoreApplication.translate("Form", u"Panel name", None))
         self.label_9.setText(QCoreApplication.translate("Form", u"Select custom panel:", None))
         self.PanelName_CP.setPlaceholderText(QCoreApplication.translate("Form", u"Enter the name of your custom panel...", None))
@@ -959,7 +964,8 @@ class Ui_Form(object):
         self.ControlName_DDB.setText("")
         self.ControlName_DDB.setPlaceholderText(QCoreApplication.translate("Form", u"Enter command name...", None))
         self.CreateControl_DDB.setText(QCoreApplication.translate("Form", u"Create/update dropdown button", None))
-        self.label_23.setText(QCoreApplication.translate("Form", u"Select commands to add to the new dropdown button. Drop down buttons can be added to the Ribbon or Quick Access Toolbar from the \"Add commands tab\".", None))
+        self.label_23.setText(QCoreApplication.translate("Form", u"Select commands to add to the new dropdown button. Drop down buttons can be added to the Ribbon or Quick Access Toolbar from the \"Add commands tab\".\n"
+"", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.widget), QCoreApplication.translate("Form", u"Create dropdown buttons", None))
         self.groupBox_2.setTitle(QCoreApplication.translate("Form", u"Create macro button", None))
         self.label_5.setText(QCoreApplication.translate("Form", u"Tooltip", None))
@@ -1002,7 +1008,8 @@ class Ui_Form(object):
         self.ListMacroButtons.setSortingEnabled(__sortingEnabled5)
 
         self.BrowseIcons.setText(QCoreApplication.translate("Form", u"Browse for icons...", None))
-        self.label_15.setText(QCoreApplication.translate("Form", u"Create macro buttons from macros. Macro buttons  can be added to the Ribbon or Quick Access Toolbar from here or from the \"Add commands tab\".", None))
+        self.label_15.setText(QCoreApplication.translate("Form", u"Create macro buttons from macros. Macro buttons  can be added to the Ribbon or Quick Access Toolbar from here or from the \"Add commands tab\".\n"
+"", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.CreateMacroButtons), QCoreApplication.translate("Form", u"Create macro buttons", None))
     # retranslateUi
 
