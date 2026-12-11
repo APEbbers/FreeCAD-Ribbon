@@ -2032,16 +2032,16 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         
     # region - Form controls
     def on_Cancel_Clicked(self):
-        self.DialogClosed = True
-        with QScopedCursorOverride():
-            # Get the ribbon
-            RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")    
-            # # Go throug the customized categories and rollback any changes  
-            RibbonBar.handleContextMenuAction("Cancel")
-            # # Clear the lists
-            RibbonBar.CustomizedCategories.clear()
-            RibbonBar.CancelClicked.clear()
-            # Close the form
+        # self.DialogClosed = True
+        # with QScopedCursorOverride():
+        #     # Get the ribbon
+        #     RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")    
+        #     # # Go throug the customized categories and rollback any changes  
+        #     RibbonBar.handleContextMenuAction("Cancel")
+        #     # # Clear the lists
+        #     RibbonBar.CustomizedCategories.clear()
+        #     RibbonBar.CancelClicked.clear()
+        #     # Close the form
         self.form.close()
         return
         
@@ -3253,16 +3253,17 @@ class EventInspector_Ribbon_2(QObject):
             Timer = mw.findChild(QTimer, "Timer_1")
             if Timer is not None:
                 Timer.stop()
-            
-            DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
-            if DockWidget is None:   
-                Dialog = mw.findChild(LoadDialog)
-                if Dialog is not None and Dialog.DialogClosed is False:        
-                    try:          
-                        RibbonBar.on_Cancel_Clicked()
-                    except Exception:
-                        pass
-                return True
+
+            # Handle the close funcion here. This works with all OS and wayland
+            with QScopedCursorOverride():
+                # # Go throug the customized categories and rollback any changes  
+                RibbonBar.handleContextMenuAction("Cancel")
+                # # Clear the lists
+                RibbonBar.CustomizedCategories.clear()
+                RibbonBar.CancelClicked.clear()
+                # Close the form
+            RibbonBar.AddCommandsDialog.form.close()
+            return True
 
         return False
 
