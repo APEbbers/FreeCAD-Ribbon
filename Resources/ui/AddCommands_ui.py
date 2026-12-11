@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'AddCommandsneTVWD.ui'
+## Form generated from reading UI file 'AddCommandsPOKnDq.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -26,7 +26,7 @@ class Ui_Form(object):
     def setupUi(self, Form):
         if not Form.objectName():
             Form.setObjectName(u"Form")
-        Form.resize(660, 685)
+        Form.resize(660, 706)
         Form.setAcceptDrops(True)
         self.gridLayout_13 = QGridLayout(Form)
         self.gridLayout_13.setObjectName(u"gridLayout_13")
@@ -138,49 +138,6 @@ class Ui_Form(object):
         self.tab.setObjectName(u"tab")
         self.gridLayout_3 = QGridLayout(self.tab)
         self.gridLayout_3.setObjectName(u"gridLayout_3")
-        self.gridLayout_38 = QGridLayout()
-        self.gridLayout_38.setObjectName(u"gridLayout_38")
-        self.CommandsAvailable_NP = QListWidget(self.tab)
-        __qlistwidgetitem = QListWidgetItem(self.CommandsAvailable_NP)
-        __qlistwidgetitem.setCheckState(Qt.Checked)
-        self.CommandsAvailable_NP.setObjectName(u"CommandsAvailable_NP")
-        self.CommandsAvailable_NP.setAcceptDrops(True)
-        self.CommandsAvailable_NP.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
-        self.CommandsAvailable_NP.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.CommandsAvailable_NP.setSortingEnabled(True)
-        self.CommandsAvailable_NP.setSupportedDragActions(Qt.DropAction.IgnoreAction)
-
-        self.gridLayout_38.addWidget(self.CommandsAvailable_NP, 3, 0, 1, 1)
-
-        self.SearchBar_NP = QLineEdit(self.tab)
-        self.SearchBar_NP.setObjectName(u"SearchBar_NP")
-
-        self.gridLayout_38.addWidget(self.SearchBar_NP, 1, 0, 1, 1)
-
-        self.gridLayout_39 = QGridLayout()
-        self.gridLayout_39.setObjectName(u"gridLayout_39")
-        self.ListCategory_NP = QComboBox(self.tab)
-        self.ListCategory_NP.setObjectName(u"ListCategory_NP")
-        self.ListCategory_NP.setInsertPolicy(QComboBox.InsertPolicy.InsertAlphabetically)
-
-        self.gridLayout_39.addWidget(self.ListCategory_NP, 0, 1, 1, 1)
-
-        self.label_21 = QLabel(self.tab)
-        self.label_21.setObjectName(u"label_21")
-        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
-        sizePolicy2.setHorizontalStretch(0)
-        sizePolicy2.setVerticalStretch(0)
-        sizePolicy2.setHeightForWidth(self.label_21.sizePolicy().hasHeightForWidth())
-        self.label_21.setSizePolicy(sizePolicy2)
-
-        self.gridLayout_39.addWidget(self.label_21, 0, 0, 1, 1)
-
-
-        self.gridLayout_38.addLayout(self.gridLayout_39, 2, 0, 1, 1)
-
-
-        self.gridLayout_3.addLayout(self.gridLayout_38, 1, 0, 1, 1)
-
         self.groupBox = QGroupBox(self.tab)
         self.groupBox.setObjectName(u"groupBox")
         self.groupBox.setAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
@@ -216,6 +173,51 @@ class Ui_Form(object):
         self.label_14.setWordWrap(True)
 
         self.gridLayout_3.addWidget(self.label_14, 0, 0, 1, 1)
+
+        self.groupBox1 = QGroupBox(self.tab)
+        self.groupBox1.setObjectName(u"groupBox1")
+        self.gridLayout_38 = QGridLayout(self.groupBox1)
+        self.gridLayout_38.setObjectName(u"gridLayout_38")
+        self.CommandsAvailable_NP = QListWidget(self.groupBox1)
+        __qlistwidgetitem = QListWidgetItem(self.CommandsAvailable_NP)
+        __qlistwidgetitem.setCheckState(Qt.Checked)
+        self.CommandsAvailable_NP.setObjectName(u"CommandsAvailable_NP")
+        self.CommandsAvailable_NP.setAcceptDrops(True)
+        self.CommandsAvailable_NP.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
+        self.CommandsAvailable_NP.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.CommandsAvailable_NP.setSortingEnabled(True)
+        self.CommandsAvailable_NP.setSupportedDragActions(Qt.DropAction.IgnoreAction)
+
+        self.gridLayout_38.addWidget(self.CommandsAvailable_NP, 3, 0, 1, 1)
+
+        self.SearchBar_NP = QLineEdit(self.groupBox1)
+        self.SearchBar_NP.setObjectName(u"SearchBar_NP")
+
+        self.gridLayout_38.addWidget(self.SearchBar_NP, 1, 0, 1, 1)
+
+        self.gridLayout_39 = QGridLayout()
+        self.gridLayout_39.setObjectName(u"gridLayout_39")
+        self.ListCategory_NP = QComboBox(self.groupBox1)
+        self.ListCategory_NP.setObjectName(u"ListCategory_NP")
+        self.ListCategory_NP.setInsertPolicy(QComboBox.InsertPolicy.InsertAlphabetically)
+
+        self.gridLayout_39.addWidget(self.ListCategory_NP, 0, 1, 1, 1)
+
+        self.label_21 = QLabel(self.groupBox1)
+        self.label_21.setObjectName(u"label_21")
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+        sizePolicy2.setHorizontalStretch(0)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.label_21.sizePolicy().hasHeightForWidth())
+        self.label_21.setSizePolicy(sizePolicy2)
+
+        self.gridLayout_39.addWidget(self.label_21, 0, 0, 1, 1)
+
+
+        self.gridLayout_38.addLayout(self.gridLayout_39, 2, 0, 1, 1)
+
+
+        self.gridLayout_3.addWidget(self.groupBox1, 1, 0, 1, 1)
 
         self.tabWidget.addTab(self.tab, "")
         self.tab_2 = QWidget()
@@ -308,11 +310,18 @@ class Ui_Form(object):
 
         self.gridLayout_6.addWidget(self.groupBox_3, 2, 0, 1, 1)
 
-        self.gridLayout_8 = QGridLayout()
+        self.label_16 = QLabel(self.tab_2)
+        self.label_16.setObjectName(u"label_16")
+
+        self.gridLayout_6.addWidget(self.label_16, 0, 0, 1, 1)
+
+        self.groupBox2 = QGroupBox(self.tab_2)
+        self.groupBox2.setObjectName(u"groupBox2")
+        self.gridLayout_8 = QGridLayout(self.groupBox2)
         self.gridLayout_8.setObjectName(u"gridLayout_8")
         self.gridLayout_8.setSizeConstraint(QLayout.SizeConstraint.SetDefaultConstraint)
         self.gridLayout_8.setContentsMargins(6, 6, 6, 6)
-        self.CustomToolbarSelector_CP = QComboBox(self.tab_2)
+        self.CustomToolbarSelector_CP = QComboBox(self.groupBox2)
         self.CustomToolbarSelector_CP.setObjectName(u"CustomToolbarSelector_CP")
         sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         sizePolicy4.setHorizontalStretch(0)
@@ -324,21 +333,21 @@ class Ui_Form(object):
 
         self.gridLayout_8.addWidget(self.CustomToolbarSelector_CP, 0, 1, 1, 2)
 
-        self.label_10 = QLabel(self.tab_2)
+        self.label_10 = QLabel(self.groupBox2)
         self.label_10.setObjectName(u"label_10")
         sizePolicy2.setHeightForWidth(self.label_10.sizePolicy().hasHeightForWidth())
         self.label_10.setSizePolicy(sizePolicy2)
 
         self.gridLayout_8.addWidget(self.label_10, 2, 0, 2, 1)
 
-        self.label_9 = QLabel(self.tab_2)
+        self.label_9 = QLabel(self.groupBox2)
         self.label_9.setObjectName(u"label_9")
         sizePolicy2.setHeightForWidth(self.label_9.sizePolicy().hasHeightForWidth())
         self.label_9.setSizePolicy(sizePolicy2)
 
         self.gridLayout_8.addWidget(self.label_9, 0, 0, 1, 1)
 
-        self.PanelName_CP = QLineEdit(self.tab_2)
+        self.PanelName_CP = QLineEdit(self.groupBox2)
         self.PanelName_CP.setObjectName(u"PanelName_CP")
         sizePolicy4.setHeightForWidth(self.PanelName_CP.sizePolicy().hasHeightForWidth())
         self.PanelName_CP.setSizePolicy(sizePolicy4)
@@ -346,7 +355,7 @@ class Ui_Form(object):
 
         self.gridLayout_8.addWidget(self.PanelName_CP, 2, 1, 2, 3)
 
-        self.WorkbenchList_CP = QComboBox(self.tab_2)
+        self.WorkbenchList_CP = QComboBox(self.groupBox2)
         self.WorkbenchList_CP.setObjectName(u"WorkbenchList_CP")
         sizePolicy4.setHeightForWidth(self.WorkbenchList_CP.sizePolicy().hasHeightForWidth())
         self.WorkbenchList_CP.setSizePolicy(sizePolicy4)
@@ -355,7 +364,7 @@ class Ui_Form(object):
 
         self.gridLayout_8.addWidget(self.WorkbenchList_CP, 1, 1, 1, 3)
 
-        self.RemovePanel_CP = QPushButton(self.tab_2)
+        self.RemovePanel_CP = QPushButton(self.groupBox2)
         self.RemovePanel_CP.setObjectName(u"RemovePanel_CP")
         sizePolicy1.setHeightForWidth(self.RemovePanel_CP.sizePolicy().hasHeightForWidth())
         self.RemovePanel_CP.setSizePolicy(sizePolicy1)
@@ -364,7 +373,7 @@ class Ui_Form(object):
 
         self.gridLayout_8.addWidget(self.RemovePanel_CP, 0, 3, 1, 1)
 
-        self.label_7 = QLabel(self.tab_2)
+        self.label_7 = QLabel(self.groupBox2)
         self.label_7.setObjectName(u"label_7")
         sizePolicy2.setHeightForWidth(self.label_7.sizePolicy().hasHeightForWidth())
         self.label_7.setSizePolicy(sizePolicy2)
@@ -372,12 +381,7 @@ class Ui_Form(object):
         self.gridLayout_8.addWidget(self.label_7, 1, 0, 1, 1)
 
 
-        self.gridLayout_6.addLayout(self.gridLayout_8, 1, 0, 1, 1)
-
-        self.label_16 = QLabel(self.tab_2)
-        self.label_16.setObjectName(u"label_16")
-
-        self.gridLayout_6.addWidget(self.label_16, 0, 0, 1, 1)
+        self.gridLayout_6.addWidget(self.groupBox2, 1, 0, 1, 1)
 
         self.tabWidget.addTab(self.tab_2, "")
         self.widget = QWidget()
@@ -844,7 +848,7 @@ class Ui_Form(object):
         self.retranslateUi(Form)
         self.PanelTitle.returnPressed.connect(self.CreateNewPanel.animateClick)
 
-        self.tabWidget.setCurrentIndex(0)
+        self.tabWidget.setCurrentIndex(3)
 
 
         QMetaObject.connectSlotsByName(Form)
@@ -867,6 +871,14 @@ class Ui_Form(object):
         self.TimeStamp_Reloaded.setText(QCoreApplication.translate("Form", u"Last reloaded on: -", None))
         self.LoadWB.setText("")
         self.okButton.setText(QCoreApplication.translate("Form", u"Ok", None))
+        self.groupBox.setTitle(QCoreApplication.translate("Form", u"Create a new empty panel", None))
+        self.PanelTitle.setInputMask("")
+        self.PanelTitle.setText("")
+        self.PanelTitle.setPlaceholderText(QCoreApplication.translate("Form", u"Enter a title for the panel", None))
+        self.label_2.setText("")
+        self.GlobalPanel.setText(QCoreApplication.translate("Form", u"Add to all tabs", None))
+        self.CreateNewPanel.setText(QCoreApplication.translate("Form", u"Add panel", None))
+        self.label_14.setText(QCoreApplication.translate("Form", u"Select a button from the list and drag it to a panel on the Ribbon or the Quick Access Toolbar to add it. Drag a button from the Ribbon or Quick Access Toolbar to this dialog to remove it.", None))
 
         __sortingEnabled = self.CommandsAvailable_NP.isSortingEnabled()
         self.CommandsAvailable_NP.setSortingEnabled(False)
@@ -878,14 +890,6 @@ class Ui_Form(object):
         self.SearchBar_NP.setText("")
         self.SearchBar_NP.setPlaceholderText(QCoreApplication.translate("Form", u"Type to search...", None))
         self.label_21.setText(QCoreApplication.translate("Form", u"Category:", None))
-        self.groupBox.setTitle(QCoreApplication.translate("Form", u"Create a new empty panel", None))
-        self.PanelTitle.setInputMask("")
-        self.PanelTitle.setText("")
-        self.PanelTitle.setPlaceholderText(QCoreApplication.translate("Form", u"Enter a title for the panel", None))
-        self.label_2.setText("")
-        self.GlobalPanel.setText(QCoreApplication.translate("Form", u"Add to all tabs", None))
-        self.CreateNewPanel.setText(QCoreApplication.translate("Form", u"Add panel", None))
-        self.label_14.setText(QCoreApplication.translate("Form", u"Select a button from the list and drag it to a panel on the Ribbon or the Quick Access Toolbar to add it. Drag a button from the Ribbon or Quick Access Toolbar to this dialog to remove it.", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab), QCoreApplication.translate("Form", u"Add commands", None))
         self.label_11.setText(QCoreApplication.translate("Form", u"<html><head/><body><p>Select panels to add to the custom panel.</p></body></html>", None))
 
@@ -912,12 +916,12 @@ class Ui_Form(object):
 #if QT_CONFIG(tooltip)
         self.AddPanel_CP.setToolTip(QCoreApplication.translate("Form", u"Add panel buttons", None))
 #endif // QT_CONFIG(tooltip)
+        self.label_16.setText(QCoreApplication.translate("Form", u"Combine two or more panels into one panel.", None))
         self.label_10.setText(QCoreApplication.translate("Form", u"Panel name", None))
         self.label_9.setText(QCoreApplication.translate("Form", u"Select custom panel:", None))
         self.PanelName_CP.setPlaceholderText(QCoreApplication.translate("Form", u"Enter the name of your custom panel...", None))
         self.RemovePanel_CP.setText(QCoreApplication.translate("Form", u"Remove panel", None))
         self.label_7.setText(QCoreApplication.translate("Form", u"Select workbench:", None))
-        self.label_16.setText(QCoreApplication.translate("Form", u"Combine two or more panels into one panel.", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_2), QCoreApplication.translate("Form", u"Combine panels", None))
         self.groupBox_5.setTitle("")
 

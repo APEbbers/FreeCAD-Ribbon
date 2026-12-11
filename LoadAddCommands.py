@@ -2040,7 +2040,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
             RibbonBar.CustomizedCategories.clear()
             RibbonBar.CancelClicked.clear()
             # Close the form
-            self.form.close()
+        self.form.close()
         return
         
     def on_Ok_Clicked(self):
