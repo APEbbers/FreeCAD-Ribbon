@@ -1912,10 +1912,6 @@ class ModernMenu(RibbonBar):
                 
                 # create the context menu action
                 self.contextMenu.exec_(event.globalPos())
-                
-                                        
-                                                
-                print("got here")
 
                 # Disconnect the widgetActions
                 self.AddToTabGroupAct.combobox.currentIndexChanged.disconnect()                
@@ -2141,6 +2137,7 @@ class ModernMenu(RibbonBar):
                 self.contextMenu.addSeparator()
                 title = translate("FreeCAD Ribbon", "Save and exit")
             CustomizeStartAct = self.contextMenu.addAction(title)
+            CustomizeStartAct.setIcon(Gui.getIcon("applications-accessories"))
             CustomizeStartAct.triggered.connect(lambda: self.handleContextMenuAction("Start"))
             if self.CustomizeEnabled is False:
                 ShortcutKey = "Alt+L"
@@ -8985,27 +8982,53 @@ class ModernMenu(RibbonBar):
 
                     except Exception:
                         pass
+                
+                # Update the global newPanels dict as well
+                isGlobal = False
+                if ("newPanels" in self.workBenchDict 
+                    and "Global" in self.workBenchDict["newPanels"]
+                    and panelName in self.workBenchDict["newPanels"]["Global"] 
+                ):
+                    isGlobal = True
+                    commands = []
+                    for item in self.workBenchDict["newPanels"]["Global"][panelName]:
+                        if item[0] != command:
+                            commands.append(item)
+                    self.workBenchDict["newPanels"]["Global"][panelName] = commands
+                    
+                newPanel = self.CreatePanel(workbenchName, panelName, addPanel=False, Dict=self.workBenchDict, ignoreColumnLimit=True, showEnableControl=True, enableSeparator=True, ActivateButtons=True, ActivateWorkbench=False)
+                # Add the panel to the list with long panels
+                if newPanel.panelOptionButton().isVisible():
+                    self.longPanels.append(newPanel)
+                # Replace the panel with the new panel
+                self.currentCategory().replacePanel(panel, newPanel)
+                # Update the dict of the currentCategory with the new panel
+                self.currentCategory()._panels[newPanel.objectName()] = newPanel
+                panel.close()
+                    
+                if isGlobal is True:
+                    # Update the other tabs
+                    for CategoryName, Category in self.categories().items():
+                        if Category.objectName() in self.isWbLoaded and len(Category.panels().keys()) > 0 and panelName in Category.panels().keys() and Category.title() != self.currentCategory().title():
+                            objPanel = Category.panel(panelName)
+                            # Create a new panel with the extra command
+                            newPanel = self.CreatePanel(Category.objectName(), panelName, addPanel=False, Dict=self.workBenchDict, UpdateDict=False, ignoreColumnLimit=True,showEnableControl=True, enableSeparator=True, ActivateButtons=True)                              
+                            # Add the panel to the list with long panels
+                            if newPanel.panelOptionButton().isVisible():
+                                self.longPanels.append(newPanel)
+                            # Replace the old panel with the new panel
+                            Category.replacePanel(objPanel, newPanel)
+                            Category.panels()[panelName] = newPanel
+                            # Close the old panel
+                            objPanel.close()
+                            # Print a message
+                            StandardFunctions.Print(translate( "FreeCAD Ribbon", f"RibbonUI: {panelName} is updated for {CategoryName}"))
 
-            # Close the widget
-            # widget.close()
-            newPanel = self.CreatePanel(workbenchName, panelName, addPanel=False, Dict=self.workBenchDict, ignoreColumnLimit=True, showEnableControl=True, enableSeparator=True, ActivateButtons=True, ActivateWorkbench=False)
-            # Add the panel to the list with long panels
-            if newPanel.panelOptionButton().isVisible():
-                self.longPanels.append(newPanel)
-            # Replace the panel with the new panel
-            self.currentCategory().replacePanel(panel, newPanel)
-            # Update the dict of the currentCategory with the new panel
-            self.currentCategory()._panels[newPanel.objectName()] = newPanel
-            panel.close()
-            
-            # Restore the cursor
-            # QApplication.restoreOverrideCursor()
-            # QApplication.restoreOverrideCursor()
             return True     
         except:  # noqa: E722
             e = traceback.format_exc()
-            if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
+            # if Parameters.DEBUG_MODE is True:
+            StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
 
         return False
     
