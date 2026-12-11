@@ -2031,6 +2031,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         
     # region - Form controls
     def on_Cancel_Clicked(self):
+        self.DialogClosed = True
         with QScopedCursorOverride():
             # Get the ribbon
             RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")    
@@ -3251,6 +3252,15 @@ class EventInspector_Ribbon_2(QObject):
             Timer = mw.findChild(QTimer, "Timer_1")
             if Timer is not None:
                 Timer.stop()
+                
+            DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
+            if DockWidget is None:   
+                if LoadDialog.DialogClosed is False:        
+                    try:          
+                        RibbonBar.on_Cancel_Clicked()
+                    except Exception:
+                        pass
+                return True
 
         return False
 
