@@ -23,8 +23,8 @@ import FreeCAD as App  # pyright: ignore[reportMissingModuleSource]
 import FreeCADGui as Gui  # pyright: ignore[reportMissingModuleSource]
 import os
 
-from PySide.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop, QTimer, QMimeData
-from PySide.QtWidgets import (
+from PySide6.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop, QTimer, QMimeData
+from PySide6.QtWidgets import (
     QTabWidget,
     QSlider,
     QSpinBox,
@@ -48,7 +48,7 @@ from PySide.QtWidgets import (
     QAbstractScrollArea,
     QAbstractItemView,    
 )
-from PySide.QtGui import QIcon, QPixmap, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QCursor, QKeyEvent, QKeySequence, QDrag
+from PySide6.QtGui import QIcon, QPixmap, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QCursor, QKeyEvent, QKeySequence, QDrag
 
 import sys
 import json
@@ -143,7 +143,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
     
     isLoaded = False
             
-    def __init__(self):
+    def __init__(self, parent = None):
         super(LoadDialog, self).__init__()
                  
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -159,6 +159,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         # Set its title
         self.form.setWindowTitle(translate("FreeCAD Ribbon", "Add or remove buttons"))
         self.form.setAcceptDrops(True)
+        self.form.setParent(parent)
         
         # Install an event filter to catch events from the main window and act on it.
         self.form.installEventFilter(EventInspector_Ribbon_2(self.form))
@@ -3252,10 +3253,11 @@ class EventInspector_Ribbon_2(QObject):
             Timer = mw.findChild(QTimer, "Timer_1")
             if Timer is not None:
                 Timer.stop()
-                
+            
             DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
             if DockWidget is None:   
-                if LoadDialog.DialogClosed is False:        
+                Dialog = mw.findChild(LoadDialog)
+                if Dialog is not None and Dialog.DialogClosed is False:        
                     try:          
                         RibbonBar.on_Cancel_Clicked()
                     except Exception:
