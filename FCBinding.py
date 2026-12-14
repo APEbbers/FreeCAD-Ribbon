@@ -6952,7 +6952,8 @@ class ModernMenu(RibbonBar):
             if "ToolBarStates" in self.ribbonStructure and toolbar.objectName() in self.ribbonStructure["ToolBarStates"]:
                 storedLocation = self.ribbonStructure["ToolBarStates"][toolbar.objectName()]
             
-            if mw.toolBarArea(toolbar) == Qt.ToolBarArea.TopToolBarArea and storedLocation is not None and storedLocation[1] != "top":
+            # if mw.toolBarArea(toolbar) == Qt.ToolBarArea.TopToolBarArea and storedLocation is not None and storedLocation[1] != "top":
+            if mw.toolBarArea(toolbar) == Qt.ToolBarArea.TopToolBarArea:
                 toolbar.setHidden(True)
                 # Store the original size
                 self.ToolBarsToHide.append([toolbar.objectName(), toolbar.width(), toolbar.height()])                
@@ -8982,7 +8983,7 @@ class ModernMenu(RibbonBar):
 
                     except Exception:
                         pass
-                
+
                 # Update the global newPanels dict as well
                 isGlobal = False
                 if ("newPanels" in self.workBenchDict 
@@ -8990,11 +8991,21 @@ class ModernMenu(RibbonBar):
                     and panelName in self.workBenchDict["newPanels"]["Global"] 
                 ):
                     isGlobal = True
-                    commands = []
-                    for item in self.workBenchDict["newPanels"]["Global"][panelName]:
-                        if item[0] != command:
-                            commands.append(item)
-                    self.workBenchDict["newPanels"]["Global"][panelName] = commands
+                    cmdList: list = self.workBenchDict["newPanels"]["Global"][panelName]
+                    for item in cmdList:
+                        if item[0] == command:
+                            cmdList.remove(item)
+                    self.workBenchDict["newPanels"]["Global"][panelName] = cmdList
+                if ("newPanels" in self.workBenchDict 
+                    and workbenchName in self.workBenchDict["newPanels"]
+                    and panelName in self.workBenchDict["newPanels"][workbenchName] 
+                ):
+                    isGlobal = True
+                    cmdList = self.workBenchDict["newPanels"][workbenchName][panelName]
+                    for item in cmdList:
+                        if item[0] == command:
+                            cmdList.remove(item)
+                    self.workBenchDict["newPanels"][workbenchName][panelName] = cmdList
                     
                 newPanel = self.CreatePanel(workbenchName, panelName, addPanel=False, Dict=self.workBenchDict, ignoreColumnLimit=True, showEnableControl=True, enableSeparator=True, ActivateButtons=True, ActivateWorkbench=False)
                 # Add the panel to the list with long panels
