@@ -6945,7 +6945,10 @@ class ModernMenu(RibbonBar):
 
     # region - helper functions
     def hideClassicToolbars(self):
-        for toolbar in mw.findChildren(QToolBar):            
+        for toolbar in mw.findChildren(QToolBar):  
+            if toolbar == "quickAccessToolBar" or toolbar == "rightToolBar":
+                continue 
+                      
             parentWidget = toolbar.parentWidget()
             # Find the location stored in the ribbonStructure
             storedLocation = None
@@ -10190,30 +10193,31 @@ class EventInspector_RibbonUI_1(QObject):
             mw = Gui.getMainWindow()
             Style = mw.style()
             RibbonBar: ModernMenu = mw.findChild(ModernMenu, "Ribbon")
-            RestoreButton: QToolButton = RibbonBar.rightToolBar().findChildren(QToolButton, "RestoreButton")[0]
-            # If the mainwindow is maximized, set the window state to maximize and set the correct icon
-            if mw.isMaximized():
-                try:
-                    # RestoreButton.setIcon(Style.standardIcon(QStyle.StandardPixmap.SP_TitleBarNormalButton))
-                    RestoreButton.setIcon(
-                        StyleMapping_Ribbon.ReturnStyleItem("TitleBarButtons")[2]
-                    )
-                except:  # noqa: E722
-                    if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
-                return QObject.eventFilter(self, obj, event)
-            # If the mainwindow is not maximized, set the window state to no state and set the correct icon
-            if mw.isMaximized() is False:
-                try:
-                    # RestoreButton.setIcon(Style.standardIcon(QStyle.StandardPixmap.SP_TitleBarMaxButton))
-                    RestoreButton.setIcon(
-                        StyleMapping_Ribbon.ReturnStyleItem("TitleBarButtons")[1]
-                    )
-                except:  # noqa: E722
-                    if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
-                # mw.setWindowState(Qt.WindowState.WindowNoState)
-                return QObject.eventFilter(self, obj, event)
+            if RibbonBar is not None:
+                RestoreButton: QToolButton = RibbonBar.rightToolBar().findChildren(QToolButton, "RestoreButton")[0]
+                # If the mainwindow is maximized, set the window state to maximize and set the correct icon
+                if mw.isMaximized():
+                    try:
+                        # RestoreButton.setIcon(Style.standardIcon(QStyle.StandardPixmap.SP_TitleBarNormalButton))
+                        RestoreButton.setIcon(
+                            StyleMapping_Ribbon.ReturnStyleItem("TitleBarButtons")[2]
+                        )
+                    except:  # noqa: E722
+                        if Parameters.DEBUG_MODE:
+                            StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
+                    return QObject.eventFilter(self, obj, event)
+                # If the mainwindow is not maximized, set the window state to no state and set the correct icon
+                if mw.isMaximized() is False:
+                    try:
+                        # RestoreButton.setIcon(Style.standardIcon(QStyle.StandardPixmap.SP_TitleBarMaxButton))
+                        RestoreButton.setIcon(
+                            StyleMapping_Ribbon.ReturnStyleItem("TitleBarButtons")[1]
+                        )
+                    except:  # noqa: E722
+                        if Parameters.DEBUG_MODE:
+                            StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
+                    # mw.setWindowState(Qt.WindowState.WindowNoState)
+                    return QObject.eventFilter(self, obj, event)
         # If the event is a modfied event, update the title
         # This is done when switching from one part to another
         if (event.type() == QEvent.Type.ModifiedChange and Parameters.TOOLBAR_POSITION == 0 and Parameters.HIDE_TITLEBAR_FC is True):
