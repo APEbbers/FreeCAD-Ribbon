@@ -1748,7 +1748,22 @@ class ModernMenu(RibbonBar):
                         + ";background-color: "
                         + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-radius: 0px;}"
+                        + """\nQToolTip {
+                        background-color: #FFFFE1;
+                        color: black;
+                        border: black solid 1px;
+                        border-radius: 2px;
+                        }"""
                         )
+                    with open(os.path.join(UserLayoutDir, layout, "Preferences.json"), "r") as file:
+                        SettingsFile = json.load(file)
+                        button.setToolTip(
+                            f"<b>{layout}</b>"
+                            + f"<p>{translate('FreeCAD Ribbon', 'Button sizes:')}<br></br>"
+                            + f"&nbsp; {translate('FreeCAD Ribbon', 'Large: ')}{SettingsFile['IconSize_Large']}, {translate('FreeCAD Ribbon', 'medium: ')}{SettingsFile['IconSize_Medium']}<br></br>"
+                            + f"{translate('FreeCAD Ribbon', 'Text sizes:')}<br></br>"
+                            + f"&nbsp; {translate('FreeCAD Ribbon', 'Menu: ')}{SettingsFile['FontSize_Menus']}, {translate('FreeCAD Ribbon', 'buttons: ')}{SettingsFile['FontSize_Buttons']}, {translate('FreeCAD Ribbon', 'tabs: ')}{SettingsFile['FontSize_Tabs']}, {translate('FreeCAD Ribbon', 'panels: ')}{SettingsFile['FontSize_Panels']}</p>"
+                            )
                     Font = QFont()
                     Font.setPixelSize(Parameters.FONTSIZE_MENUS)
                     button.setFont(Font)
@@ -1765,7 +1780,14 @@ class ModernMenu(RibbonBar):
                         + ";background-color: "
                         + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-radius: 0px;}"
+                        + """\nQToolTip {
+                        background-color: #FFFFE1;
+                        color: black;
+                        border: black solid 1px;
+                        border-radius: 2px;
+                        }"""
                     )
+                    deleteButton.setToolTip(f"{translate('FreeCAD Ribbon', 'Delete user layout')} '{layout}'")
                     pixmap = QPixmap(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons", "edit_Cancel.svg"))
                     icon = QIcon(pixmap)
                     deleteButton.setIcon(icon)
