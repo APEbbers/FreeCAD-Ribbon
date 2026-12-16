@@ -1659,13 +1659,13 @@ class ModernMenu(RibbonBar):
             with open(os.path.join(pathLayouts, "Default", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 Default_Act.setToolTip(
-                "<b>Default layout</b><br></br>"
-                + "Applies a layout with large, medium and small buttons.<br></br>"
-                + "Text is standard enabled for large buttons."
-                + f"<p>Button sizes:<br></br>"
-                + f"&nbsp; Large: {SettingsFile['IconSize_Large']}, medium: {SettingsFile['IconSize_Medium']}, small: {SettingsFile['IconSize_Small']}<br></br>"
-                + f"Text sizes:<br></br>"
-                + f"&nbsp; Menu: {SettingsFile['FontSize_Menus']}, buttons: {SettingsFile['FontSize_Buttons']}, tabs: {SettingsFile['FontSize_Tabs']}, panels: {SettingsFile['FontSize_Panels']}</p>"
+                f"<b>{translate('FreeCAD Ribbon', 'Default layout')} </b><br></br>"
+                + f"{translate('FreeCAD Ribbon', 'Applies a layout with large, medium and small buttons.')}<br></br>"
+                + f"{translate('FreeCAD Ribbon', 'Text is standard enabled for large buttons.')}"
+                + f"<p>{translate('FreeCAD Ribbon', 'Button sizes:')}<br></br>"
+                + f"&nbsp; {translate('FreeCAD Ribbon', 'Large: ')}{SettingsFile['IconSize_Large']}, {translate('FreeCAD Ribbon', 'medium: ')}{SettingsFile['IconSize_Medium']}, {translate('FreeCAD Ribbon', 'small: ')}{SettingsFile['IconSize_Small']}<br></br>"
+                + f"{translate('FreeCAD Ribbon', 'Text sizes:')}<br></br>"
+                + f"&nbsp; {translate('FreeCAD Ribbon', 'Menu: ')}{SettingsFile['FontSize_Menus']}, {translate('FreeCAD Ribbon', 'buttons: ')}{SettingsFile['FontSize_Buttons']}, {translate('FreeCAD Ribbon', 'tabs: ')}{SettingsFile['FontSize_Tabs']}, {translate('FreeCAD Ribbon', 'panels: ')}{SettingsFile['FontSize_Panels']}</p>"
                 )
             Default_Act.triggered.connect(lambda: self.handleLayoutMenuAction("Default"))
             
@@ -1673,13 +1673,13 @@ class ModernMenu(RibbonBar):
             with open(os.path.join(pathLayouts, "LargeAndMedium", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 LargeAndMedium_Act.setToolTip(
-                "<b>Default layout</b><br></br>"
-                + "Applies a layout with large and medium buttons.<br></br>"
-                + "Text is standard enabled for large buttons."
-                + f"<p>Button sizes:<br></br>"
-                + f"&nbsp; Large: {SettingsFile['IconSize_Large']}, medium: {SettingsFile['IconSize_Medium']}<br></br>"
-                + f"Text sizes:<br></br>"
-                + f"&nbsp; Menu: {SettingsFile['FontSize_Menus']}, buttons: {SettingsFile['FontSize_Buttons']}, tabs: {SettingsFile['FontSize_Tabs']}, panels: {SettingsFile['FontSize_Panels']}</p>"
+                f"<b>{translate('FreeCAD Ribbon', 'Large and medium buttons')} </b><br></br>"
+                + f"{translate('FreeCAD Ribbon', 'Applies a layout with large and medium buttons.')}<br></br>"
+                + f"{translate('FreeCAD Ribbon', 'Text is standard enabled for large buttons.')}"
+                + f"<p>{translate('FreeCAD Ribbon', 'Button sizes:')}<br></br>"
+                + f"&nbsp; {translate('FreeCAD Ribbon', 'Large: ')}{SettingsFile['IconSize_Large']}, {translate('FreeCAD Ribbon', 'medium: ')}{SettingsFile['IconSize_Medium']}<br></br>"
+                + f"{translate('FreeCAD Ribbon', 'Text sizes:')}<br></br>"
+                + f"&nbsp; {translate('FreeCAD Ribbon', 'Menu: ')}{SettingsFile['FontSize_Menus']}, {translate('FreeCAD Ribbon', 'buttons: ')}{SettingsFile['FontSize_Buttons']}, {translate('FreeCAD Ribbon', 'tabs: ')}{SettingsFile['FontSize_Tabs']}, {translate('FreeCAD Ribbon', 'panels: ')}{SettingsFile['FontSize_Panels']}</p>"
                 )
             LargeAndMedium_Act.triggered.connect(lambda: self.handleLayoutMenuAction("LargeAndMedium"))
             
@@ -1687,12 +1687,12 @@ class ModernMenu(RibbonBar):
             with open(os.path.join(pathLayouts, "AllSmall", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 AllSmall_Act.setToolTip(
-                "<b>Default layout</b><br></br>"
-                + "Applies a layout with only small buttons.<br></br>"
-                + "Text is standard disabled."
-                + f"<p>Button size: {SettingsFile['IconSize_Small']}<br></br>"
-                + f"Text sizes:<br></br>"
-                + f"&nbsp; Menu: {SettingsFile['FontSize_Menus']}, buttons: {SettingsFile['FontSize_Buttons']}, tabs: {SettingsFile['FontSize_Tabs']}, panels: {SettingsFile['FontSize_Panels']}</p>"
+                f"<b>{translate('FreeCAD Ribbon', 'All small')} </b><br></br>"
+                + f"{translate('FreeCAD Ribbon', 'Applies a layout with only small buttons.')}<br></br>"
+                + f"{translate('FreeCAD Ribbon', 'Text is standard disabled.')}"
+                + f"<p>{translate('FreeCAD Ribbon', 'Button size: ')}{SettingsFile['IconSize_Small']}<br></br>"
+                + f"{translate('FreeCAD Ribbon', 'Text sizes:')}<br></br>"
+                + f"&nbsp; {translate('FreeCAD Ribbon', 'Menu: ')}{SettingsFile['FontSize_Menus']}, {translate('FreeCAD Ribbon', 'buttons: ')}{SettingsFile['FontSize_Buttons']}, {translate('FreeCAD Ribbon', 'tabs: ')}{SettingsFile['FontSize_Tabs']}, {translate('FreeCAD Ribbon', 'panels: ')}{SettingsFile['FontSize_Panels']}</p>"
                 )
             AllSmall_Act.triggered.connect(lambda: self.handleLayoutMenuAction("AllSmall"))
             
@@ -1700,12 +1700,12 @@ class ModernMenu(RibbonBar):
             with open(os.path.join(pathLayouts, "AllMedium", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 AllMedium_Act.setToolTip(
-                "<b>Default layout</b><br></br>"
-                + "Applies a layout with only medium buttons.<br></br>"
-                + "Text is standard disabled."
-                + f"<p>Button size: {SettingsFile['IconSize_Medium']}<br></br>"
-                + f"Text sizes:<br></br>"
-                + f"&nbsp; Menu: {SettingsFile['FontSize_Menus']}, buttons: {SettingsFile['FontSize_Buttons']}, tabs: {SettingsFile['FontSize_Tabs']}, panels: {SettingsFile['FontSize_Panels']}</p>"
+                f"<b>{translate('FreeCAD Ribbon', 'All medium')} </b><br></br>"
+                + f"{translate('FreeCAD Ribbon', 'Applies a layout with only medium buttons.')}<br></br>"
+                + f"{translate('FreeCAD Ribbon', 'Text is standard disabled.')}"
+                + f"<p>{translate('FreeCAD Ribbon', 'Button size: ')}{SettingsFile['IconSize_Medium']}<br></br>"
+                + f"{translate('FreeCAD Ribbon', 'Text sizes:')}<br></br>"
+                + f"&nbsp; {translate('FreeCAD Ribbon', 'Menu: ')}{SettingsFile['FontSize_Menus']}, {translate('FreeCAD Ribbon', 'buttons: ')}{SettingsFile['FontSize_Buttons']}, {translate('FreeCAD Ribbon', 'tabs: ')}{SettingsFile['FontSize_Tabs']}, {translate('FreeCAD Ribbon', 'panels: ')}{SettingsFile['FontSize_Panels']}</p>"
                 )
             AllMedium_Act.triggered.connect(lambda: self.handleLayoutMenuAction("AllMedium"))
             
@@ -5974,7 +5974,7 @@ class ModernMenu(RibbonBar):
         # Get the freecad preference button
         editMenu = mw.findChildren(QMenu, "&Edit")[0]
         for action in editMenu.actions():
-            if action.objectName() == "Std_DlgPreferences":
+            if action.objectName() == "Std_DlgPreferences":                
                 preferenceButton_FreeCAD = action
                 PreferencesIcon = action.icon()
                 # Change the text to make clear that it is the FreeCAD preference page
@@ -6012,7 +6012,7 @@ class ModernMenu(RibbonBar):
             self.CustomizeRibbonButton = self.SettingsMenu.addAction(translate("FreeCAD Ribbon", "Ribbon Customize"))
             self.CustomizeRibbonButton.setIcon(CustomizeIcon)
             self.CustomizeRibbonButton.setObjectName("CustomizeRibbon")
-            self.CustomizeRibbonButton.setToolTip(f'<b>Customize ribbon</b><br></br><i>{translate("FreeCAD Ribbon", "Enter the customize environment")}</i><br></br>')
+            self.CustomizeRibbonButton.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Customize ribbon")}</b><br></br>{translate("FreeCAD Ribbon", "Enter the customize environment")}')
             self.CustomizeRibbonButton.triggered.connect(lambda: self.handleContextMenuAction("Start"))
             ShortcutKey = "Alt+L"
             try:
@@ -6025,14 +6025,15 @@ class ModernMenu(RibbonBar):
                 pass
             if ShortcutKey != "" and ShortcutKey is not None:
                 self.CustomizeRibbonButton.setShortcut(ShortcutKey)
-                self.LayoutMenuShortCut = ShortcutKey   
+                self.LayoutMenuShortCut = ShortcutKey 
+                self.CustomizeRibbonButton.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Customize ribbon")}</b><br></br>{translate("FreeCAD Ribbon", "Enter the customize environment")}<br></br><i>({ShortcutKey})</i>')  
         
         # Add the ribbon design button (Legacy)
         self.DesignButton = self.SettingsMenu.addAction(translate("FreeCAD Ribbon", "Ribbon Layout"))
         self.DesignButton.setObjectName("RibbonLayout")
         if Parameters.BETA_FUNCTIONS_ENABLED:
             self.DesignButton.setText(translate("FreeCAD Ribbon", "Ribbon Layout (Legacy)"))
-        self.DesignButton.setToolTip(f'<b>Ribbon layout menu</b><br></br><i>{translate("FreeCAD Ribbon", "Design the ribbon to your preference")}</i><br></br>(Legacy)')
+        self.DesignButton.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Ribbon layout menu")}</b><br></br>{translate("FreeCAD Ribbon", "Design the ribbon to your preference")}<br></br><i>(Legacy)</i>')
         self.DesignButton.triggered.connect(self.loadDesignMenu)
         if not self.BetaFunctionsEnabled:
             ShortcutKey = "Alt+L"
@@ -6047,14 +6048,14 @@ class ModernMenu(RibbonBar):
             if ShortcutKey != "" and ShortcutKey is not None:
                 self.DesignButton.setShortcut(ShortcutKey)
                 self.LayoutMenuShortCut = ShortcutKey
-                self.DesignButton.setToolTip(f'<b>Ribbon layout menu</b><br></br><i>{translate("FreeCAD Ribbon", "Design the ribbon to your preference")}</i><br></br>({ShortcutKey})<br></br>(Legacy)')   
+                self.DesignButton.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Ribbon layout menu")}</b><br></br>{translate("FreeCAD Ribbon", "Design the ribbon to your preference")}<br></br><i>({ShortcutKey})</i><br></br>(Legacy)')   
             
         # Add the preference button
         PreferenceButton = self.SettingsMenu.addAction(
             translate("FreeCAD Ribbon", "Ribbon Preferences")
         )     
         PreferenceButton.setIcon(PreferencesIcon)   
-        PreferenceButton.setToolTip(f'<b>Ribbon preferences</b><br></br><i>{translate("FreeCAD Ribbon", "Set preferences for the Ribbon UI")}</i>')
+        PreferenceButton.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Ribbon preferences")}</b><br></br>{translate("FreeCAD Ribbon", "Set preferences for the Ribbon UI")}')
         PreferenceButton.setMenuRole(QAction.MenuRole.NoRole)
         PreferenceButton.triggered.connect(self.loadSettingsMenu)
         ShortcutKey = "Alt+P"
@@ -6068,7 +6069,7 @@ class ModernMenu(RibbonBar):
             pass
         if ShortcutKey != "" and ShortcutKey is not None:
             PreferenceButton.setShortcut(ShortcutKey)
-            PreferenceButton.setToolTip(f'<b>Ribbon preferences</b><br></br><i>{translate("FreeCAD Ribbon", "Set preferences for the Ribbon UI")}</i><br></br>({ShortcutKey})')
+            PreferenceButton.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Ribbon preferences")}</b><br></br>{translate("FreeCAD Ribbon", "Set preferences for the Ribbon UI")}<br></br><i>({ShortcutKey})</i>')
         
         # Add the repair menu
         RepairMenu: QMenu = self.SettingsMenu.addMenu(
@@ -6133,9 +6134,9 @@ class ModernMenu(RibbonBar):
                 
         # Add a button to restart FC with logging enabled
         #
-        RestartFC = HelpMenu.addAction(translate("FreeCAD Ribbon", "Restart FreeCAD with logging enabled"))
+        RestartFC = HelpMenu.addAction(translate("FreeCAD Ribbon", "Restart FreeCAD with logging"))
         RestartFC.setIcon(self.ReturnCommandIcon("Std_RestartInSafeMode"))
-        RestartFC.setToolTip(translate("FreeCAD Ribbon", "Restart FreeCAD with logging enabled. Usefull for debugging purposes."))
+        RestartFC.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Restart FreeCAD with logging")}</b><br></br>{translate("FreeCAD Ribbon", "Restart FreeCAD with logging enabled. Usefull for debugging purposes.")}')
         RestartFC.triggered.connect(lambda: StandardFunctions.restart_freecad(True))
         # Get the before action
         beforeAction = None
@@ -6149,7 +6150,7 @@ class ModernMenu(RibbonBar):
         if os.path.exists(os.path.join(App.getUserAppDataDir(), "FreeCAD.log")) and "-l" in args:
             OpenLog = HelpMenu.addAction(translate("FreeCAD Ribbon", "Open log"))
             OpenLog.setIcon(self.ReturnCommandIcon("Std_SceneInspector"))
-            OpenLog.setToolTip(translate("FreeCAD Ribbon", "Opens the logfile for this session."))
+            OpenLog.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Open log")}</b><br></br>{translate("FreeCAD Ribbon", "Open the logfile for this session.")}')
             OpenLog.triggered.connect(lambda: StandardFunctions.OpenFile(os.path.join(App.getUserAppDataDir(), "FreeCAD.log")))
             # Get the before action
             beforeAction = None
@@ -6163,7 +6164,7 @@ class ModernMenu(RibbonBar):
         HelpMenu.addSeparator()        
         # Add the ribbon helpbuttons under the FreeCAD buttons
         RibbonHelpButton = HelpMenu.addAction(translate("FreeCAD Ribbon", "Ribbon help"))
-        RibbonHelpButton.setToolTip(f'<b>Ribbon help</b><br></br><i>{translate("FreeCAD Ribbon", "Opens the wiki for the Ribbon in your browser")}</i>')
+        RibbonHelpButton.setToolTip(f'<b>Ribbon help</b><br></br>{translate("FreeCAD Ribbon", "Opens the wiki for the Ribbon in your browser")}')
         RibbonHelpButton.setIcon(HelpIcon)
         RibbonHelpButton.triggered.connect(self.on_RibbonHelpButton_clicked)
         
@@ -6171,7 +6172,7 @@ class ModernMenu(RibbonBar):
         WhatsNewButton_Ribbon = HelpMenu.addAction(
             translate("FreeCAD Ribbon", "What is new?")
         )
-        WhatsNewButton_Ribbon.setToolTip(f'<b>What is new</b><br></br><i>{translate("FreeCAD Ribbon", "shows the change log for the Ribbon in your browser")}</i>')
+        WhatsNewButton_Ribbon.setToolTip(f'<b>What is new</b><br></br>{translate("FreeCAD Ribbon", "shows the change log for the Ribbon in your browser")}')
         WhatsNewButton_Ribbon.triggered.connect(self.on_WhatsNewButton_clicked)
         
         # Create the ribbon about button
@@ -10090,7 +10091,7 @@ class EventInspector_RibbonUI_1(QObject):
                         if Parameters.DEBUG_MODE:
                             StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
 
-        if event.type() == QEvent.Type.Close:       
+        if event.type() == QEvent.Type.Close:   
             OverlayParam_Top = App.ParamGet("User parameter:BaseApp/MainWindow/DockWindows/OverlayTop")
             String = OverlayParam_Top.GetString("Widgets")
             Parameters_Ribbon.Settings.SetStringSetting("StoredOverlayState", String)
