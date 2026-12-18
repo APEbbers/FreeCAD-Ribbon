@@ -964,6 +964,15 @@ class ModernMenu(RibbonBar):
             self.setStyleSheet(self.StyleSheet)
             mw.setStyleSheet(mw.styleSheet() + StyleSheet_Addition_6)
             self.SettingsMenu.setStyleSheet(self.SettingsMenu.styleSheet() + StyleSheet_Addition_6)
+            
+        stylesheet_tooltip = (
+            """QToolTip {
+            background-color: #FFFFE1;
+            color: black;
+            border: black solid 1px;
+            border-radius: 2px;
+            }""")
+        self.SettingsMenu.setStyleSheet(self.SettingsMenu.styleSheet() + stylesheet_tooltip)
         
         # get the state of the mainwindow
         self.MainWindowLoaded = True
@@ -6134,8 +6143,8 @@ class ModernMenu(RibbonBar):
 
         # Create a help menu
         MenuBar = mw.menuBar()
-        HelpMenu = QMenu(self)
-        HelpMenu.setToolTipsVisible(True)
+        self.HelpMenu = QMenu(self)
+        self.HelpMenu.setToolTipsVisible(True)
         # Get the icons
         HelpIcon = QIcon()
         AboutIcon = Gui.getIcon("freecad")
@@ -6148,7 +6157,7 @@ class ModernMenu(RibbonBar):
                 actions = action.actions()
                 # # change help to FreeCAD help
                 # actions[0].setText(translate("FreeCAD Ribbon", "FreeCAD Help"))
-                HelpMenu.addActions(actions)
+                self.HelpMenu.addActions(actions)
                 # Store the help icon for the Ribbon help
                 HelpIcon = Gui.getIcon("help-browser")
                 # Remove the menu from the Ribbon Application Menu
@@ -6156,49 +6165,49 @@ class ModernMenu(RibbonBar):
                 
         # Add a button to restart FC with logging enabled
         #
-        RestartFC = HelpMenu.addAction(translate("FreeCAD Ribbon", "Restart FreeCAD with logging"))
+        RestartFC = self.HelpMenu.addAction(translate("FreeCAD Ribbon", "Restart FreeCAD with logging"))
         RestartFC.setIcon(self.ReturnCommandIcon("Std_RestartInSafeMode"))
         RestartFC.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Restart FreeCAD with logging")}</b><br></br>{translate("FreeCAD Ribbon", "Restart FreeCAD with logging enabled. Usefull for debugging purposes.")}')
         RestartFC.triggered.connect(lambda: StandardFunctions.restart_freecad(True))
         # Get the before action
         beforeAction = None
-        for action in HelpMenu.actions():
+        for action in self.HelpMenu.actions():
             if action.data() == "Std_RestartInSafeMode":
                 beforeAction = action
         if beforeAction is not None:
-            HelpMenu.insertAction(beforeAction, RestartFC)
+            self.HelpMenu.insertAction(beforeAction, RestartFC)
         # When a logfile is present, add a button to open it
         args = QApplication.arguments()[1:]
         if os.path.exists(os.path.join(App.getUserAppDataDir(), "FreeCAD.log")) and "-l" in args:
-            OpenLog = HelpMenu.addAction(translate("FreeCAD Ribbon", "Open log"))
+            OpenLog = self.HelpMenu.addAction(translate("FreeCAD Ribbon", "Open log"))
             OpenLog.setIcon(self.ReturnCommandIcon("Std_SceneInspector"))
             OpenLog.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Open log")}</b><br></br>{translate("FreeCAD Ribbon", "Open the logfile for this session.")}')
             OpenLog.triggered.connect(lambda: StandardFunctions.OpenFile(os.path.join(App.getUserAppDataDir(), "FreeCAD.log")))
             # Get the before action
             beforeAction = None
-            for action in HelpMenu.actions():
+            for action in self.HelpMenu.actions():
                 if action.data() == "Std_RestartInSafeMode":
                     beforeAction = action
             if beforeAction is not None:
-                HelpMenu.insertAction(beforeAction, OpenLog)      
+                self.HelpMenu.insertAction(beforeAction, OpenLog)      
         # Add a section for the RibbonUI with Ribbon about, Ribbon help and what's new
         #
-        HelpMenu.addSeparator()        
+        self.HelpMenu.addSeparator()        
         # Add the ribbon helpbuttons under the FreeCAD buttons
-        RibbonHelpButton = HelpMenu.addAction(translate("FreeCAD Ribbon", "Ribbon help"))
+        RibbonHelpButton = self.HelpMenu.addAction(translate("FreeCAD Ribbon", "Ribbon help"))
         RibbonHelpButton.setToolTip(f'<b>Ribbon help</b><br></br>{translate("FreeCAD Ribbon", "Opens the wiki for the Ribbon in your browser")}')
         RibbonHelpButton.setIcon(HelpIcon)
         RibbonHelpButton.triggered.connect(self.on_RibbonHelpButton_clicked)
         
         # Create the what's new button
-        WhatsNewButton_Ribbon = HelpMenu.addAction(
+        WhatsNewButton_Ribbon = self.HelpMenu.addAction(
             translate("FreeCAD Ribbon", "What is new?")
         )
         WhatsNewButton_Ribbon.setToolTip(f'<b>What is new</b><br></br>{translate("FreeCAD Ribbon", "shows the change log for the Ribbon in your browser")}')
         WhatsNewButton_Ribbon.triggered.connect(self.on_WhatsNewButton_clicked)
         
         # Create the ribbon about button
-        AboutButton_Ribbon = HelpMenu.addAction(translate("FreeCAD Ribbon", "About RibbonUI ") + self.LatestVersion)
+        AboutButton_Ribbon = self.HelpMenu.addAction(translate("FreeCAD Ribbon", "About RibbonUI ") + self.LatestVersion)
         AboutButton_Ribbon.setIcon(AboutIcon)
         AboutButton_Ribbon.triggered.connect(self.on_AboutButton_clicked)
 
@@ -6210,11 +6219,8 @@ class ModernMenu(RibbonBar):
             border: black solid 1px;
             border-radius: 2px;
             }""")
-        self.SettingsMenu.setStyleSheet(stylesheet_tooltip)
-        self.HelpMenu.setStyleSheet(stylesheet_tooltip)
-
-        # Store the helpmenu
-        self.HelpMenu = HelpMenu
+        self.SettingsMenu.setStyleSheet(self.SettingsMenu.styleSheet() + stylesheet_tooltip)
+        self.HelpMenu.setStyleSheet(self.HelpMenu.styleSheet() + stylesheet_tooltip)
         
         return
             
