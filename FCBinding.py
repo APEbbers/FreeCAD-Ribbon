@@ -1384,41 +1384,7 @@ class ModernMenu(RibbonBar):
         # Set the last used tabGroup active
         self._titleWidget.findChild(QComboBox, "GroupBox").setCurrentText(Parameters.CURRENT_TABGROUP)
         self.on_Group_Changed(Parameters.CURRENT_TABGROUP)
-        
-        # Set the toolbars and panels as stored. ---------------------------------------------------------------------------
-        # This has to be done before any styling is done. Otherwise the tooltip text for taps is white.
-        #   
-        # Toolbars are enabled via Application menus because they need to be updated with a workbench activation 
-        #
-        # Enable the dockwidgets based on the saved data
-        for dockWidget in mw.findChildren(QDockWidget):
-            if "PanelStates" in self.ribbonStructure and dockWidget.objectName() in self.ribbonStructure["PanelStates"]:                
-                try:
-                    if bool(self.ribbonStructure["PanelStates"][dockWidget.objectName()][0]) is True:    
-                        if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Left":
-                            dockWidget.setDockLocation(Qt.DockWidgetArea.LeftDockWidgetArea)
-                        if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Right":
-                            dockWidget.setDockLocation(Qt.DockWidgetArea.RightDockWidgetArea)
-                        if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Top":
-                            dockWidget.setDockLocation(Qt.DockWidgetArea.TopDockWidgetArea)
-                        if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Bottem":
-                            dockWidget.setDockLocation(Qt.DockWidgetArea.BottomDockWidgetArea)
-                            
-                        for tabifiedDockwidget in self.ribbonStructure["PanelStates"][dockWidget.objectName()][2]:
-                            dockWidget_2 = mw.findChild(QDockWidget, tabifiedDockwidget)
-                            if dockWidget_2 is not None:
-                                mw.tabifyDockWidget(dockWidget, dockWidget_2)
-                                             
-                        dockWidget.show()     
-                        dockWidget.setFloating(False)   
-                        dockWidget.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
-                        dockWidget.adjustSize()
-                    if bool(self.ribbonStructure["PanelStates"][dockWidget.objectName()][0]) is False: 
-                        dockWidget.close()
-                except:  # noqa: E722
-                    if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
-        
+                
         # Add a custom context menu to the dockwidgets. With this, the custom toolbar placement functions can be used
         for dockWidget in mw.findChildren(QDockWidget):            
             dockWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -5186,6 +5152,37 @@ class ModernMenu(RibbonBar):
         
         if self.CustomizeEnabled and self.SuspendBuildPanels is False:
             self.on_Customize_Clicked()
+            
+        
+        # Enable the dockwidgets based on the saved data
+        for dockWidget in mw.findChildren(QDockWidget):
+            print(f"{dockWidget.objectName()}, {self.ribbonStructure["PanelStates"][dockWidget.objectName()]}")
+            if "PanelStates" in self.ribbonStructure and dockWidget.objectName() in self.ribbonStructure["PanelStates"]:                
+                try:
+                    if bool(self.ribbonStructure["PanelStates"][dockWidget.objectName()][0]) is True:    
+                        if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Left":
+                            dockWidget.setDockLocation(Qt.DockWidgetArea.LeftDockWidgetArea)
+                        if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Right":
+                            dockWidget.setDockLocation(Qt.DockWidgetArea.RightDockWidgetArea)
+                        if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Top":
+                            dockWidget.setDockLocation(Qt.DockWidgetArea.TopDockWidgetArea)
+                        if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Bottem":
+                            dockWidget.setDockLocation(Qt.DockWidgetArea.BottomDockWidgetArea)
+                            
+                        for tabifiedDockwidget in self.ribbonStructure["PanelStates"][dockWidget.objectName()][2]:
+                            dockWidget_2 = mw.findChild(QDockWidget, tabifiedDockwidget)
+                            if dockWidget_2 is not None:
+                                mw.tabifyDockWidget(dockWidget, dockWidget_2)
+                                             
+                        dockWidget.show()     
+                        dockWidget.setFloating(False)   
+                        dockWidget.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
+                        dockWidget.adjustSize()
+                    if bool(self.ribbonStructure["PanelStates"][dockWidget.objectName()][0]) is False: 
+                        dockWidget.close()
+                except:  # noqa: E722
+                    if Parameters.DEBUG_MODE:
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
         
         return
 
@@ -6246,8 +6243,6 @@ class ModernMenu(RibbonBar):
 
         # Connect the action
         Action.toggled.connect(lambda e: self.HandleDockWidget(DockWidgetName, e))
-        # Set the current state      
-        # self.HandleDockWidget(DockWidgetName, Action.isChecked())        
         return Action
     
     def HandleDockWidget(self, dockWidget_Name, Checked = False, skipChecked=False):
@@ -6280,7 +6275,6 @@ class ModernMenu(RibbonBar):
                 if dockWidget_Area == Qt.DockWidgetArea.TopDockWidgetArea:
                     self.ribbonStructure["PanelStates"][dockWidget_Name] = [dockWidget.isVisible(), "Top"]
                 break
-
         return
     
      # Function to create an action for a menu
@@ -9547,7 +9541,7 @@ class ModernMenu(RibbonBar):
         if MenuBar.isVisible() is False:
             MenuBar.show()
             return
-
+        
     # endregion
 
     # region - Function for data files updates
@@ -10205,7 +10199,7 @@ class EventInspector_RibbonUI_1(QObject):
             JsonFile = Parameters.RIBBON_STRUCTURE_JSON
             with open(JsonFile, "w") as outfile:
                 json.dump(Dict, outfile, indent=4)                
-            
+          
         if event.type() == QEvent.Type.ApplicationActivated:
             mw = Gui.getMainWindow()
             mw.setWindowState(Qt.WindowState.WindowMaximized)
