@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide6.QtGui import (
+from PySide.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -58,7 +58,7 @@ from PySide6.QtGui import (
     QStandardItem,
     QPalette,    
     )
-from PySide6.QtWidgets import (
+from PySide.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -107,7 +107,7 @@ from PySide6.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide6.QtCore import (
+from PySide.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -1384,7 +1384,41 @@ class ModernMenu(RibbonBar):
         # Set the last used tabGroup active
         self._titleWidget.findChild(QComboBox, "GroupBox").setCurrentText(Parameters.CURRENT_TABGROUP)
         self.on_Group_Changed(Parameters.CURRENT_TABGROUP)
-                
+        
+        # # Set the toolbars and panels as stored. ---------------------------------------------------------------------------
+        # # This has to be done before any styling is done. Otherwise the tooltip text for taps is white.
+        # #   
+        # # Toolbars are enabled via Application menus because they need to be updated with a workbench activation 
+        # #
+        # # Enable the dockwidgets based on the saved data
+        # for dockWidget in mw.findChildren(QDockWidget):
+        #     if "PanelStates" in self.ribbonStructure and dockWidget.objectName() in self.ribbonStructure["PanelStates"]:                
+        #         try:
+        #             if bool(self.ribbonStructure["PanelStates"][dockWidget.objectName()][0]) is True:    
+        #                 if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Left":
+        #                     dockWidget.setDockLocation(Qt.DockWidgetArea.LeftDockWidgetArea)
+        #                 if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Right":
+        #                     dockWidget.setDockLocation(Qt.DockWidgetArea.RightDockWidgetArea)
+        #                 if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Top":
+        #                     dockWidget.setDockLocation(Qt.DockWidgetArea.TopDockWidgetArea)
+        #                 if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Bottem":
+        #                     dockWidget.setDockLocation(Qt.DockWidgetArea.BottomDockWidgetArea)
+                            
+        #                 for tabifiedDockwidget in self.ribbonStructure["PanelStates"][dockWidget.objectName()][2]:
+        #                     dockWidget_2 = mw.findChild(QDockWidget, tabifiedDockwidget)
+        #                     if dockWidget_2 is not None:
+        #                         mw.tabifyDockWidget(dockWidget, dockWidget_2)
+                                             
+        #                 dockWidget.show()     
+        #                 dockWidget.setFloating(False)   
+        #                 dockWidget.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
+        #                 dockWidget.adjustSize()
+        #             if bool(self.ribbonStructure["PanelStates"][dockWidget.objectName()][0]) is False: 
+        #                 dockWidget.close()
+        #         except:  # noqa: E722
+        #             if Parameters.DEBUG_MODE:
+        #                 StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
+        
         # Add a custom context menu to the dockwidgets. With this, the custom toolbar placement functions can be used
         for dockWidget in mw.findChildren(QDockWidget):            
             dockWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -1421,10 +1455,15 @@ class ModernMenu(RibbonBar):
         # Create the menu
         menu = StayOpenMenu(mw)
         # Add the dockWidgets
+        panel_Names = []
         for dockWidget in mw.findChildren(QDockWidget):
             if dockWidget.objectName() not in self.ExcludedPanels:
-                Action_1 = self.createAction_DockWidget(dockWidget.objectName(), menu)
-                menu.addAction(Action_1)
+                panel_Names.append(dockWidget.objectName())
+        panel_Names.sort()
+           
+        for panel_Name in panel_Names: 
+            Action_1 = self.createAction_DockWidget(panel_Name, menu)
+            menu.addAction(Action_1)
         # Add a separator
         menu.addSeparator()
         # Add the toolbar actions
@@ -1826,6 +1865,7 @@ class ModernMenu(RibbonBar):
             for dockWidget in  mw.findChildren(QDockWidget):
                 if dockWidget.objectName() not in self.ExcludedPanels:
                     panel_Names.append(dockWidget.objectName())
+            panel_Names.sort()   
             menu = StayOpenMenu(mw)
             for Panel_Name in panel_Names:
                 Action = self.createAction_DockWidget(Panel_Name, menu)
@@ -5858,6 +5898,8 @@ class ModernMenu(RibbonBar):
         for dockWidget in mw.findChildren(QDockWidget):
             if dockWidget.objectName() not in self.ExcludedPanels:
                 panel_Names.append(dockWidget.objectName())
+        panel_Names.sort()                
+
         # Store the toolbar names
         Toolbar_Names = workBench.listToolbars()  
             
