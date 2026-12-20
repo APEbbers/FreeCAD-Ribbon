@@ -35,7 +35,7 @@ class RibbonApplicationMenu_Class:
         return {
             "Pixmap": "",  # the name of a svg file available in the resources
             "Accel": "Alt+A",
-            "MenuText": "Ribbon menu",
+            "MenuText": "Ribbon Application Menu",
             "ToolTip": "Shows the ribbon menu",
         }
 
@@ -55,9 +55,9 @@ class RibbonApplicationMenu_Class:
 class RibbonLayout_Class:
     def GetResources(self):
         return {
-            "Pixmap": "",
+            "Pixmap": "applications-accessories",
             "Accel": "Alt+L",
-            "MenuText": "Ribbon Layout",
+            "MenuText": "Ribbon Customize",
             "ToolTip": "Design the ribbon to your preference",
         }
 
@@ -70,14 +70,17 @@ class RibbonLayout_Class:
 
         DockWidget = mw.findChildren(QDockWidget, "Ribbon")[0]
         Ribbon = DockWidget.findChildren(ModernMenu, "Ribbon")[0]
-        Ribbon.loadDesignMenu()
+        if Ribbon.BetaFunctionsEnabled:
+            Ribbon.handleContextMenuAction("Start")
+        else:
+            Ribbon.loadDesignMenu()
         return
 
 
 class RibbonPreferences_Class:
     def GetResources(self):
         return {
-            "Pixmap": "Std_DlgParameter.svg",
+            "Pixmap": "preferences-system",
             "Accel": "Alt+P",
             "MenuText": "Ribbon Preferences",
             "ToolTip": "Set preferences for the Ribbon UI",
@@ -106,7 +109,7 @@ class RibbonPin_Class:
         return {
             "Pixmap": pixmap,
             "Accel": "Alt+T",
-            "MenuText": "Pin button",
+            "MenuText": "Pin Button",
             "ToolTip": "Click to toggle the autohide function on or off",
         }
 
@@ -130,7 +133,7 @@ class MenuBar_Class:
         return {
             "Pixmap": "",
             "Accel": "Shift+M",
-            "MenuText": "Toggle menubar",
+            "MenuText": "Toggle Menubar",
             "ToolTip": "Click to show or hide the menubar",
         }
 
