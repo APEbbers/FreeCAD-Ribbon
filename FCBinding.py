@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide.QtGui import (
+from PySide6.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -58,7 +58,7 @@ from PySide.QtGui import (
     QStandardItem,
     QPalette,    
     )
-from PySide.QtWidgets import (
+from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -107,7 +107,7 @@ from PySide.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide.QtCore import (
+from PySide6.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -7378,6 +7378,9 @@ class ModernMenu(RibbonBar):
             try:
                 # Get the actions and add them one by one
                 Button = QToolButton()
+                Dict = self.ribbonStructure
+                if self.CustomizeEnabled:
+                    Dict = self.workBenchDict
                 QuickAction = self.returnCustomDropDown(CommandName, Dict=Dict)                
                 menu = QMenu()
                 for action in QuickAction:
@@ -8153,7 +8156,7 @@ class ModernMenu(RibbonBar):
             else:
                 # If the number of columns is more than allowed,
                 # Add the actions to the OptionPanel instead.
-                if maxColumns > 0 and ignoreColumnLimit is False:
+                if maxColumns > 0 and ignoreColumnLimit is False:                   
                     # if the last item before the optionpanel is an separator, skip it
                     if columnCount > maxColumns and "separator" in button.text():
                         continue
@@ -8165,7 +8168,7 @@ class ModernMenu(RibbonBar):
                         ):
                             ButtonList.append(button)
                             panel.panelOptionButton().show()
-                            continue
+                        continue
 
                 # If the last item is not an separator, you can add an separator
                 # With an paneloptionbutton, use an offset of 2 instead of 1 for i.
@@ -8852,7 +8855,7 @@ class ModernMenu(RibbonBar):
         self.RibbonHeight = panel.height() + self.RibbonOffset
         # Correct the width of the (hidden) option button
         OptionButton = panel.panelOptionButton()
-        OptionButton.setFixedSize(Parameters.ICON_SIZE_SMALL, self.RibbonOffset+QFontMetrics(Font).tightBoundingRect(panel.title()).height())
+        OptionButton.setFixedSize(Parameters.ICON_SIZE_SMALL, panel.titleHeight())
         # # Set the size policy to fixed. Otherwise resizing is not working properly
         panel.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
 
@@ -8874,54 +8877,55 @@ class ModernMenu(RibbonBar):
                     actionList.append(button.actions())
             if type(button.actions()) is QAction:
                 actionList.append(button.actions())
-                
-        # The option button
-        OptionButton = panel.panelOptionButton()
         
         # If there are actions, create an overflow menu from the panel option button
         if len(actionList) > 0:
             Menu = CustomControls.CustomOptionMenu(
-                OptionButton.menu(), actionList, self
+                panel.panelOptionButton().menu(), actionList, self
             )
-            OptionButton.setMenu(Menu)
+            panel.panelOptionButton().setMenu(Menu)
             StyleSheet_Menu = (
                 "* {font-size: " + str(Parameters.FONTSIZE_MENUS) + "px;}"
             )
             Menu.setStyleSheet(StyleSheet_Menu)
             # Set the behavior of the option button
-            OptionButton.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-            # Remove the image to avoid double arrows
-            OptionButton.setStyleSheet(
-                "RibbonPanelOptionButton::menu-indicator {image: none;}"
-            )
-            Menu = OptionButton.menu()
+            panel.panelOptionButton().setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)            
+            Menu = panel.panelOptionButton().menu()
 
             # Set the icon
             OptionButton_Icon = StyleMapping_Ribbon.ReturnStyleItem("OptionButton")
             if OptionButton_Icon is not None:
-                OptionButton.setIcon(OptionButton_Icon)
+                panel.panelOptionButton().setIcon(OptionButton_Icon)
             else:
-                OptionButton.setArrowType(Qt.ArrowType.DownArrow)
-                OptionButton.setToolButtonStyle(
+                panel.panelOptionButton().setArrowType(Qt.ArrowType.DownArrow)
+                panel.panelOptionButton().setToolButtonStyle(
                     Qt.ToolButtonStyle.ToolButtonTextBesideIcon
                 )
-                OptionButton.setText("more...")
-        OptionButton.setFixedWidth(Parameters.ICON_SIZE_SMALL)
+                panel.panelOptionButton().setText("more...")
+                    
+        panel.panelOptionButton().setFixedWidth(Parameters.ICON_SIZE_SMALL)
+        panel.panelOptionButton().setFixedHeight(panel._titleWidget.height())
         # Set the background color and remove the border
-        OptionButton.setStyleSheet("RibbonPanelOptionButton{ background: "
-                                   + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
-                                   + ";border: "
-                                   + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
-                                   + ";}RibbonPanelOptionButton::hover { background: "
-                                   + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                                   + ";}"
+        panel.panelOptionButton().setStyleSheet("RibbonPanelOptionButton{ background: "
+            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
+            + ";border: "
+            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
+            + ";}RibbonPanelOptionButton::hover { background: "
+            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+            + ";}"
+        )
+        # Remove the image to avoid double arrows
+        panel.panelOptionButton().setStyleSheet(panel.panelOptionButton().styleSheet() + 
+            "RibbonPanelOptionButton::menu-indicator, QToolButton::menu-indicator {image: none;}"
         )
         # Remove the tooltip
-        OptionButton.setToolTip("")
+        panel.panelOptionButton().setToolTip("")
         
         # If there are no actions, hide the button
         if len(actionList) == 0:
             panel.panelOptionButton().hide()
+        else:
+            panel.panelOptionButton().show()
         return panel
     
     def RestoreJson(self):
