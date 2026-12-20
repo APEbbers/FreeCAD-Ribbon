@@ -690,6 +690,10 @@ class ModernMenu(RibbonBar):
                     ["Std_BoxSelection", "Standard"],
                     ["Std_WhatsThis", "Standard"],
                 ]
+            if UseToolsPanel is False and "Tools_newPanel" in self.ribbonStructure["newPanels"]["Global"]:
+                panelDict = StandardFunctions.remove_keys_with_values(self.ribbonStructure["newPanels"]["Global"], "Tools_newPanel")
+                self.ribbonStructure["newPanels"]["Global"] = panelDict
+                
         except:  # noqa: E722
             if Parameters.DEBUG_MODE:
                 StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
