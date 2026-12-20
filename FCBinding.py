@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide.QtGui import (
+from PySide6.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -58,7 +58,7 @@ from PySide.QtGui import (
     QStandardItem,
     QPalette,    
     )
-from PySide.QtWidgets import (
+from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -107,7 +107,7 @@ from PySide.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide.QtCore import (
+from PySide6.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -541,8 +541,14 @@ class ModernMenu(RibbonBar):
         if len(disabledWB_List) > 0:
             for workbenchName in disabledWB_List:
                 if workbenchName != "":
-                    workbench = Gui.getWorkbench(workbenchName)
-                    if workbench.MenuText.replace("&", "") not in self.ribbonStructure["ignoredWorkbenches"]:
+                    workbench = None
+                    try:
+                        workbench = Gui.getWorkbench(workbenchName)
+                    except Exception:
+                        if Parameters.DEBUG_MODE:
+                            StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
+                        pass
+                    if workbench is not None and workbench.MenuText.replace("&", "") not in self.ribbonStructure["ignoredWorkbenches"]:
                         self.ribbonStructure["ignoredWorkbenches"].append(workbench.MenuText.replace("&", ""))
         
         # Read a lighter version of the datafile used with the dialogs for icons
@@ -559,18 +565,7 @@ class ModernMenu(RibbonBar):
             except:  # noqa: E722
                 if Parameters.DEBUG_MODE:
                     StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
-                
-        # # Check if there are disabled workbenches. If so add them to the ignored workbenches
-        # if "workbenches" in self.ribbonStructure:
-        #     for WorkBenchName in self.ribbonStructure["workbenches"]:
-        #         IsInstalled = False
-        #         for InstalledWB in Gui.listWorkbenches():
-        #             if InstalledWB == WorkBenchName:
-        #                 IsInstalled = True
-                
-        #         if IsInstalled is False and "ignoredWorkbenches" in self.ribbonStructure and WorkBenchName not in self.ribbonStructure["ignoredWorkbenches"]:
-        #                 self.ribbonStructure["ignoredWorkbenches"].append(WorkBenchName)
-                        
+
         # If workbenches are not present in the ribbon structure, something went wrong.
         # Re-create the workbech structure
         if not "workbenches" in self.ribbonStructure or bool(self.ribbonStructure["workbenches"] is False):            
@@ -5196,7 +5191,6 @@ class ModernMenu(RibbonBar):
         
         # Enable the dockwidgets based on the saved data
         for dockWidget in mw.findChildren(QDockWidget):
-            print(f"{dockWidget.objectName()}, {self.ribbonStructure["PanelStates"][dockWidget.objectName()]}")
             if "PanelStates" in self.ribbonStructure and dockWidget.objectName() in self.ribbonStructure["PanelStates"]:                
                 try:
                     if bool(self.ribbonStructure["PanelStates"][dockWidget.objectName()][0]) is True:    
