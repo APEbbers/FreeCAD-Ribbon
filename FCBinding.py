@@ -1841,6 +1841,7 @@ class ModernMenu(RibbonBar):
                 
             # Add actions for a context menu for the tabs
             if self.tabBar().underMouse() and self.CustomizeEnabled:
+                self.contextMenu.clear()
                 # Create a stylesheet for buttons
                 ButtonStyleSheet = ("QToolButton, QPushButton { "
                     + "border: none;"                            
@@ -1918,11 +1919,18 @@ class ModernMenu(RibbonBar):
                 self.AddToTabGroupAct.combobox.currentIndexChanged.disconnect()                
                 self.AddToTabGroupAct.combobox.activated.disconnect()  
                 self.RemoveFromTabGroupAct.clicked.disconnect()     
-                # return
+                
+                widget = None
+                panel = None
+                self.CancelClicked.clear()
+                self.OkClicked = False
+                self.contextMenu = None
+                return
             
             # Check if the panel is not none and of type RibbonPanel. If so, continue
             if panel is not None and type(panel) is RibbonPanel:  # noqa: SIM102
                 if ((type(widget) is QToolButton or type(widget) is RibbonPanelItemWidget) and self.CustomizeEnabled is True and titleWidget is None):  # noqa: SIM102
+                    self.contextMenu.clear()
                     if separator is None:
                         # Define the context menu for buttons
                         self.contextMenu.setContentsMargins(0,0,0,0)
@@ -2050,11 +2058,17 @@ class ModernMenu(RibbonBar):
                         AddSeparator_Right.triggered.disconnect()
                         ChangeButtonText.textChanged.disconnect()                            
                         # ChangeButtonText.editingFinished.disconnect()
-                       
-                        # return
+
+                        widget = None
+                        panel = None
+                        self.CancelClicked.clear()
+                        self.OkClicked = False
+                        self.contextMenu = None
+                        return
 
             # Create a context menu to change a panel title
             if titleWidget is not None and self.CustomizeEnabled is True and titleWidget.underMouse():
+                self.contextMenu.clear()
                 panel = titleWidget.parent().parent()
                 ChangePanelTitle = LineEditAction(self, translate("FreeCAD Ribbon", "Change panel title"))
                 ChangePanelTitle.setObjectName("SetPanelTitle")
@@ -2078,6 +2092,13 @@ class ModernMenu(RibbonBar):
                 # Disconnect the widgetActions
                 ChangePanelTitle.textChanged.disconnect()
                 ChangePanelTitle.editingFinished.disconnect()
+                
+                widget = None
+                panel = None
+                self.CancelClicked.clear()
+                self.OkClicked = False
+                self.contextMenu = None
+                return
                     
             # if the separator is not none, its class is correct and it is under the mouse cursor,
             # Create a menu with an remove button
@@ -2091,15 +2112,74 @@ class ModernMenu(RibbonBar):
                     
                     # create the context menu action
                     self.contextMenu.exec_(event.globalPos())
+                    
+                    widget = None
+                    panel = None
+                    self.CancelClicked.clear()
+                    self.OkClicked = False
+                    self.contextMenu = None
                     return
                 
             if self.CustomizeEnabled is True:
                 # Set the tabs movable
                 self.tabBar().setMovable(True)
                 
+                # Add a context menu to the quickaccess button
+                if panel is not None and type(panel) is not RibbonPanel and quickaccessbutton is not None and self.CustomizeEnabled is True:
+                    self.contextMenu.clear()
+                    # Create the buttons for adding a separator
+                    AddSeparator_Left = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Add separator left"))
+                    AddSeparator_Left.triggered.connect(lambda: self.on_AddSeparator_QC_Clicked(quickaccessbutton, "left"))
+                    AddSeparator_Right = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Add separator right"))
+                    AddSeparator_Right.triggered.connect(lambda: self.on_AddSeparator_QC_Clicked(quickaccessbutton,"right"))
+                    
+                    # Create a button to clear the entire quickaccess toolbar
+                    self.contextMenu.addSeparator()
+                    clearToolBar = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Clear toolbar"))
+                    clearToolBar.triggered.connect(self.on_ClearToolBar_QC_Clicked)
+                    
+                    # # create the context menu action
+                    self.contextMenu.exec_(event.globalPos())
+                    
+                    # Disconnect the widgetActions
+                    AddSeparator_Left.triggered.disconnect()                                
+                    AddSeparator_Right.triggered.disconnect()
+                    clearToolBar.triggered.disconnect()
+                    
+                    widget = None
+                    panel = None
+                    self.CancelClicked.clear()
+                    self.OkClicked = False
+                    self.contextMenu = None
+                    return
+                    
+                if panel is not None and type(panel) is not RibbonPanel and quickaccessseparator is not None and self.CustomizeEnabled is True:
+                    self.contextMenu.clear()
+                    # Create the buttons for removing the separator
+                    removeSeparator = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Remove separator"))
+                    removeSeparator.triggered.connect(lambda: self.on_RemoveSeparator_QC_Clicked(quickaccessseparator))
+                    
+                    # Create a button to clear the entire quickaccess toolbar
+                    self.contextMenu.addSeparator()
+                    clearToolBar = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Clear toolbar"))
+                    clearToolBar.triggered.connect(self.on_ClearToolBar_QC_Clicked)
+                    
+                    # create the context menu action
+                    self.contextMenu.exec_(event.globalPos())
+                    
+                    # Disconnect the widgetActions
+                    removeSeparator.triggered.disconnect()
+                    clearToolBar.triggered.disconnect()
+                    
+                    widget = None
+                    panel = None
+                    self.CancelClicked.clear()
+                    self.OkClicked = False
+                    self.contextMenu = None
+                    return
+                
                 setUserLayout = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Save current layout"))
                 setUserLayout.triggered.connect(lambda: self.AddUserLayout())
-                # setUserLayout.triggered.connect
                 
                 # Add a separator
                 self.contextMenu.addSeparator()
@@ -2165,45 +2245,7 @@ class ModernMenu(RibbonBar):
             
             CustomizeStartAct.triggered.disconnect()
             if self.CustomizeEnabled is True:
-                CustomizeCancelAct.triggered.disconnect()
-            
-            # Add a context menu to the quickaccess button
-            if panel is not None and type(panel) is not RibbonPanel and quickaccessbutton is not None and self.CustomizeEnabled is True and quickaccessbutton.underMouse():
-                # Create the buttons for adding a separator
-                AddSeparator_Left = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Add separator left"))
-                AddSeparator_Left.triggered.connect(lambda: self.on_AddSeparator_QC_Clicked(quickaccessbutton, "left"))
-                AddSeparator_Right = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Add separator right"))
-                AddSeparator_Right.triggered.connect(lambda: self.on_AddSeparator_QC_Clicked(quickaccessbutton,"right"))
-                
-                # Create a button to clear the entire quickaccess toolbar
-                self.contextMenu.addSeparator()
-                clearToolBar = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Clear toolbar"))
-                clearToolBar.triggered.connect(self.on_ClearToolBar_QC_Clicked)
-                
-                # # create the context menu action
-                self.contextMenu.exec_(event.globalPos())
-                
-                # Disconnect the widgetActions
-                AddSeparator_Left.triggered.disconnect()                                
-                AddSeparator_Right.triggered.disconnect()
-                clearToolBar.triggered.disconnect()
-                
-            if panel is not None and type(panel) is not RibbonPanel and quickaccessseparator is not None and self.CustomizeEnabled is True and quickaccessseparator.underMouse():
-                # Create the buttons for removing the separator
-                removeSeparator = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Remove separator"))
-                removeSeparator.triggered.connect(lambda: self.on_RemoveSeparator_QC_Clicked(quickaccessseparator))
-                
-                # Create a button to clear the entire quickaccess toolbar
-                self.contextMenu.addSeparator()
-                clearToolBar = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Clear toolbar"))
-                clearToolBar.triggered.connect(self.on_ClearToolBar_QC_Clicked)
-                
-                # create the context menu action
-                self.contextMenu.exec_(event.globalPos())
-                
-                # Disconnect the widgetActions
-                removeSeparator.triggered.disconnect()
-                clearToolBar.triggered.disconnect()
+                CustomizeCancelAct.triggered.disconnect()                        
         else:
             # create the context menu action
             self.contextMenu.exec_(event.globalPos())  

@@ -20,9 +20,9 @@
 # *                                                                       *
 # *************************************************************************
 
-# This script can be used to help order toolbars.
-# it is particular helpfull to order global toolbars.
-# For example set all view panels at the begining of the ribbon for eacht workbench.
+# This script can be used to help order panels.
+# it is particular helpfull to order global panels.
+# For example set all view panels at the begining of the ribbon for each workbench.
 #
 # Warning!!
 # The scripts only looks in the toolbars currently present in the "RibbonStructure.json" file.
