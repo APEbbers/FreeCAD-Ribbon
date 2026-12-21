@@ -954,7 +954,7 @@ class ModernMenu(RibbonBar):
                 
         # add a stylesheet entry for the hover color for menus
         StyleSheet_Addition_6 = (
-            "QMenu::item:selected, QMenu::menuAction:selected, QMenuBar::item:selected {background-color: "
+            "QMenu::item:selected, QMenu::menuAction:selected, QMenuBar::item:selected, QComboBox::item:selected, QListView::item:hover, QListView::item:selected {background-color: "
             + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
             + ";}"
         )
@@ -5838,6 +5838,13 @@ class ModernMenu(RibbonBar):
                 # Add it to the right toolbar
                 BeforeAction = self.rightToolBar().actions()[1]
                 self.rightToolBar().insertWidget(BeforeAction, sea)
+                
+                # StyleSheet_Addition = (
+                #     "QListView {background-color: "
+                #     + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                #     + ";}"
+                # )
+                # sea.setStyleSheet(sea.styleSheet() + StyleSheet_Addition)
             except Exception:
                 pass
         # return the widht, so that the correct width can be set for the right toolbar

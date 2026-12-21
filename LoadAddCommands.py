@@ -189,6 +189,15 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         Rectangle.moveCenter(centerPoint)
         self.form.move(Rectangle.topLeft())
         
+        # add a stylesheet entry for the hover color for menus
+        StyleSheet_Addition = (
+            "QMenu::item:selected, QMenu::menuAction:selected, QMenuBar::item:selected, QComboBox::item:selected, QListView::item:hover, QListView::item:selected {background-color: "
+            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+            + ";}"
+        )
+        StyleSheet = self.form.styleSheet() + StyleSheet_Addition
+        self.form.setStyleSheet(StyleSheet)
+        
         # Get the address of the repository address
         PackageXML = os.path.join(os.path.dirname(__file__), "package.xml")
         self.ReproAdress = StandardFunctions.ReturnXML_Value(

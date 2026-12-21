@@ -204,6 +204,15 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         self.form.setPalette(palette)
         Style = mw.style()
         self.form.setStyle(Style)
+        
+        # add a stylesheet entry for the hover color for menus
+        StyleSheet_Addition = (
+            "QMenu::item:selected, QMenu::menuAction:selected, QMenuBar::item:selected, QComboBox::item:selected, QListView::item:hover, QListView::item:selected {background-color: "
+            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+            + ";}"
+        )
+        StyleSheet = self.form.styleSheet() + StyleSheet_Addition
+        self.form.setStyleSheet(StyleSheet)
 
         # load the RibbonStructure.json
         self.ReadJson()
