@@ -5741,7 +5741,7 @@ class ModernMenu(RibbonBar):
                 switch.setCheckState(Qt.CheckState.Unchecked)
                 switch.setChecked(False)    
             switch.setStyleSheet(
-                "QCheckBox, QLabel, QWidget:hover { "
+                "QCheckBox, QLabel, QWidget { "
                 + "text-align:left;"
                 + "background-color: none;"
                 + "margin: 0px;"
