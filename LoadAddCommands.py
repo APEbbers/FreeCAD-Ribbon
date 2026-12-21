@@ -3267,7 +3267,7 @@ class EventInspector_Ribbon_2(QObject):
                 RibbonBar.CustomizedCategories.clear()
                 RibbonBar.CancelClicked.clear()
                 # Close the form
-            RibbonBar.AddCommandsDialog.form.close()
+            RibbonBar.AddCommandsDialog.close()
             return True
 
         return False

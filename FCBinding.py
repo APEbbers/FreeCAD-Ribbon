@@ -2237,15 +2237,19 @@ class ModernMenu(RibbonBar):
             # Add a cancel button
             CustomizeCancelAct = QAction()                 
             CustomizeCancelAct = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Cancel"))
-            CustomizeCancelAct.triggered.connect(lambda: self.handleContextMenuAction("Cancel"))
+            # CustomizeCancelAct.triggered.connect(lambda: self.handleContextMenuAction("Cancel"))
+            def CloseDialog(Dialog):
+                if Dialog is not None: 
+                    Dialog.close()
+                    
+            CustomizeCancelAct.triggered.connect(lambda e, x=self.AddCommandsDialog: CloseDialog(x))
             CustomizeCancelAct.setVisible(self.CustomizeEnabled)
                             
             # create the context menu action
             self.contextMenu.exec_(event.globalPos())
             
             CustomizeStartAct.triggered.disconnect()
-            if self.CustomizeEnabled is True:
-                CustomizeCancelAct.triggered.disconnect()                        
+            CustomizeCancelAct.triggered.disconnect()                        
         else:
             # create the context menu action
             self.contextMenu.exec_(event.globalPos())  
@@ -2632,17 +2636,17 @@ class ModernMenu(RibbonBar):
                 if os.path.exists(DataFile) is True:
                     # Load the dialog
                     self.AddCommandsDialog  = None
-                    self.AddCommandsDialog = LoadAddCommands.LoadDialog(self.List_CommandIcons, self.ribbonStructure)
+                    self.AddCommandsDialog = LoadAddCommands.LoadDialog(self.List_CommandIcons, self.ribbonStructure).form
                     if Parameters.DOCKED_DIALOGS is False:
                         # Show the form
-                        self.AddCommandsDialog.form.show()
+                        self.AddCommandsDialog.show()
                     else:
                         RibbonLayoutDock = QDockWidget()
                         # set the name of the object and the window title
                         RibbonLayoutDock.setObjectName("AddCommands")
                         RibbonLayoutDock.setWindowTitle("Ribbon Layout")
                         RibbonLayoutDock.setContentsMargins(0, 0, 0, 0)
-                        RibbonLayoutDock.setWidget(self.AddCommandsDialog.form)                            
+                        RibbonLayoutDock.setWidget(self.AddCommandsDialog)                            
                         # Set the allowed areas to dock
                         RibbonLayoutDock.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea|Qt.DockWidgetArea.RightDockWidgetArea)
                         # Add the custom context menu for dockwidgets
@@ -3291,7 +3295,7 @@ class ModernMenu(RibbonBar):
         # Close the AddCommands dialog
         if CloseDialog is True:
             if self.AddCommandsDialog is not None:
-                self.AddCommandsDialog.form.close()
+                self.AddCommandsDialog.close()
                 self.AddCommandsDialog = None
                 # Close the dockwidget if there is one
                 DockWidget = mw.findChild(QDockWidget, "AddCommands")
@@ -3581,7 +3585,7 @@ class ModernMenu(RibbonBar):
         # Close the AddCommands dialog
         if self.AddCommandsDialog is not None:       
             try:     
-                self.AddCommandsDialog.form.close()   
+                self.AddCommandsDialog.close()   
                 # Close the dockwidget if there is one
                 DockWidget = mw.findChild(QDockWidget, "AddCommands")
                 if DockWidget is not None:
@@ -8827,7 +8831,7 @@ class ModernMenu(RibbonBar):
                             del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]
                         
                     # Get the Dialog and remove the item from the list
-                    Dialog = self.AddCommandsDialog.form
+                    Dialog = self.AddCommandsDialog
                     if Dialog is not None:
                         # remove the custom toolbar from the combobox
                         for i in range(Dialog.CustomToolbarSelector_CP.count()):
