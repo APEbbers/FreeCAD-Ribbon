@@ -10121,21 +10121,28 @@ class EventInspector_RibbonUI_1(QObject):
                         if Parameters.DEBUG_MODE:
                             StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
 
-        if event.type() == QEvent.Type.Close:   
+        if event.type() == QEvent.Type.Close:
+            # Get the main window and the ribbon
+            mw = Gui.getMainWindow()
+            RibbonBar: ModernMenu = mw.findChild(ModernMenu, "Ribbon")
+            
+            # Save that last tab
+            preferences = App.ParamGet("User parameter:BaseApp/Preferences/General")
+            preferences.SetString("LastModule", RibbonBar.currentCategory().objectName())
+                        
+            # Save the overlay state
             OverlayParam_Top = App.ParamGet("User parameter:BaseApp/MainWindow/DockWindows/OverlayTop")
             String = OverlayParam_Top.GetString("Widgets")
             Parameters_Ribbon.Settings.SetStringSetting("StoredOverlayState", String)
             App.saveParameter()  
             App.saveParameter("System parameter")  
             
+            # Set a timer 
             Timer.setSingleShot(True)
             Timer.start(1000)
 
             # Store the states of the toolbars and panels
             #
-            # Get the main window and the ribbon
-            mw = Gui.getMainWindow()
-            RibbonBar: ModernMenu = mw.findChild(ModernMenu, "Ribbon")
             Dict = {}
             with open(Parameters.RIBBON_STRUCTURE_JSON, "r") as file:
                 Dict.update(json.load(file))
