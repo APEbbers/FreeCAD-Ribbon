@@ -7257,13 +7257,13 @@ class ModernMenu(RibbonBar):
                 tooltipUser = preferences.GetString("Tooltip")
                 tooltip = ""
                 if tooltipUser != "":
-                    tooltip = f"<b>{menuText}</b> (<i>{shortcut}</i>)<br></br>{tooltipUser}<br></br>(<i>{macro}</i>)"
+                    tooltip = f"<b>{menuText}</b> (<i>{shortcut}</i>)<br></br>{tooltipUser}<br></br><i>{macro}</i>"
                     if shortcut != "":
-                        tooltip = f"<b>{menuText}</b><br></br>{tooltipUser}<br></br>(<i>{macro}</i>)"
+                        tooltip = f"<b>{menuText}</b><br></br>{tooltipUser}<br></br><i>{macro}</i>"
                 if tooltipUser == "": 
-                    tooltip = f"<b>{menuText}</b><br></br>(<i>{macro}</i>)"
+                    tooltip = f"<b>{menuText}</b><br></br><i>{macro}</i>"
                     if shortcut != "":
-                        tooltip = f"<b>{menuText}</b> (<i>{shortcut}</i>)<br></br>(<i>{macro}</i>)"
+                        tooltip = f"<b>{menuText}</b> <i>{shortcut}</i>)<br></br>(<i>{macro}</i>"
                 
                 action = QAction()
                 action.setData(CommandName)
