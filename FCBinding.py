@@ -6127,6 +6127,7 @@ class ModernMenu(RibbonBar):
                 shutil.copytree(os.path.join(os.path.dirname(__file__), "Scripts"), os.path.join(ConfigDirectory, "Scripts"))
         if os.path.exists(ScriptDir) is True:
             ListScripts = os.listdir(ScriptDir)
+            ListScripts.sort()
             if len(ListScripts) > 0:
                 ScriptButtonMenu = self.SettingsMenu.addMenu(translate("FreeCAD Ribbon", "Ribbon Scripts..."))
                 # ScriptButtonMenu.setToolTip(translate("FreeCAD Ribbon", "<b>Ribbon Scripts</b><br></br><i>Scripts to help setup the ribbon.</i><br></br>"))
