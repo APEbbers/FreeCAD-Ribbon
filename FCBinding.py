@@ -1380,40 +1380,6 @@ class ModernMenu(RibbonBar):
         self._titleWidget.findChild(QComboBox, "GroupBox").setCurrentText(Parameters.CURRENT_TABGROUP)
         self.on_Group_Changed(Parameters.CURRENT_TABGROUP)
         
-        # # Set the toolbars and panels as stored. ---------------------------------------------------------------------------
-        # # This has to be done before any styling is done. Otherwise the tooltip text for taps is white.
-        # #   
-        # # Toolbars are enabled via Application menus because they need to be updated with a workbench activation 
-        # #
-        # # Enable the dockwidgets based on the saved data
-        # for dockWidget in mw.findChildren(QDockWidget):
-        #     if "PanelStates" in self.ribbonStructure and dockWidget.objectName() in self.ribbonStructure["PanelStates"]:                
-        #         try:
-        #             if bool(self.ribbonStructure["PanelStates"][dockWidget.objectName()][0]) is True:    
-        #                 if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Left":
-        #                     dockWidget.setDockLocation(Qt.DockWidgetArea.LeftDockWidgetArea)
-        #                 if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Right":
-        #                     dockWidget.setDockLocation(Qt.DockWidgetArea.RightDockWidgetArea)
-        #                 if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Top":
-        #                     dockWidget.setDockLocation(Qt.DockWidgetArea.TopDockWidgetArea)
-        #                 if self.ribbonStructure["PanelStates"][dockWidget.objectName()][1] == "Bottem":
-        #                     dockWidget.setDockLocation(Qt.DockWidgetArea.BottomDockWidgetArea)
-                            
-        #                 for tabifiedDockwidget in self.ribbonStructure["PanelStates"][dockWidget.objectName()][2]:
-        #                     dockWidget_2 = mw.findChild(QDockWidget, tabifiedDockwidget)
-        #                     if dockWidget_2 is not None:
-        #                         mw.tabifyDockWidget(dockWidget, dockWidget_2)
-                                             
-        #                 dockWidget.show()     
-        #                 dockWidget.setFloating(False)   
-        #                 dockWidget.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
-        #                 dockWidget.adjustSize()
-        #             if bool(self.ribbonStructure["PanelStates"][dockWidget.objectName()][0]) is False: 
-        #                 dockWidget.close()
-        #         except:  # noqa: E722
-        #             if Parameters.DEBUG_MODE:
-        #                 StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
-        
         # Add a custom context menu to the dockwidgets. With this, the custom toolbar placement functions can be used
         for dockWidget in mw.findChildren(QDockWidget):            
             dockWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -1442,7 +1408,6 @@ class ModernMenu(RibbonBar):
             Dialog = LoadLayoutIntroDialog.LoadDialog().form
             Dialog.show()
             self.BetaFunctionsEnabled = True
-
         return
 
     # region - Custom functions for FreeCAD
@@ -2625,7 +2590,7 @@ class ModernMenu(RibbonBar):
                 if os.path.exists(DataFile) is True:
                     # Load the dialog
                     self.AddCommandsDialog  = None
-                    self.AddCommandsDialog = LoadAddCommands.LoadDialog()
+                    self.AddCommandsDialog = LoadAddCommands.LoadDialog(self.List_CommandIcons, self.ribbonStructure)
                     if Parameters.DOCKED_DIALOGS is False:
                         # Show the form
                         self.AddCommandsDialog.form.show()
@@ -6420,9 +6385,8 @@ class ModernMenu(RibbonBar):
         DataFile = os.path.join(ConfigDirectory, "RibbonDataFile.dat")
         if os.path.exists(DataFile) is False:
             Question = translate(
-                "FreeCAD Ribbon",
-                "a data file must be generated first!\n"
-                "Do you want to create one now?\n",
+                "FreeCAD Ribbon", 
+                "a data file must be generated first!\nDo you want to create one now?\n",
             )
             Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
             if Answer == "yes":

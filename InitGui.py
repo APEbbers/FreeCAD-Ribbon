@@ -225,6 +225,19 @@ try:
 except Exception:
     pass
 
+# If AutoLoadModule is equal to the last used Module, the panels are not loaded properly
+# Make sure that this not happes, by changing the parameters
+try:
+    preferences = App.ParamGet("User parameter:BaseApp/Preferences/General")
+    AutoLoadModule = preferences.GetString("AutoloadModule")
+    LastUsedModule = preferences.GetString("LastModule")
+    if AutoLoadModule == LastUsedModule:
+        preferences.SetString("LastModule", "NoneWorkbench")
+    if Parameters.DEBUG_MODE is True:
+        StandardFunctions.Print(f"Ribbon UI: the 'LastModule' Parameter was set to {LastUsedModule}", 'Warning')
+except Exception:
+    pass    
+
 try:   
     print(translate("FreeCAD Ribbon", "Activating Ribbon UI...")) 
 
@@ -256,7 +269,7 @@ try:
             
 except:
     if Parameters.DEBUG_MODE is True:
-        StandardFunctions.Print(f"Ribbon UI: something went loading the RibbonUI. Error:\n{traceback.format_exc(), 'Error'}")
+        StandardFunctions.Print(f"Ribbon UI: something went loading the RibbonUI. Error:\n{traceback.format_exc()}", 'Error')
 
 Gui.addLanguagePath(os.path.join(os.path.dirname(FCBinding.__file__), "translations"))
 Gui.updateLocale()

@@ -143,7 +143,7 @@ class LoadDialog(AddCommands_ui.Ui_Form):
     
     isLoaded = False
             
-    def __init__(self, parent = None):
+    def __init__(self, IconList, ribbonStructure, parent = None):
         super(LoadDialog, self).__init__()
                  
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -151,8 +151,8 @@ class LoadDialog(AddCommands_ui.Ui_Form):
 
         RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
         
-        self.List_CommandIcons = RibbonBar.List_CommandIcons
-        self.List_IgnoredWorkbenches = RibbonBar.ribbonStructure["ignoredWorkbenches"]
+        self.List_CommandIcons = IconList
+        self.List_IgnoredWorkbenches = ribbonStructure["ignoredWorkbenches"]
     
         # # this will create a Qt widget from our ui file
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "AddCommands.ui"))
@@ -172,15 +172,6 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         self.form.CommandsAvailable_NP.setAcceptDrops(False)
         self.form.SearchBar_NP.setAcceptDrops(False)
         
-        # Get the address of the repository address
-        PackageXML = os.path.join(os.path.dirname(__file__), "package.xml")
-        self.ReproAdress = StandardFunctions.ReturnXML_Value(
-            PackageXML, "url", "type", "repository"
-        )
-        
-        # load the RibbonStructure.json
-        self.ReadJson()
-                
         # Make sure that the dialog stays on top
         self.form.raise_()
         self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
@@ -197,6 +188,15 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         Rectangle = self.form.frameGeometry()
         Rectangle.moveCenter(centerPoint)
         self.form.move(Rectangle.topLeft())
+        
+        # Get the address of the repository address
+        PackageXML = os.path.join(os.path.dirname(__file__), "package.xml")
+        self.ReproAdress = StandardFunctions.ReturnXML_Value(
+            PackageXML, "url", "type", "repository"
+        )
+        
+        # load the RibbonStructure.json
+        self.ReadJson()
         
         # Check if there is a datafile. if not, ask the user to create one.
         DataFile = os.path.join(ConfigDirectory, "RibbonDataFile.dat")
@@ -291,10 +291,15 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         # Load icons for all workbenches
         try:
             for IconItem in Data["WorkBench_Icons"]:
-                Icon: QIcon = Serialize_Ribbon.deserializeIcon(IconItem[1])
-                item = [IconItem[0], Icon]
-                if item not in self.List_CommandIcons:
-                    self.List_WorkBenchIcons.append(item)
+                isInList = False
+                for item in self.List_WorkBenchIcons:
+                    if item[0] == IconItem[0] and item[1] is not None and not item[1].isNull():
+                        isInList = True
+                if isInList is False:
+                    Icon: QIcon = Serialize_Ribbon.deserializeIcon(IconItem[1])
+                    item = [IconItem[0], Icon]
+                    if item not in self.List_WorkBenchIcons:
+                        self.List_WorkBenchIcons.append(item)
         except Exception as e:
             StandardFunctions.Print(f"{e.with_traceback(e.__traceback__)}", "Warning")
             pass
@@ -2032,16 +2037,13 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         
     # region - Form controls
     def on_Cancel_Clicked(self):
-        # self.DialogClosed = True
-        # with QScopedCursorOverride():
-        #     # Get the ribbon
-        #     RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")    
-        #     # # Go throug the customized categories and rollback any changes  
-        #     RibbonBar.handleContextMenuAction("Cancel")
-        #     # # Clear the lists
-        #     RibbonBar.CustomizedCategories.clear()
-        #     RibbonBar.CancelClicked.clear()
-        #     # Close the form
+        # Close function is done in eventFilter
+        #
+        # Update the IconList
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        RibbonBar.List_CommandIcons = self.List_CommandIcons
+        RibbonBar.List_WorkBenchIcons = self.List_WorkBenchIcons
+        # Cloase the form
         self.form.close()
         return
         
@@ -2049,6 +2051,9 @@ class LoadDialog(AddCommands_ui.Ui_Form):
         with QScopedCursorOverride():
             # Get the ribbon
             RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+            # Update the IconList
+            RibbonBar.List_CommandIcons = self.List_CommandIcons
+            RibbonBar.List_WorkBenchIcons = self.List_WorkBenchIcons
             # Go throug the customized categories and rollback any changes 
             RibbonBar.handleContextMenuAction("Start")
             # Clear the lists
