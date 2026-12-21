@@ -953,16 +953,15 @@ class ModernMenu(RibbonBar):
         self.setStyleSheet(self.StyleSheet)
                 
         # add a stylesheet entry for the hover color for menus
-        if Parameters.ENABLE_BACKGROUND_COLOR_HOVER:
-            StyleSheet_Addition_6 = (
-                "QMenu::item:selected, QMenu::menuAction:selected, QMenuBar::item:selected {background-color: "
-                + Parameters.COLOR_BACKGROUND_HOVER
-                + ";}"
-            )
-            self.StyleSheet = self.StyleSheet + StyleSheet_Addition_6
-            self.setStyleSheet(self.StyleSheet)
-            mw.setStyleSheet(mw.styleSheet() + StyleSheet_Addition_6)
-            self.SettingsMenu.setStyleSheet(self.SettingsMenu.styleSheet() + StyleSheet_Addition_6)
+        StyleSheet_Addition_6 = (
+            "QMenu::item:selected, QMenu::menuAction:selected, QMenuBar::item:selected {background-color: "
+            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+            + ";}"
+        )
+        self.StyleSheet = self.StyleSheet + StyleSheet_Addition_6
+        self.setStyleSheet(self.StyleSheet)
+        mw.setStyleSheet(mw.styleSheet() + StyleSheet_Addition_6)
+        self.SettingsMenu.setStyleSheet(self.SettingsMenu.styleSheet() + StyleSheet_Addition_6)
             
         stylesheet_tooltip = (
             """QToolTip {
