@@ -5740,11 +5740,17 @@ class ModernMenu(RibbonBar):
                 self.BetaFunctionsEnabled = False   
                 switch.setCheckState(Qt.CheckState.Unchecked)
                 switch.setChecked(False)    
-            switch.setStyleSheet("""
-                    text-align:left;
-                    background-color: none;
-                    padding-left: 12px;
-                    """)     
+            switch.setStyleSheet(
+                "QCheckBox, QLabel, QWidget:hover { "
+                + "text-align:left;"
+                + "background-color: none;"
+                + "margin: 0px;"
+                + "padding: 3px;"
+                + "padding-left: 12px;}"
+                + "QCheckBox:hover, QLabel:hover, QWidget:hover {background: "
+                + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                + ";}"
+            )  
             
             # if present remove the old switch
             for action in self.SettingsMenu.actions():

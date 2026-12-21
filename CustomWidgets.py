@@ -2168,6 +2168,13 @@ class CheckBoxAction(QWidgetAction):
         self.label.setFont(Font)
         self.label.setFixedHeight(self.label.fontMetrics().height())
         
+        # Connect a clickevent with the toggle
+        def MouseClickEvent(checkbox: QCheckBox):
+            checkbox.toggle()
+            return
+        
+        self.label.mouseReleaseEvent = lambda e, x=self.checkbox: MouseClickEvent(x)
+        
         # Text right from checkbox
         self.label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         layout_H.addWidget(self.checkbox)
@@ -2175,11 +2182,13 @@ class CheckBoxAction(QWidgetAction):
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         layout_H.addWidget(spacer)
+        layout_H.setContentsMargins(3,0,3,0)
         
         # Text above checkbox
         self.label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         layout_V.addWidget(self.label)
         layout_V.addWidget(self.checkbox)
+        layout_V.setContentsMargins(3,0,3,0)
         
         if TextPostion == "Right":
             self.widget.setLayout(layout_H)
