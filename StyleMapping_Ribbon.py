@@ -104,6 +104,22 @@ def DarkMode():
         or "dark theme" in currentOverlay.lower()
     ):
         return True
+    if (
+        currentStyleSheet.lower() == "freecad light.qss"
+        or currentTheme.lower() == "freecad light"
+        or "light theme" in currentOverlay.lower()
+    ):
+        return False
+    if (
+        currentStyleSheet.lower() == "freecad.qss"
+        and currentTheme.lower() == "freecad dark"
+    ):
+        return True
+    if (
+        currentStyleSheet.lower() == "freecad.qss"
+        and currentTheme.lower() == "freecad light"
+    ):
+        return False
 
     # OpenLight and OpenDark are from one addon. Set the currentStyleSheet value to the addon folder
     if "openlight.qss" in currentStyleSheet.lower():
@@ -244,7 +260,7 @@ def ReturnStyleItem(ControlName, ShowCustomIcon=False, IgnoreOverlay=False, Igno
             if PixmapName == "" or PixmapName is None:
                 PixmapName = StyleMapping_default["Stylesheets"][currentStyleSheet][
                     ControlName
-                ]
+                ]                
                 if PixmapName == "" or PixmapName is None:
                     PixmapName = StyleMapping_default["Stylesheets"][""][ControlName]
             if os.path.exists(PixmapName):
