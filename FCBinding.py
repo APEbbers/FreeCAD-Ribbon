@@ -5153,7 +5153,6 @@ class ModernMenu(RibbonBar):
         if self.CustomizeEnabled and self.SuspendBuildPanels is False:
             self.on_Customize_Clicked()
             
-        
         # Enable the dockwidgets based on the saved data
         for dockWidget in mw.findChildren(QDockWidget):
             if "PanelStates" in self.ribbonStructure and dockWidget.objectName() in self.ribbonStructure["PanelStates"]:                
@@ -5183,6 +5182,8 @@ class ModernMenu(RibbonBar):
                     if Parameters.DEBUG_MODE:
                         StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
         
+        # Lock the toolbars
+        self.LockToolbars(self.toolbarsLocked)
         return
 
     def onTabBarClicked(self):
@@ -6297,7 +6298,7 @@ class ModernMenu(RibbonBar):
                         if toolbarName in self.ribbonStructure["ToolBarStates"]:
                             Checked = bool(self.ribbonStructure["ToolBarStates"][toolbarName][0])
                             Action.setChecked(Checked)  
-                            toolbar.setVisible(Checked)                   
+                            # toolbar.setVisible(Checked)                   
                     else:
                         if toolbar.isVisible():
                             Action.setChecked(True)
@@ -6346,7 +6347,7 @@ class ModernMenu(RibbonBar):
                     mw.addToolBar(ToolBarArea ,toolbar)
                     # set the size
                     size = QSize()
-                    height = App.ParamGet("User parameter:BaseApp/Preferences/General/").GetInt("ToolbarIconSize")                    
+                    height = App.ParamGet("User parameter:BaseApp/Preferences/General/").GetInt("ToolbarIconSize")                 
                     for item in self.ToolBarsToHide:
                         if item[0] == toolbar.objectName():
                             width = max(item[1],0)
@@ -6354,8 +6355,6 @@ class ModernMenu(RibbonBar):
                             size = QSize(width, height)
                             toolbar.setMinimumSize(size)
                             toolbar.setMaximumSize(16777215, height*3.7795275591) # convert height from mm to pixel
-                            # make sure the toolbar is visible
-                            toolbar.show()
                             
                             # Write the location and state to the ribbon structure
                             if mw.toolBarArea(toolbar) == Qt.ToolBarArea.LeftToolBarArea:
@@ -6364,6 +6363,8 @@ class ModernMenu(RibbonBar):
                                 Location = "Right"
                             self.ribbonStructure["ToolBarStates"][toolbarName] = [True, Location]
                             break
+                    # make sure the toolbar is visible
+                    toolbar.setVisible(Checked) 
                 else:                    
                     self.ribbonStructure["ToolBarStates"][toolbarName] = [False, Location]                    
                     toolbar.close()
@@ -6981,12 +6982,16 @@ class ModernMenu(RibbonBar):
             storedLocation = None
             if "ToolBarStates" in self.ribbonStructure and toolbar.objectName() in self.ribbonStructure["ToolBarStates"]:
                 storedLocation = self.ribbonStructure["ToolBarStates"][toolbar.objectName()]
+                
+            toolbar.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Preferred)
             
             # if mw.toolBarArea(toolbar) == Qt.ToolBarArea.TopToolBarArea and storedLocation is not None and storedLocation[1] != "top":
             if mw.toolBarArea(toolbar) == Qt.ToolBarArea.TopToolBarArea:
                 toolbar.setHidden(True)
+                width = len(toolbar.actions()) * Parameters.ICON_SIZE_SMALL
                 # Store the original size
-                self.ToolBarsToHide.append([toolbar.objectName(), toolbar.width(), toolbar.height()])                
+                self.ToolBarsToHide.append([toolbar.objectName(), width, Parameters.ICON_SIZE_SMALL])          
+                
                 # Set the size to zero
                 toolbar.setMinimumSize(0,0)
                 toolbar.setMaximumSize(0,0)
@@ -7012,6 +7017,7 @@ class ModernMenu(RibbonBar):
                         size = QSize(width, height)         
                         toolbar.setMinimumSize(size)
                         toolbar.setMaximumSize(16777215, height*3.7795275591) # convert height from mm to pixel
+                        toolbar.setIconSize(QSize(Parameters.ICON_SIZE_SMALL, Parameters.ICON_SIZE_SMALL))
                         # make sure the toolbar is visible
                         toolbar.setEnabled(True)
                         toolbar.setVisible(True)
@@ -7543,11 +7549,7 @@ class ModernMenu(RibbonBar):
                     for IconItem in Data["Command_Icons"]:
                         # This works only for FreeCAD Commands
                         if CommandName == IconItem[0]:
-                            Icon: QIcon = (
-                                Serialize_Ribbon.deserializeIcon(
-                                    IconItem[1]
-                                )
-                            )
+                            Icon: QIcon = (Serialize_Ribbon.deserializeIcon(IconItem[1]))
                             # Add the icons to open the dialog faster a second time
                             item = [IconItem[0], Icon]
                             
@@ -7558,7 +7560,7 @@ class ModernMenu(RibbonBar):
                         StandardFunctions.Print(f"Ribbon UI: Trying the get an icon for {CommandName}\n{e}", 'Warning')
                     pass
         if Icon is None or (Icon is not None and Icon.isNull()):
-            Icon = None
+            return None
         return Icon
 
     def ReturnWorkbenchIcon(self, WorkBenchName: str, pixmap: str = "") -> QIcon:
