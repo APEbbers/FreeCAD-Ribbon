@@ -5783,6 +5783,14 @@ class ModernMenu(RibbonBar):
     def AddSearchBar(self):        
         TB = mw.findChildren(QToolBar, "SearchBar")
         width = 10
+        
+        try:
+            preferences = App.ParamGet("User parameter:BaseApp/Preferences/Mod/SearchBar")
+            if preferences.GetBool("EnableToolbars") is False:
+                return width
+        except Exception:
+            pass
+        
         if TB is not None:
             try:
                 import SearchBoxLight
@@ -5838,13 +5846,6 @@ class ModernMenu(RibbonBar):
                 # Add it to the right toolbar
                 BeforeAction = self.rightToolBar().actions()[1]
                 self.rightToolBar().insertWidget(BeforeAction, sea)
-                
-                # StyleSheet_Addition = (
-                #     "QListView {background-color: "
-                #     + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                #     + ";}"
-                # )
-                # sea.setStyleSheet(sea.styleSheet() + StyleSheet_Addition)
             except Exception:
                 pass
         # return the widht, so that the correct width can be set for the right toolbar
