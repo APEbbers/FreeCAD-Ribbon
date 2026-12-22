@@ -97,8 +97,8 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
         # Connect the constrols
         self.form.Layout_1.clicked.connect(self.on_Layout_1_clicked)
         self.form.Layout_2.clicked.connect(self.on_Layout_2_clicked)
-        self.form.Layout_3.clicked.connect(self.on_Layout_2_clicked)
-        self.form.Layout_4.clicked.connect(self.on_Layout_2_clicked)
+        self.form.Layout_3.clicked.connect(self.on_Layout_3_clicked)
+        self.form.Layout_4.clicked.connect(self.on_Layout_4_clicked)
         self.form.CurrentLayout.clicked.connect(self.on_CurrentLayout_clicked)
 
         # Connect the Ok button
