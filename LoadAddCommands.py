@@ -65,6 +65,7 @@ from CustomWidgets import QuickAccessToolButton, CustomControls
 import StyleMapping_Ribbon
 import webbrowser
 import traceback
+import subprocess
 
 import pyqtribbon_local as pyqtribbon
 from pyqtribbon_local.ribbonbar import RibbonMenu, RibbonTitleWidget, RibbonApplicationButton
@@ -160,6 +161,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         self.form.setWindowTitle(translate("FreeCAD Ribbon", "Add or remove buttons"))
         self.form.setAcceptDrops(True)
         self.form.setParent(parent)
+        self.form.setModal(False)
         
         # Install an event filter to catch events from the main window and act on it.
         self.form.installEventFilter(EventInspector_Ribbon_2(self.form))
@@ -173,8 +175,17 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         self.form.SearchBar_NP.setAcceptDrops(False)
         
         # Make sure that the dialog stays on top
+        session_id = ""
+        try:
+            session_id = subprocess.getoutput("env | grep -E -i 'x11|xorg|wayland'").split()[1].split("=")[1]
+        except Exception:
+            pass
         self.form.raise_()
-        self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
+        if session_id == "wayland":
+            self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
+            self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        else:
+            self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
         self.form.setFocus(Qt.FocusReason.PopupFocusReason)
         
         # Get the style from the main window and use it for this form

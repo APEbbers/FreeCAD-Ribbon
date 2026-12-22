@@ -240,10 +240,18 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         self.form.installEventFilter(EventInspector_Ribbon_3(self.form))
 
         # Make sure that the dialog stays on top
+        session_id = ""
+        try:
+            session_id = subprocess.getoutput("env | grep -E -i 'x11|xorg|wayland'").split()[1].split("=")[1]
+        except Exception:
+            pass
         self.form.raise_()
-        self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
-        # self.form.setWindowFlags(Qt.WindowType.Tool)
-        # self.form.setWindowModality(Qt.WindowModality.WindowModal)
+        if session_id == "wayland":
+            self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
+            self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        else:
+            self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
+        self.form.setFocus(Qt.FocusReason.PopupFocusReason)
 
         # Get the style from the main window and use it for this form
         palette = mw.palette()
