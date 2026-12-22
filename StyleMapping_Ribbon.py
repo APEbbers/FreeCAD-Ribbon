@@ -570,7 +570,8 @@ def ReturnIcons_ThemeEditor():
         "OptionButton": "more_default.svg",
         "PinButton_open": "pin-icon-open.svg",
         "PinButton_closed": "pin-icon-default.svg",
-        "TitleBarButtons": ["maximize_default.svg", "restore_default.svg", "minimize_default.svg"]
+        "TitleBarButtons": ["maximize_default.svg", "restore_default.svg", "minimize_default.svg"],
+        "WhatsNew": "WhatsNew_Light.svg"
     }
     
     darkIcons = {
@@ -581,7 +582,8 @@ def ReturnIcons_ThemeEditor():
         "OptionButton": "more_default_white.svg",
         "PinButton_open": "pin-icon-open_white.svg",
         "PinButton_closed": "pin-icon-default_white.svg",
-        "TitleBarButtons": ["maximize_default_white.svg", "restore_default_white.svg", "minimize_default_white.svg"]
+        "TitleBarButtons": ["maximize_default_white.svg", "restore_default_white.svg", "minimize_default_white.svg"],
+        "WhatsNew": "WhatsNew_Dark.svg"
     }
     color = GetColorSetting('TextForegroundColor')
     # if StandardFunctions.LightOrDark(color) == "dark":
