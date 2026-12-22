@@ -198,7 +198,10 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         centerPoint = mw.geometry().center()
         Rectangle = self.form.frameGeometry()
         Rectangle.moveCenter(centerPoint)
-        self.form.move(Rectangle.topLeft())
+        delta = 0
+        if RibbonBar.frameGeometry().bottomLeft().y() > Rectangle.topLeft().y():
+            delta = RibbonBar.frameGeometry().bottomLeft().y() - Rectangle.topLeft().y()
+        self.form.move(Rectangle.topLeft().x(), Rectangle.topLeft().y() + delta)
         
         # add a stylesheet entry for the hover color for menus
         StyleSheet_Addition = (
