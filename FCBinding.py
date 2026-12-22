@@ -6267,7 +6267,7 @@ class ModernMenu(RibbonBar):
             translate("FreeCAD Ribbon", "What is new?")
         )
         WhatsNewButton_Ribbon.setToolTip(f'<b>What is new</b><br></br>{translate("FreeCAD Ribbon", "shows the change log for the Ribbon in your browser")}')
-        WhatsNewButton_Ribbon.setIcon(QIcon(os.path.join(StyleMapping_Ribbon.ReturnIcons_ThemeEditor()["WhatsNew"])))
+        WhatsNewButton_Ribbon.setIcon(QIcon(os.path.join(pathIcons ,StyleMapping_Ribbon.ReturnIcons_ThemeEditor()["WhatsNew"])))
         WhatsNewButton_Ribbon.triggered.connect(self.on_WhatsNewButton_clicked)
         
         # Create the ribbon about button
