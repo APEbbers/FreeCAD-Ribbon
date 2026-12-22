@@ -9949,47 +9949,48 @@ class ModernMenu(RibbonBar):
             if WorkBench in CorrectionList:
                 # Get the corresponding toolbar correction list
                 ToolBarCorrectionList = CorrectionList[WorkBench]
-                # Go through the toolbars of the workbench in the json file                
-                for toolbar in self.ribbonStructure["workbenches"][WorkBench]["toolbars"]:
-                    for ToolBarToCorrect in ToolBarCorrectionList:
-                        oldToolBarName = ToolBarToCorrect[0]
-                        newToolBarName = ToolBarToCorrect[1]
-                        ToolBarToRemove = newToolBarName
-                        if int(App.Version()[0]) == 0 or (int(App.Version()[0]) == 1 and int(App.Version()[1]) == 0):
-                            if Parameters.DEBUG_MODE:
-                                StandardFunctions.Print("Ribbon UI: RibbonStructure is converted to the older standard for use with old version of Freecad")
-                            ToolBarToRemove = oldToolBarName
-                        
-                        # If the toolbars match, update the json file
-                        if newToolBarName == toolbar or oldToolBarName == toolbar:
-                            Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["workbenches", WorkBench, "toolbars", ToolBarToRemove], endEmpty=True)
-                            Dict["workbenches"][WorkBench]["toolbars"][ToolBarToRemove] = self.ribbonStructure["workbenches"][WorkBench]["toolbars"][toolbar]
-                        # if the toolbar doesn't match and is not the order list, just add it
-                        if newToolBarName != toolbar and oldToolBarName != toolbar and toolbar != "order":
-                            Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["workbenches", WorkBench, "toolbars", toolbar], endEmpty=True)
-                            Dict["workbenches"][WorkBench]["toolbars"][toolbar] = self.ribbonStructure["workbenches"][WorkBench]["toolbars"][toolbar]
-                    # if the toolbar is the order list, update its contents
-                    if toolbar == "order":
-                        # Get the current orderlist
-                        OrderList: list = self.ribbonStructure["workbenches"][WorkBench]["toolbars"]["order"]
-                        # Go through the correction list. If the toolbar to correct is in the order list, replace it with the correction                       
+                # Go through the toolbars of the workbench in the json file
+                if "toolbars" in self.ribbonStructure["workbenches"][WorkBench]:
+                    for toolbar in self.ribbonStructure["workbenches"][WorkBench]["toolbars"]:
                         for ToolBarToCorrect in ToolBarCorrectionList:
                             oldToolBarName = ToolBarToCorrect[0]
                             newToolBarName = ToolBarToCorrect[1]
+                            ToolBarToRemove = newToolBarName
                             if int(App.Version()[0]) == 0 or (int(App.Version()[0]) == 1 and int(App.Version()[1]) == 0):
-                                if newToolBarName in OrderList:
-                                    index = OrderList.index(newToolBarName)
-                                    OrderList[index] = oldToolBarName
-                                    if Parameters.DEBUG_MODE:
-                                        StandardFunctions.Print("Ribbon UI: RibbonStructure is converted to the older standard for use with old version of Freecad")
-                            else:
-                                if oldToolBarName in OrderList:
-                                    index = OrderList.index(oldToolBarName)
-                                    OrderList[index] = newToolBarName
-                # If the orderlist is not empty, set the orderlist as the new order list in the ribbon structure
-                if len(OrderList) > 0:
-                    Dict["workbenches"][WorkBench]["toolbars"]["order"] = OrderList
-                self.ribbonStructure["workbenches"][WorkBench]["toolbars"] = Dict["workbenches"][WorkBench]["toolbars"]
+                                if Parameters.DEBUG_MODE:
+                                    StandardFunctions.Print("Ribbon UI: RibbonStructure is converted to the older standard for use with old version of Freecad")
+                                ToolBarToRemove = oldToolBarName
+                            
+                            # If the toolbars match, update the json file
+                            if newToolBarName == toolbar or oldToolBarName == toolbar:
+                                Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["workbenches", WorkBench, "toolbars", ToolBarToRemove], endEmpty=True)
+                                Dict["workbenches"][WorkBench]["toolbars"][ToolBarToRemove] = self.ribbonStructure["workbenches"][WorkBench]["toolbars"][toolbar]
+                            # if the toolbar doesn't match and is not the order list, just add it
+                            if newToolBarName != toolbar and oldToolBarName != toolbar and toolbar != "order":
+                                Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["workbenches", WorkBench, "toolbars", toolbar], endEmpty=True)
+                                Dict["workbenches"][WorkBench]["toolbars"][toolbar] = self.ribbonStructure["workbenches"][WorkBench]["toolbars"][toolbar]
+                        # if the toolbar is the order list, update its contents
+                        if toolbar == "order":
+                            # Get the current orderlist
+                            OrderList: list = self.ribbonStructure["workbenches"][WorkBench]["toolbars"]["order"]
+                            # Go through the correction list. If the toolbar to correct is in the order list, replace it with the correction                       
+                            for ToolBarToCorrect in ToolBarCorrectionList:
+                                oldToolBarName = ToolBarToCorrect[0]
+                                newToolBarName = ToolBarToCorrect[1]
+                                if int(App.Version()[0]) == 0 or (int(App.Version()[0]) == 1 and int(App.Version()[1]) == 0):
+                                    if newToolBarName in OrderList:
+                                        index = OrderList.index(newToolBarName)
+                                        OrderList[index] = oldToolBarName
+                                        if Parameters.DEBUG_MODE:
+                                            StandardFunctions.Print("Ribbon UI: RibbonStructure is converted to the older standard for use with old version of Freecad")
+                                else:
+                                    if oldToolBarName in OrderList:
+                                        index = OrderList.index(oldToolBarName)
+                                        OrderList[index] = newToolBarName
+                    # If the orderlist is not empty, set the orderlist as the new order list in the ribbon structure
+                    if len(OrderList) > 0:
+                        Dict["workbenches"][WorkBench]["toolbars"]["order"] = OrderList
+                    self.ribbonStructure["workbenches"][WorkBench]["toolbars"] = Dict["workbenches"][WorkBench]["toolbars"]
         
         # Go through the workbenches in the json file to remove old toolbars                   
         for WorkBench in self.ribbonStructure["workbenches"]:
@@ -10004,7 +10005,7 @@ class ModernMenu(RibbonBar):
                     if int(App.Version()[0]) == 0 or (int(App.Version()[0]) == 1 and int(App.Version()[1]) == 0):
                         ToolBarToRemove = newToolBarName
                     
-                    if ToolBarToRemove in self.ribbonStructure["workbenches"][WorkBench]["toolbars"]:
+                    if "toolbars" in self.ribbonStructure["workbenches"][WorkBench] and ToolBarToRemove in self.ribbonStructure["workbenches"][WorkBench]["toolbars"]:
                         self.ribbonStructure["workbenches"][WorkBench]["toolbars"].pop(ToolBarToRemove)
                         if Parameters.DEBUG_MODE:
                             StandardFunctions.Print("Ribbon UI: Removed new toolbars", "Log")
