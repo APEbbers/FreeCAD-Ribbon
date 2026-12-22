@@ -54,6 +54,7 @@ from Parameters_Ribbon import DefaultSettings
 from Parameters_Ribbon import Parameters
 import webbrowser
 import FCBinding
+import subprocess
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR

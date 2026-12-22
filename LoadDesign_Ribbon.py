@@ -57,6 +57,7 @@ import Serialize_Ribbon
 import webbrowser
 import StyleMapping_Ribbon
 import CacheFunctions
+import subprocess
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
