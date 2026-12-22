@@ -5295,8 +5295,9 @@ class ModernMenu(RibbonBar):
             self.applicationOptionButton().setStyleSheet(
                 StyleMapping_Ribbon.ReturnStyleSheet(
                     "applicationbutton",
-                    padding_right=str(FontMetrics.horizontalAdvance(Text.text(), -1) + 12)
-                    + "px",
+                    padding_top="2px",
+                    padding_right=str(FontMetrics.horizontalAdvance(Text.text(), -1) + 12)+ "px",
+                    padding_bottom="2px",
                     radius="4px",
                 )
             )
