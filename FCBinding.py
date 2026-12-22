@@ -1404,7 +1404,7 @@ class ModernMenu(RibbonBar):
         
         # Load the introduction dialog the first time only           
         if Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") is True or Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") == None:
-            Dialog = LoadLayoutIntroDialog.LoadDialog().form
+            Dialog = LoadLayoutIntroDialog.LoadDialog(mw).form
             Dialog.show()
             self.BetaFunctionsEnabled = True
         return
@@ -2635,7 +2635,7 @@ class ModernMenu(RibbonBar):
                 if os.path.exists(DataFile) is True:
                     # Load the dialog
                     self.AddCommandsDialog  = None
-                    self.AddCommandsDialog = LoadAddCommands.LoadDialog(self.List_CommandIcons, self.ribbonStructure).form
+                    self.AddCommandsDialog = LoadAddCommands.LoadDialog(self.List_CommandIcons, self.ribbonStructure, mw).form
                     if Parameters.DOCKED_DIALOGS is False:
                         # Show the form
                         self.AddCommandsDialog.show()
@@ -6459,7 +6459,7 @@ class ModernMenu(RibbonBar):
         if os.path.exists(DataFile) is True:    
             with QScopedCursorOverride():                       
                 # Get the form
-                Dialog = LoadDesign_Ribbon.LoadDialog(self.List_CommandIcons, self.ribbonStructure)
+                Dialog = LoadDesign_Ribbon.LoadDialog(self.List_CommandIcons, self.ribbonStructure, mw)
                 if Parameters.DOCKED_DIALOGS is False:
                     # Show the form
                     Dialog.form.show()
@@ -6487,7 +6487,7 @@ class ModernMenu(RibbonBar):
 
         with QScopedCursorOverride():   
             # Get the form
-            Dialog = LoadSettings_Ribbon.LoadDialog()
+            Dialog = LoadSettings_Ribbon.LoadDialog(mw)
             if Parameters.DOCKED_DIALOGS is False:
                 # Show the form
                 Dialog.form.show()
@@ -6789,7 +6789,8 @@ class ModernMenu(RibbonBar):
 
     # region - Control functions
     def on_AboutButton_clicked(self):
-        LoadLicenseForm_Ribbon.main()
+        Dialog = LoadLicenseForm_Ribbon.LoadDialog(mw)
+        Dialog.form.show()
         return
 
     def on_Help_clicked(self):
@@ -10029,12 +10030,6 @@ class ModernMenu(RibbonBar):
         return isConverted
 
     # endregion
-
-# session_id = ""
-# try:
-#     session_id = subprocess.getoutput("env | grep -E -i 'x11|xorg|wayland'").split()[1].split("=")[1]
-# except Exception:
-#     pass
 
 class EventInspector_Patch_1(QObject):
     PatchApplicable = True

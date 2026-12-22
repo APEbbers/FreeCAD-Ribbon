@@ -38,7 +38,7 @@ from PySide.QtWidgets import (
 )
 from PySide.QtGui import QIcon, QPixmap
 import sys
-
+import subprocess
 import Standard_Functions_Ribbon as StandardFunctions
 import Parameters_Ribbon
 from Parameters_Ribbon import Parameters
@@ -69,17 +69,27 @@ class LoadDialog(LicenseForm_ui.Ui_Dialog):
 
     FormLoaded = False
 
-    def __init__(self):
+    def __init__(self, parent=None):
         # Makes "self.on_CreateBOM_clicked" listen to the changed control values instead initial values
         super(LoadDialog, self).__init__()
 
         # # this will create a Qt widget from our ui file
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "LicenseForm.ui"))
-
+        self.form.setParent(parent)
+        
         # Make sure that the dialog stays on top
-        # self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
-        self.form.setWindowFlags(Qt.WindowType.Tool)
-        self.form.setWindowModality(Qt.WindowModality.WindowModal)
+        session_id = ""
+        try:
+            session_id = subprocess.getoutput("env | grep -E -i 'x11|xorg|wayland'").split()[1].split("=")[1]
+        except Exception:
+            pass
+        self.form.raise_()
+        if session_id == "wayland":
+            self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
+            self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        else:
+            self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
+        self.form.setFocus(Qt.FocusReason.PopupFocusReason)
 
         # Get the style from the main window and use it for this form
         mw = Gui.getMainWindow()
@@ -220,11 +230,3 @@ class LoadDialog(LicenseForm_ui.Ui_Dialog):
         print(Text)
         return
 
-
-def main():
-    # Get the form
-    Dialog = LoadDialog().form
-    # Show the form
-    Dialog.show()
-
-    return

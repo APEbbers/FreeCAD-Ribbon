@@ -223,7 +223,7 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
     # Create a signal to emit the closeEvent to FCBinding
     closeSignal = Signal()
 
-    def __init__(self):
+    def __init__(self, parent=None):
         # Makes "self.on_CreateBOM_clicked" listen to the changed control values instead initial values
         super(LoadDialog, self).__init__()
         
@@ -239,7 +239,8 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
 
         # Install an event filter to catch events from the main window and act on it.
         self.form.installEventFilter(EventInspector_Ribbon_3(self.form))
-
+        self.form.setParent(parent)
+        
         # Make sure that the dialog stays on top
         session_id = ""
         try:

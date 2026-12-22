@@ -173,7 +173,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         # set all widgets on the form to not accepting drops
         self.form.CommandsAvailable_NP.setAcceptDrops(False)
         self.form.SearchBar_NP.setAcceptDrops(False)
-        
+
         # Make sure that the dialog stays on top
         session_id = ""
         try:

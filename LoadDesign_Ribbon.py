@@ -131,7 +131,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
     listWidgetItems = []
     listWidgetItems_DDB = []
 
-    def __init__(self, IconList, ribbonStructure):
+    def __init__(self, IconList, ribbonStructure, parent=None):
 
         # Makes "self.on_CreateBOM_clicked" listen to the changed control values instead initial values
         super(LoadDialog, self).__init__()
@@ -150,6 +150,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         # # this will create a Qt widget from our ui file
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "Design.ui"))
+        self.form.setParent(parent)
 
         # Install an event filter to catch events from the main window and act on it.
         self.form.installEventFilter(EventInspector_Ribbon_4(self.form))
