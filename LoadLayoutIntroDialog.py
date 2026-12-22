@@ -72,7 +72,6 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
 
         # # this will create a Qt widget from our ui file
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "LayoutIntroDialog.ui"))
-        self.form.setParent(parent)
 
         # Make sure that the dialog stays on top
         session_id = ""
@@ -82,6 +81,7 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
             pass
         self.form.raise_()
         if session_id == "wayland":
+            self.form.setParent(parent)
             self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
             self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
         else:

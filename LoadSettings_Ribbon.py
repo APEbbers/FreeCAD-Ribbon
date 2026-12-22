@@ -239,7 +239,6 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
 
         # Install an event filter to catch events from the main window and act on it.
         self.form.installEventFilter(EventInspector_Ribbon_3(self.form))
-        self.form.setParent(parent)
         
         # Make sure that the dialog stays on top
         session_id = ""
@@ -249,6 +248,7 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
             pass
         self.form.raise_()
         if session_id == "wayland":
+            self.form.setParent(parent)
             self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
             self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
         else:

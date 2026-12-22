@@ -402,6 +402,9 @@ class ModernMenu(RibbonBar):
     
     # Create a list to hide toolbars that appear on top and needs to be hidden
     ToolBarsToHide = []
+    
+    # Set the parameter for locking toolbars
+    toolbarsLocked = True
     # endregion
 
     def __init__(self):

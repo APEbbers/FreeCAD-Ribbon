@@ -150,7 +150,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         # # this will create a Qt widget from our ui file
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "Design.ui"))
-        self.form.setParent(parent)
 
         # Install an event filter to catch events from the main window and act on it.
         self.form.installEventFilter(EventInspector_Ribbon_4(self.form))
@@ -169,6 +168,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             pass
         self.form.raise_()
         if session_id == "wayland":
+            self.form.setParent(parent)
             self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
             self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
         else:

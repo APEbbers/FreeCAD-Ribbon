@@ -160,7 +160,6 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         # Set its title
         self.form.setWindowTitle(translate("FreeCAD Ribbon", "Add or remove buttons"))
         self.form.setAcceptDrops(True)
-        self.form.setParent(parent)
         self.form.setModal(False)
         
         # Install an event filter to catch events from the main window and act on it.
@@ -182,6 +181,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             pass
         self.form.raise_()
         if session_id == "wayland":
+            self.form.setParent(parent)
             self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
             self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
         else:
