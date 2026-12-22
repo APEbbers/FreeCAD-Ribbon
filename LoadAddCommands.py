@@ -103,7 +103,7 @@ if Timer is None:
     Timer = QTimer(mw)
 Timer.setObjectName("Timer_1")
 
-class LoadDialog(AddCommands_ui.Ui_Form):
+class LoadDialog(AddCommands_ui.Ui_Dialog):
     ReproAdress: str = "" 
     # Create a list for the commands
     List_Commands = []
