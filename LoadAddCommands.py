@@ -224,11 +224,11 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             Question = translate(
                 "FreeCAD Ribbon",
                 "The first time, a data file must be generated!\n"
-                "This can take a while! Do you want to proceed?",
+                + "This can take a while! Do you want to proceed?",
             )
             Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
             if Answer == "yes":
-                CacheFunctions.CreateCache()
+                CacheFunctions.CreateCache(RestartFreeCAD=True)
             else:
                 return
         
@@ -251,14 +251,14 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             Question = translate(
                 "FreeCAD Ribbon",
                 "The current data file is based on an older format!\n"
-                "It is important to update the data!\n"
-                "Do you want to proceed?\n"
-                "This can take a while!",
+                + "It is important to update the data!\n"
+                + "Do you want to proceed?\n"
+                + "This can take a while!",
             )
 
             Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
             if Answer == "yes":
-                CacheFunctions.CreateCache()
+                CacheFunctions.CreateCache(RestartFreeCAD=True)
 
         # get the system language
         FreeCAD_preferences = App.ParamGet("User parameter:BaseApp/Preferences/General")
@@ -273,15 +273,15 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                 Question = translate(
                     "FreeCAD Ribbon",
                     "The data was generated for a differernt language!\n"
-                    "Do you want to update the data?\n"
-                    "This can take a while!",
+                    + "Do you want to update the data?\n"
+                    + "This can take a while!",
                 )
 
                 Answer = StandardFunctions.Mbox(
                     Question, "FreeCAD Ribbon", 1, "Question"
                 )
                 if Answer == "yes":
-                    CacheFunctions.CreateCache(resetTexts=True)
+                    CacheFunctions.CreateCache(resetTexts=True, RestartFreeCAD=True)
         except Exception:
             pass
 
@@ -301,12 +301,12 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             Question = translate(
                 "FreeCAD Ribbon",
                 "It seems that the data file is not up-to-date.\n"
-                "Do you want to update the data?\n"
-                "This can take a while!",
+                + "Do you want to update the data?\n"
+                + "This can take a while!",
             )
             Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
             if Answer == "yes":
-                CacheFunctions.CreateCache()
+                CacheFunctions.CreateCache(RestartFreeCAD=True)
 
         # Load icons for all workbenches
         try:
@@ -389,13 +389,13 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             Question = translate(
                 "FreeCAD Ribbon",
                 "The following workbenches were installed after the last data update: \n"
-                "{}\n\n"
-                "Do you want to update the data?\n"
-                "This can take a while!",
+                + "{}\n\n"
+                + "Do you want to update the data?\n"
+                + "This can take a while!",
             ).format(ListWB)
             Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
             if Answer == "yes":
-                CacheFunctions.CreateCache()
+                CacheFunctions.CreateCache(RestartFreeCAD=True)
 
         # Add dropdownbuttons to the list of commands
         try:
@@ -570,9 +570,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         # --- Form controls ------------------
         #
         # Connect the reload button
-        self.form.LoadWB.connect(
-            self.form.LoadWB, SIGNAL("clicked()"), self.on_ReloadWB_clicked
-        )
+        self.form.LoadWB.clicked.connect(lambda: self.on_ReloadWB_clicked(RestartFreeCAD=True))
         # Set the icon and size for the refresh button
         self.form.LoadWB.heightForWidth(1)
         self.form.LoadWB.setIcon(Gui.getIcon("view-refresh"))
@@ -867,9 +865,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         
         return
     
-    def on_WorkbenchList_CP__activated(
-        self, setCustomToolbarSelector_CP: bool = False, CurrentText=""
-    ):
+    def on_WorkbenchList_CP__activated(self, setCustomToolbarSelector_CP: bool = False):
         try:
             RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
             
@@ -994,8 +990,6 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                                 0, "new", Qt.ItemDataRole.UserRole
                             )
 
-                        # Get the ribbonbar
-                        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
                         # Activate all buttons
                         RibbonBar.activateButtons()
 
@@ -1183,11 +1177,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["order"] = Commands
 
         AddPanel = True
-        # if (CustomPanelTitle + Suffix) in ToolbarOrder:
-        #     AddPanel = False
-        
-        # Get the ribbon
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+
         # Create the new panel in the ribbon
         newPanel = RibbonBar.CreatePanel(
             workbenchName=WorkBenchName,
@@ -1199,10 +1189,6 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             showEnableControl=True,
             ActivateButtons=True
             )
-        
-        # if AddPanel is False and CustomPanelTitle + Suffix in RibbonBar.currentCategory().panels():
-        #     oldPanel = RibbonBar.currentCategory().panel(CustomPanelTitle + Suffix)
-        #     RibbonBar.currentCategory().replacePanel(oldPanel, newPanel)
         
         # Add the newPanel to the list of CombinePanels
         RibbonBar.longPanels.append(newPanel)
@@ -2094,24 +2080,15 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             webbrowser.open(Adress, new=2, autoraise=True)
         return
         
-    def on_ReloadWB_clicked(self, resetTexts=False, RestartFreeCAD=False):
+    def on_ReloadWB_clicked(self, RestartFreeCAD=False):
         # minimize the dialog
         DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
         if DockWidget is None:
             self.form.hide()
         
         # Create the data file
-        CacheFunctions.CreateCache()
+        CacheFunctions.CreateCache(RestartFreeCAD=RestartFreeCAD)
 
-        # if RestartFreeCAD is False:
-        #     # Show the dialog again
-        #     self.closeSignal.emit()
-        if RestartFreeCAD is True:
-            result = StandardFunctions.RestartDialog(includeIcons=True)
-            if result == "yes":
-                StandardFunctions.restart_freecad()
-            # else:
-            #     self.closeSignal.emit()
         # show the dialog
         if DockWidget is None:
             self.form.show()

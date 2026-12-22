@@ -2627,7 +2627,7 @@ class ModernMenu(RibbonBar):
                     )
                     Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
                     if Answer == "yes":
-                        CacheFunctions.CreateCache()
+                        CacheFunctions.CreateCache(RestartFreeCAD=True)
                         DataFile = os.path.join(ConfigDirectory, "RibbonDataFile.dat")
                     else:
                         self.on_Cancel_Clicked()
@@ -2776,7 +2776,7 @@ class ModernMenu(RibbonBar):
             )
             Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
             if Answer == "yes":
-                CacheFunctions.CreateCache()
+                CacheFunctions.CreateCache(RestartFreeCAD=True)
                 DataFile = os.path.join(ConfigDirectory, "RibbonDataFile.dat")
             else:
                 self.on_Cancel_Clicked()
@@ -6451,7 +6451,7 @@ class ModernMenu(RibbonBar):
             )
             Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
             if Answer == "yes":
-                CacheFunctions.CreateCache()
+                CacheFunctions.CreateCache(RestartFreeCAD=True)
                 DataFile = os.path.join(ConfigDirectory, "RibbonDataFile.dat")
             else:
                 return

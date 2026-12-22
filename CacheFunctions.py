@@ -58,6 +58,7 @@ import StyleMapping_Ribbon
 import requests
 import FCBinding
 import traceback
+import subprocess
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
@@ -120,9 +121,19 @@ def CreateCache(RestartFreeCAD=False):
     
     # Create a progressbar
     progressBar = QProgressBar(minimum=0, value=0)
-    progressBar.setWindowFlags(
-        Qt.WindowType.Dialog | Qt.WindowType.WindowStaysOnTopHint
-    )
+    progressBar.setParent(mw)
+    # Make sure that the dialog stays on top
+    session_id = ""
+    try:
+        session_id = subprocess.getoutput("env | grep -E -i 'x11|xorg|wayland'").split()[1].split("=")[1]
+    except Exception:
+        pass
+    progressBar.raise_()
+    if session_id == "wayland":
+        progressBar.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
+        progressBar.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+    else:
+        progressBar.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
     progressBar.setWindowFlag(Qt.WindowType.CustomizeWindowHint, True)
     progressBar.setWindowFlag(Qt.WindowType.WindowMinMaxButtonsHint, False)
     progressBar.setWindowFlag(Qt.WindowType.WindowMinimizeButtonHint, True)
@@ -576,9 +587,7 @@ def CreateCache(RestartFreeCAD=False):
     Parameters_Ribbon.Settings.SetStringSetting("ReloadTimeStamp", TimeStamp)
 
     if RestartFreeCAD is True:
-        result = StandardFunctions.RestartDialog(includeIcons=True)
-        if result == "yes":
-            StandardFunctions.restart_freecad()
+        StandardFunctions.RestartDialog(includeIcons=True)
     # show the dialog
     progressBar.close()
     return True
@@ -918,7 +927,7 @@ def CheckDataFileVersion():
         )
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
-            CreateCache()
+            CreateCache(RestartFreeCAD=True)
         else:
             return
 
@@ -948,7 +957,7 @@ def CheckDataFileVersion():
 
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
-            CreateCache()
+            CreateCache(RestartFreeCAD=True)
 
     # get the system language
     FreeCAD_preferences = App.ParamGet("User parameter:BaseApp/Preferences/General")
@@ -971,7 +980,7 @@ def CheckDataFileVersion():
                 Question, "FreeCAD Ribbon", 1, "Question"
             )
             if Answer == "yes":
-                CreateCache()                    
+                CreateCache(RestartFreeCAD=True)                    
     except Exception:
         pass
 

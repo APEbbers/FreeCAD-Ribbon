@@ -237,7 +237,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             )
             Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
             if Answer == "yes":
-                self.on_ReloadWB_clicked()
+                self.on_ReloadWB_clicked(RestartFreeCAD=True)
 
         # region - Load data------------------------------------------------------------------
         #
@@ -334,7 +334,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             ).format(ListWB)
             Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
             if Answer == "yes":
-                self.on_ReloadWB_clicked()
+                self.on_ReloadWB_clicked(RestartFreeCAD=True)
 
         # Add dropdownbuttons to the list of commands
         try:
@@ -415,9 +415,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         #
         # --- Reload function -------------------
         #
-        self.form.LoadWB.connect(
-            self.form.LoadWB, SIGNAL("clicked()"), self.on_ReloadWB_clicked
-        )
+        self.form.LoadWB.clicked.connect(lambda: self.on_ReloadWB_clicked(RestartFreeCAD=True))
         
         # Create the a message to indicate when the last time the data was (re)created.
         TimeStamp = Parameters_Ribbon.Settings.GetStringSetting("ReloadTimeStamp")
@@ -895,15 +893,8 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         # Create the data file
         CacheFunctions.CreateCache()
 
-        if RestartFreeCAD is False:
-            # Show the dialog again
-            self.closeSignal.emit()
-        if RestartFreeCAD is True:
-            result = StandardFunctions.RestartDialog(includeIcons=True)
-            if result == "yes":
-                StandardFunctions.restart_freecad()
-            else:
-                self.closeSignal.emit()
+        StandardFunctions.RestartDialog(includeIcons=True)
+
         # show the dialog
         self.form.show()
         
