@@ -1832,12 +1832,11 @@ class ModernMenu(RibbonBar):
             SetPanelAct = self.contextMenu.addMenu(menu)
             SetPanelAct.setText(translate("FreeCAD Ribbon", "Show/hide panels..."))
 
+        # Add Customize buttons for entering and exiting customize enviroment
+        self.contextMenu.addSeparator()
+        title = translate("FreeCAD Ribbon", "Customize")
         # If betaFunctions is enabled, Add more
-        if self.BetaFunctionsEnabled is True:
-            # Add Customize buttons for entering and exiting customize enviroment
-            self.contextMenu.addSeparator()
-            title = translate("FreeCAD Ribbon", "Customize...")
-                
+        if self.BetaFunctionsEnabled is True:                
             # Add actions for a context menu for the tabs
             if self.tabBar().underMouse() and self.CustomizeEnabled:
                 self.contextMenu.clear()
@@ -2218,7 +2217,8 @@ class ModernMenu(RibbonBar):
                 title = translate("FreeCAD Ribbon", "Save and exit")
             CustomizeStartAct = self.contextMenu.addAction(title)
             CustomizeStartAct.setIcon(Gui.getIcon("applications-accessories"))
-            CustomizeStartAct.triggered.connect(lambda: self.handleContextMenuAction("Start"))
+            if self.BetaFunctionsEnabled:
+                CustomizeStartAct.triggered.connect(lambda: self.handleContextMenuAction("Start"))            
             if self.CustomizeEnabled is False:
                 ShortcutKey = "Alt+L"
                 try:
@@ -2250,6 +2250,9 @@ class ModernMenu(RibbonBar):
             CustomizeStartAct.triggered.disconnect()
             CustomizeCancelAct.triggered.disconnect()                        
         else:
+            CustomizeStartAct = self.contextMenu.addAction(title)
+            CustomizeStartAct.setIcon(Gui.getIcon("applications-accessories"))
+            CustomizeStartAct.triggered.connect(self.loadDesignMenu)            
             # create the context menu action
             self.contextMenu.exec_(event.globalPos())  
             return
@@ -2643,7 +2646,7 @@ class ModernMenu(RibbonBar):
                         RibbonLayoutDock = QDockWidget()
                         # set the name of the object and the window title
                         RibbonLayoutDock.setObjectName("AddCommands")
-                        RibbonLayoutDock.setWindowTitle("Ribbon Layout")
+                        RibbonLayoutDock.setWindowTitle("Ribbon Customize")
                         RibbonLayoutDock.setContentsMargins(0, 0, 0, 0)
                         RibbonLayoutDock.setWidget(self.AddCommandsDialog)                            
                         # Set the allowed areas to dock
@@ -5677,12 +5680,15 @@ class ModernMenu(RibbonBar):
         # Add a beta button when showing the settings menu. 
         # Otherwise the button will be removed when using the context menus for the buttons
         def LoadBetaButton():
-            # Add a switch to enable beta functions
-            switch = self.findChild(CheckBoxAction, "Enable béta functions")
-            if switch is None:    
-                switch = CheckBoxAction(self, "Enable béta functions")
-            switch.setChecked(Parameters.BETA_FUNCTIONS_ENABLED)
-            switch.setObjectName("bétaSwitch")
+             # if present remove the old switch
+            for action in self.SettingsMenu.actions():
+                if type(action) is CheckBoxAction:
+                    action.checkStateChanged.disconnect()
+                    self.SettingsMenu.removeAction(action)
+            # Add a switch to enable beta functions 
+            switch = CheckBoxAction(self, "Enable béta functions")
+            self.SettingsMenu.addAction(switch)
+            switch.setChecked(Parameters.BETA_FUNCTIONS_ENABLED)            
             toolTipText = (translate("FreeCAD Ribbon",
         """<b>Béta functions</b><br></br><i>
         Enables a new customisation enviroment and context menu for the ribbon. 
@@ -5752,12 +5758,6 @@ class ModernMenu(RibbonBar):
                 + ";}"
             )  
             
-            # if present remove the old switch
-            for action in self.SettingsMenu.actions():
-                if type(action) is CheckBoxAction:
-                    self.SettingsMenu.removeAction(action)
-            # Now added to the settings menu
-            self.SettingsMenu.addAction(switch)
         # Connect the function to load the beta button
         self.SettingsMenu.aboutToShow.connect(LoadBetaButton)
         
@@ -6122,11 +6122,14 @@ class ModernMenu(RibbonBar):
                 self.CustomizeRibbonButton.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Customize ribbon")}</b><br></br>{translate("FreeCAD Ribbon", "Enter the customize environment")}<br></br><i>({ShortcutKey})</i>')  
         
         # Add the ribbon design button (Legacy)
-        self.DesignButton = self.SettingsMenu.addAction(translate("FreeCAD Ribbon", "Ribbon Layout"))
+        self.DesignButton = self.SettingsMenu.addAction(translate("FreeCAD Ribbon", "Ribbon Customize"))
         self.DesignButton.setObjectName("RibbonLayout")
         if Parameters.BETA_FUNCTIONS_ENABLED:
-            self.DesignButton.setText(translate("FreeCAD Ribbon", "Ribbon Layout (Legacy)"))
-        self.DesignButton.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Ribbon layout menu")}</b><br></br>{translate("FreeCAD Ribbon", "Design the ribbon to your preference")}<br></br><i>(Legacy)</i>')
+            self.DesignButton.setText(translate("FreeCAD Ribbon", "Ribbon Customize (Legacy)"))
+            self.DesignButton.setIcon(QIcon())
+        else:
+            self.DesignButton.setIcon(CustomizeIcon)
+        self.DesignButton.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Ribbon Customize")}</b><br></br>{translate("FreeCAD Ribbon", "Design the ribbon to your preference")}<br></br><i>(Legacy)</i>')
         self.DesignButton.triggered.connect(self.loadDesignMenu)
         if not self.BetaFunctionsEnabled:
             ShortcutKey = "Alt+L"
@@ -6141,7 +6144,7 @@ class ModernMenu(RibbonBar):
             if ShortcutKey != "" and ShortcutKey is not None:
                 self.DesignButton.setShortcut(ShortcutKey)
                 self.LayoutMenuShortCut = ShortcutKey
-                self.DesignButton.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Ribbon layout menu")}</b><br></br>{translate("FreeCAD Ribbon", "Design the ribbon to your preference")}<br></br><i>({ShortcutKey})</i><br></br>(Legacy)')   
+                self.DesignButton.setToolTip(f'<b>{translate("FreeCAD Ribbon", "Customize ribbon")}</b><br></br>{translate("FreeCAD Ribbon", "Design the ribbon to your preference")}<br></br><i>({ShortcutKey})</i><br></br>(Legacy)')   
             
         # Add the preference button
         PreferenceButton = self.SettingsMenu.addAction(
@@ -6440,6 +6443,10 @@ class ModernMenu(RibbonBar):
         
     # Function for loading the design menu
     def loadDesignMenu(self):
+        # Set the wait cursor
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
+        
         # If there is already a form, return
         if mw.findChild(QDockWidget, "RibbonLayout") is not None:
             return
@@ -6478,6 +6485,10 @@ class ModernMenu(RibbonBar):
                     RibbonLayoutDock.customContextMenuRequested.connect(lambda pos: self.contextMenu_Panels_ToolBars(pos))
                     # Add the dockwidget
                     mw.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, RibbonLayoutDock, Qt.Orientation.Horizontal)
+        
+        # Restore the cursor
+        while QApplication.overrideCursor() is not None:
+            QApplication.restoreOverrideCursor()
         return
 
     # Function for loading the settings menu
@@ -6866,7 +6877,7 @@ class ModernMenu(RibbonBar):
                 DesignButtonText = DesignButtonText + " (Legacy)"
         else:
             tooltip = tooltip.replace("<br></br>(Legacy)", "")
-            DesignButtonText = DesignButtonText.replace(" (Legacy)", "")
+            DesignButtonText = DesignButtonText.replace(" (Legacy)", "")            
         self.DesignButton.setToolTip(tooltip)
         self.DesignButton.setText(DesignButtonText)
 
@@ -6902,6 +6913,7 @@ class ModernMenu(RibbonBar):
             self.DesignButton.setText(DesignButtonText)
             # Remove the shortcut
             self.DesignButton.setShortcut("")
+            self.DesignButton.setIcon(QIcon())
             
             # Add the Ribbon Customize button if not present
             actions = self.SettingsMenu.actions()
@@ -6946,6 +6958,7 @@ class ModernMenu(RibbonBar):
             DesignButtonText = DesignButtonText.replace(" (Legacy)", "")
             self.DesignButton.setToolTip(tooltip)
             self.DesignButton.setText(DesignButtonText)
+            self.DesignButton.setIcon(Gui.getIcon("applications-accessories"))
             # Add a shortcut to the designButton
             ShortcutKey = "Alt+L"
             try:
