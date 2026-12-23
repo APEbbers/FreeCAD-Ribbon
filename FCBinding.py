@@ -4551,17 +4551,17 @@ class ModernMenu(RibbonBar):
                                 if CommandItem[0] == ExtraCommand:
                                     MenuText = CommandItem[4]
                                     CommandWB = CommandItem[3]
-                                    # # Activate the workbench. This is needed because when not loaded, the command won't be saved
-                                    # try:
-                                    #     def ActivateWB():                                            
-                                    #         workbench = Gui.getWorkbench(CommandWB)
-                                    #         while hasattr(workbench, "__Workbench__") is False:
-                                    #             Gui.activateWorkbench(CommandWB)
-                                    #     ActivateWB() 
-                                    # except Exception:
-                                    #     pass
+                                    # Activate the workbench. This is needed because when not loaded, the command won't be saved
+                                    try:
+                                        def ActivateWB():                                            
+                                            workbench = Gui.getWorkbench(CommandWB)
+                                            while hasattr(workbench, "__Workbench__") is False:
+                                                Gui.activateWorkbench(CommandWB)
+                                        ActivateWB() 
+                                    except Exception:
+                                        pass
                             # # Activate workbench for the current tab again
-                            # Gui.activateWorkbench(workbenchName)
+                            Gui.activateWorkbench(workbenchName)
                             # Update the MenuText incase it is a custom dropdown button
                             if ExtraCommand.endswith("_ddb"):
                                 MenuText = ExtraCommand.replace("_ddb", "")
@@ -7339,12 +7339,10 @@ class ModernMenu(RibbonBar):
                             if (CommandItem[3] != "General" and CommandItem[3] != "Global" and CommandItem[3] != "Standard" and CommandItem[3] != "" and CommandItem[3 != "Macro"]):                                
                                 if CommandItem[3] not in self.isWbLoaded:
                                     # Activate the workbench if not loaded
-                                    Gui.activateWorkbench(CommandItem[3])
-                                    # self.isWbLoaded[CommandItem[3]] = True
+                                    self.isWbLoaded[CommandItem[3]] = Gui.activateWorkbench(CommandItem[3])
                                 if CommandItem[3] in self.isWbLoaded and self.isWbLoaded[CommandItem[3]] is False:    
                                     # Activate the workbench if not loaded
-                                    Gui.activateWorkbench(CommandItem[3])
-                                    # self.isWbLoaded[CommandItem[3]] = True
+                                    self.isWbLoaded[CommandItem[3]] = Gui.activateWorkbench(CommandItem[3])
                                     break
                 # Set the current  category after activating the workbench
                 self.setCurrentCategory(currentCategory)
@@ -7981,13 +7979,13 @@ class ModernMenu(RibbonBar):
                                     for CommandItem in self.List_Commands:
                                         if CommandItem[0] == Commands[1][0] and ActivateWorkbench is True:
                                             if (CommandItem[3] != "General" and CommandItem[3] != "Global" and CommandItem[3] != "Standard"):                                
-                                                # Activate the workbench if not loaded
-                                                if CommandItem[3] in self.isWbLoaded and self.isWbLoaded[CommandItem[3]] is False:    
-                                                    Gui.activateWorkbench(CommandItem[3])
-                                                    # self.isWbLoaded[Commands[1]] = True
                                                 if CommandItem[3] not in self.isWbLoaded:
-                                                    Gui.activateWorkbench(CommandItem[3])
-                                                    # self.isWbLoaded[Commands[1]] = True
+                                                    # Activate the workbench if not loaded
+                                                    self.isWbLoaded[CommandItem[3]] = Gui.activateWorkbench(CommandItem[3])
+                                                if CommandItem[3] in self.isWbLoaded and self.isWbLoaded[CommandItem[3]] is False:    
+                                                    # Activate the workbench if not loaded
+                                                    self.isWbLoaded[CommandItem[3]] = Gui.activateWorkbench(CommandItem[3])
+                                                    break
                                                                                                     
                                                 # Set the current  category after activating the workbench
                                                 self.setCurrentCategory(currentCategory)
@@ -9242,32 +9240,33 @@ class ModernMenu(RibbonBar):
                     self.workBenchDict["newPanels"][workbenchName][panelName] = cmdList
                     
                 newPanel = self.CreatePanel(workbenchName, panelName, addPanel=False, Dict=self.workBenchDict, ignoreColumnLimit=True, showEnableControl=True, enableSeparator=True, ActivateButtons=True, ActivateWorkbench=False)
-                # Add the panel to the list with long panels
-                if newPanel.panelOptionButton().isVisible():
-                    self.longPanels.append(newPanel)
-                # Replace the panel with the new panel
-                self.currentCategory().replacePanel(panel, newPanel)
-                # Update the dict of the currentCategory with the new panel
-                self.currentCategory()._panels[newPanel.objectName()] = newPanel
-                panel.close()
-                    
-                if isGlobal is True:
-                    # Update the other tabs
-                    for CategoryName, Category in self.categories().items():
-                        if Category.objectName() in self.isWbLoaded and len(Category.panels().keys()) > 0 and panelName in Category.panels().keys() and Category.title() != self.currentCategory().title():
-                            objPanel = Category.panel(panelName)
-                            # Create a new panel with the extra command
-                            newPanel = self.CreatePanel(Category.objectName(), panelName, addPanel=False, Dict=self.workBenchDict, UpdateDict=False, ignoreColumnLimit=True,showEnableControl=True, enableSeparator=True, ActivateButtons=True)                              
-                            # Add the panel to the list with long panels
-                            if newPanel.panelOptionButton().isVisible():
-                                self.longPanels.append(newPanel)
-                            # Replace the old panel with the new panel
-                            Category.replacePanel(objPanel, newPanel)
-                            Category.panels()[panelName] = newPanel
-                            # Close the old panel
-                            objPanel.close()
-                            # Print a message
-                            StandardFunctions.Print(translate( "FreeCAD Ribbon", f"RibbonUI: {panelName} is updated for {CategoryName}"))
+                if newPanel is not None:
+                    # Add the panel to the list with long panels
+                    if newPanel.panelOptionButton().isVisible():
+                        self.longPanels.append(newPanel)
+                    # Replace the panel with the new panel
+                    self.currentCategory().replacePanel(panel, newPanel)
+                    # Update the dict of the currentCategory with the new panel
+                    self.currentCategory()._panels[newPanel.objectName()] = newPanel
+                    panel.close()
+                        
+                    if isGlobal is True:
+                        # Update the other tabs
+                        for CategoryName, Category in self.categories().items():
+                            if Category.objectName() in self.isWbLoaded and len(Category.panels().keys()) > 0 and panelName in Category.panels().keys() and Category.title() != self.currentCategory().title():
+                                objPanel = Category.panel(panelName)
+                                # Create a new panel with the extra command
+                                newPanel = self.CreatePanel(Category.objectName(), panelName, addPanel=False, Dict=self.workBenchDict, UpdateDict=False, ignoreColumnLimit=True,showEnableControl=True, enableSeparator=True, ActivateButtons=True)                              
+                                # Add the panel to the list with long panels
+                                if newPanel.panelOptionButton().isVisible():
+                                    self.longPanels.append(newPanel)
+                                # Replace the old panel with the new panel
+                                Category.replacePanel(objPanel, newPanel)
+                                Category.panels()[panelName] = newPanel
+                                # Close the old panel
+                                objPanel.close()
+                                # Print a message
+                                StandardFunctions.Print(translate( "FreeCAD Ribbon", f"RibbonUI: {panelName} is updated for {CategoryName}"))
 
             return True     
         except:  # noqa: E722
