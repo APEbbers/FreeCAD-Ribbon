@@ -514,7 +514,7 @@ def CreateCache(RestartFreeCAD=False):
 # region - helper functions
 def GetCommand(CommandName):
     try:
-        if len(CommandName.split(", ")) > 1:
+        if len(CommandName.split(", ")) > 1 and CommandName.split(", ")[1].isdigit():
             # Split the commandname
             CommandName_1 = CommandName.split(", ")[0]
             ActionNumber = int(CommandName.split(", ")[1])
