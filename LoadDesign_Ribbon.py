@@ -2917,7 +2917,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                     MenuName = CommandItem[2]
                                 if MenuName == "":
                                     continue
-                        if len(CommandName.split(", ")) > 1:
+                        if len(CommandName.split(", ")) > 1 and CommandName.split(", ")[1].isdigit():
                             # Split the commandname
                             CommandName_1 = CommandName.split(", ")[0]
                             ActionNumber = int(CommandName.split(", ")[1])
@@ -4033,19 +4033,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                             for CommandItem in self.List_Commands:
                                 if CommandItem[0] == Commands[0][0]:
                                     IconName = CommandItem[1]
-                # else:
-                #     for i3 in range(len(self.List_Commands)):
-                #         # if MenuName == self.List_Commands[i3][2]:
-                #         # if len(self.List_Commands[i3][0].split(", ")) <= 1:
-                #         #     if (
-                #         #         WorkBenchName == self.List_Commands[i3][3]
-                #         #         or self.List_Commands[i3][3] == "Global"
-                #         #         or self.List_Commands[i3][3] == "Standard"
-                #         #     ):
-                #         #         CommandName = self.List_Commands[i3][0]
-                #         #         IconName = self.List_Commands[i3][1]
-                #         if len(self.List_Commands[i3][0].split(", ")) > 1:
-                #             CommandName = self.List_Commands[i3][0]
+
                 if CommandName == "" and "separator" not in MenuName:
                     return
 
