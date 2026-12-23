@@ -2844,7 +2844,7 @@ class ModernMenu(RibbonBar):
                             # Get the command to be added
                             ExtraCommand = widget.currentItem().data(Qt.ItemDataRole.UserRole)
                             # If the command is part of a dropdown, get the actual command name
-                            if len(ExtraCommand.split(", ")) > 1:
+                            if len(ExtraCommand.split(", ")) > 1 and CommandName.split(", ")[1].isdigit():
                                 Command = Gui.Command.get(ExtraCommand.split(", ")[0])
                                 if Command is not None:
                                     i = int(ExtraCommand.split(", ")[1])
@@ -4950,7 +4950,7 @@ class ModernMenu(RibbonBar):
                                         NewToolbutton.actions()[0]
                                     )
                                     # If the commandname is from a FreeCAD dropdown, set the commandname as text
-                                    if len(CommandName.split(", ")) > 1:
+                                    if len(CommandName.split(", ")) > 1 and CommandName.split(", ")[1].isdigit():
                                         NewToolbutton.setText(
                                             NewToolbutton.actions()[0].text()
                                         )
@@ -5202,7 +5202,7 @@ class ModernMenu(RibbonBar):
     def LoadDropDownAction(self, CommandName):
         try:
             # If the commandname can be split into a name and number, it is part of a FreeCAD dropdown
-            if len(CommandName.split(", ")) > 1:
+            if len(CommandName.split(", ")) > 1 and CommandName.split(", ")[1].isdigit():
                 # Split the commandname
                 CommandName_1 = CommandName.split(", ")[0]
                 ActionNumber = int(CommandName.split(", ")[1])
