@@ -36,7 +36,27 @@
           <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
          </property>
          <layout class="QGridLayout" name="gridLayout_2">
-          <item row="1" column="1">
+          <item row="1" column="0" colspan="3">
+           <widget class="QCheckBox" name="GlobalPanel">
+            <property name="text">
+             <string>Add to all tabs</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QPushButton" name="CreateNewPanel">
+            <property name="minimumSize">
+             <size>
+              <width>100</width>
+              <height>34</height>
+             </size>
+            </property>
+            <property name="text">
+             <string>Add panel</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="0">
            <widget class="QLineEdit" name="PanelTitle">
             <property name="minimumSize">
              <size>
@@ -52,33 +72,6 @@
             </property>
             <property name="placeholderText">
              <string>Enter a title for the panel</string>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="0" rowspan="2" colspan="2">
-           <widget class="QLabel" name="label_2">
-            <property name="text">
-             <string/>
-            </property>
-           </widget>
-          </item>
-          <item row="2" column="1" colspan="3">
-           <widget class="QCheckBox" name="GlobalPanel">
-            <property name="text">
-             <string>Add to all tabs</string>
-            </property>
-           </widget>
-          </item>
-          <item row="1" column="2">
-           <widget class="QPushButton" name="CreateNewPanel">
-            <property name="minimumSize">
-             <size>
-              <width>100</width>
-              <height>34</height>
-             </size>
-            </property>
-            <property name="text">
-             <string>Add panel</string>
             </property>
            </widget>
           </item>

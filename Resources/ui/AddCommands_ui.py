@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'AddCommandshVdgHv.ui'
+## Form generated from reading UI file 'AddCommandsbEYMDP.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -41,27 +41,22 @@ class Ui_Dialog(object):
         self.groupBox.setAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.gridLayout_2 = QGridLayout(self.groupBox)
         self.gridLayout_2.setObjectName(u"gridLayout_2")
-        self.PanelTitle = QLineEdit(self.groupBox)
-        self.PanelTitle.setObjectName(u"PanelTitle")
-        self.PanelTitle.setMinimumSize(QSize(0, 34))
-
-        self.gridLayout_2.addWidget(self.PanelTitle, 1, 1, 1, 1)
-
-        self.label_2 = QLabel(self.groupBox)
-        self.label_2.setObjectName(u"label_2")
-
-        self.gridLayout_2.addWidget(self.label_2, 0, 0, 2, 2)
-
         self.GlobalPanel = QCheckBox(self.groupBox)
         self.GlobalPanel.setObjectName(u"GlobalPanel")
 
-        self.gridLayout_2.addWidget(self.GlobalPanel, 2, 1, 1, 3)
+        self.gridLayout_2.addWidget(self.GlobalPanel, 1, 0, 1, 3)
 
         self.CreateNewPanel = QPushButton(self.groupBox)
         self.CreateNewPanel.setObjectName(u"CreateNewPanel")
         self.CreateNewPanel.setMinimumSize(QSize(100, 34))
 
-        self.gridLayout_2.addWidget(self.CreateNewPanel, 1, 2, 1, 1)
+        self.gridLayout_2.addWidget(self.CreateNewPanel, 0, 1, 1, 1)
+
+        self.PanelTitle = QLineEdit(self.groupBox)
+        self.PanelTitle.setObjectName(u"PanelTitle")
+        self.PanelTitle.setMinimumSize(QSize(0, 34))
+
+        self.gridLayout_2.addWidget(self.PanelTitle, 0, 0, 1, 1)
 
 
         self.gridLayout_3.addWidget(self.groupBox, 2, 0, 1, 1)
@@ -824,12 +819,11 @@ class Ui_Dialog(object):
     def retranslateUi(self, Dialog):
         Dialog.setWindowTitle(QCoreApplication.translate("Dialog", u"Dialog", None))
         self.groupBox.setTitle(QCoreApplication.translate("Dialog", u"Create a new empty panel", None))
+        self.GlobalPanel.setText(QCoreApplication.translate("Dialog", u"Add to all tabs", None))
+        self.CreateNewPanel.setText(QCoreApplication.translate("Dialog", u"Add panel", None))
         self.PanelTitle.setInputMask("")
         self.PanelTitle.setText("")
         self.PanelTitle.setPlaceholderText(QCoreApplication.translate("Dialog", u"Enter a title for the panel", None))
-        self.label_2.setText("")
-        self.GlobalPanel.setText(QCoreApplication.translate("Dialog", u"Add to all tabs", None))
-        self.CreateNewPanel.setText(QCoreApplication.translate("Dialog", u"Add panel", None))
         self.label_14.setText(QCoreApplication.translate("Dialog", u"Select a button from the list and drag it to a panel on the Ribbon or the Quick Access Toolbar to add it. Drag a button from the Ribbon or Quick Access Toolbar to this dialog to remove it.\n"
 "", None))
 
