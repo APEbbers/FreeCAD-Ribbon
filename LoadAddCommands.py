@@ -447,6 +447,10 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         self.LoadMacroLists()
         self.LoadIcons()
         
+        # Hide and disable the following controls:
+        self.form.GlobalPanel.setHidden(True)
+        self.form.GlobalPanel.setDisabled(True)
+        
         # Connect the filter for the quick commands on the quickcommands tab
         def FilterWorkbench_NP():
             self.on_ListCategory_NP_TextChanged()
@@ -852,8 +856,17 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
 
     def on_CreateNewPanel_clicked(self):
         if self.form.PanelTitle.text() != "":
+            IsGlobal = False
+            Question = translate(
+                "FreeCAD Ribbon", 
+                "Do you want add this panel to all tabs?",
+            )
+            Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
+            if Answer == "yes":
+                IsGlobal = True
+                 
             RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
-            RibbonBar.CreateNewPanel(self.form.PanelTitle.text(), self.form.GlobalPanel.isChecked())
+            RibbonBar.CreateNewPanel(self.form.PanelTitle.text(), IsGlobal)
         return
     # endregion---------------------------------------------------------------------------------------
     
