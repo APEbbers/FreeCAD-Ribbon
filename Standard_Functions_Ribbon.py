@@ -901,7 +901,7 @@ def returnQiCons_Commands(CommandName, pixmap=""):
     from PySide.QtWidgets import QToolButton, QMenu
 
     try:
-        if len(CommandName.split(", ")) > 1:
+        if len(CommandName.split(", ")) > 1 and CommandName.split(", ")[1].isdigit():
             CommandName_1 = CommandName.split(", ")[0]
             ActionNumber = int(CommandName.split(", ")[1])
             ParentCommand = Gui.Command.get(CommandName_1)
