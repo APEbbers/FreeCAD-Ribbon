@@ -4551,17 +4551,17 @@ class ModernMenu(RibbonBar):
                                 if CommandItem[0] == ExtraCommand:
                                     MenuText = CommandItem[4]
                                     CommandWB = CommandItem[3]
-                                    # Activate the workbench. This is needed because when not loaded, the command won't be saved
-                                    try:
-                                        def ActivateWB():                                            
-                                            workbench = Gui.getWorkbench(CommandWB)
-                                            while hasattr(workbench, "__Workbench__") is False:
-                                                Gui.activateWorkbench(CommandWB)
-                                        ActivateWB() 
-                                    except Exception:
-                                        pass
-                            # Activate workbench for the current tab again
-                            Gui.activateWorkbench(workbenchName)
+                                    # # Activate the workbench. This is needed because when not loaded, the command won't be saved
+                                    # try:
+                                    #     def ActivateWB():                                            
+                                    #         workbench = Gui.getWorkbench(CommandWB)
+                                    #         while hasattr(workbench, "__Workbench__") is False:
+                                    #             Gui.activateWorkbench(CommandWB)
+                                    #     ActivateWB() 
+                                    # except Exception:
+                                    #     pass
+                            # # Activate workbench for the current tab again
+                            # Gui.activateWorkbench(workbenchName)
                             # Update the MenuText incase it is a custom dropdown button
                             if ExtraCommand.endswith("_ddb"):
                                 MenuText = ExtraCommand.replace("_ddb", "")
@@ -4582,6 +4582,7 @@ class ModernMenu(RibbonBar):
                             # Add the extra command to the order list
                             if not ExtraCommand in OrderList:
                                 OrderList.append(ExtraCommand)
+
                             self.workBenchDict["workbenches"][workbenchName]["toolbars"][title]["order"] = OrderList
                             # Add the command to the panel in the dict
                             Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "toolbars", panel.objectName(), "commands", ExtraCommand, "size"])
@@ -4592,11 +4593,11 @@ class ModernMenu(RibbonBar):
                             self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["size"] = Size
                             self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["text"] = MenuText
                             self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["icon"] = ""
-                            
+
                             # Get the name from  current workbench
                             workbenchName = self.currentCategory().objectName()
                             # Create a new panel with the extra command
-                            newPanel = self.CreatePanel(workbenchName, panel.objectName(), addPanel=False, Dict=self.workBenchDict, UpdateDict=False, ignoreColumnLimit=True,showEnableControl=True, enableSeparator=True, ExtraCommand=ExtraCommand, ActivateButtons=True)
+                            newPanel = self.CreatePanel(workbenchName, panel.objectName(), addPanel=False, Dict=self.workBenchDict, UpdateDict=True, ignoreColumnLimit=True,showEnableControl=True, enableSeparator=True, ExtraCommand=ExtraCommand, ActivateButtons=True)
                                                                              
                             # Add the panel to the list with long panels
                             if newPanel is not None:
@@ -7339,11 +7340,11 @@ class ModernMenu(RibbonBar):
                                 if CommandItem[3] not in self.isWbLoaded:
                                     # Activate the workbench if not loaded
                                     Gui.activateWorkbench(CommandItem[3])
-                                    self.isWbLoaded[CommandItem[3]] = True
+                                    # self.isWbLoaded[CommandItem[3]] = True
                                 if CommandItem[3] in self.isWbLoaded and self.isWbLoaded[CommandItem[3]] is False:    
                                     # Activate the workbench if not loaded
                                     Gui.activateWorkbench(CommandItem[3])
-                                    self.isWbLoaded[CommandItem[3]] = True
+                                    # self.isWbLoaded[CommandItem[3]] = True
                                     break
                 # Set the current  category after activating the workbench
                 self.setCurrentCategory(currentCategory)
@@ -7983,10 +7984,10 @@ class ModernMenu(RibbonBar):
                                                 # Activate the workbench if not loaded
                                                 if CommandItem[3] in self.isWbLoaded and self.isWbLoaded[CommandItem[3]] is False:    
                                                     Gui.activateWorkbench(CommandItem[3])
-                                                    self.isWbLoaded[Commands[1]] = True
+                                                    # self.isWbLoaded[Commands[1]] = True
                                                 if CommandItem[3] not in self.isWbLoaded:
                                                     Gui.activateWorkbench(CommandItem[3])
-                                                    self.isWbLoaded[Commands[1]] = True
+                                                    # self.isWbLoaded[Commands[1]] = True
                                                                                                     
                                                 # Set the current  category after activating the workbench
                                                 self.setCurrentCategory(currentCategory)
