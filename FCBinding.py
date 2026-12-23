@@ -1635,11 +1635,11 @@ class ModernMenu(RibbonBar):
             self.SetLayoutsMenu.addAction(widget_action)
             self.SetLayoutsMenu.addSeparator()
 
-            Default_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Default layout"))
+            Default_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Default"))
             with open(os.path.join(pathLayouts, "Default", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 Default_Act.setToolTip(
-                f"<b>{translate('FreeCAD Ribbon', 'Default layout')} </b><br></br>"
+                f"<b>{translate('FreeCAD Ribbon', 'Default')} </b><br></br>"
                 + f"{translate('FreeCAD Ribbon', 'Applies a layout with large, medium and small buttons.')}<br></br>"
                 + f"{translate('FreeCAD Ribbon', 'Text is standard enabled for large buttons.')}"
                 + f"<p>{translate('FreeCAD Ribbon', 'Button sizes:')}<br></br>"
@@ -1663,11 +1663,11 @@ class ModernMenu(RibbonBar):
                 )
             LargeAndMedium_Act.triggered.connect(lambda: self.handleLayoutMenuAction("LargeAndMedium"))
             
-            AllSmall_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "All small"))
+            AllSmall_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "All small buttons"))
             with open(os.path.join(pathLayouts, "AllSmall", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 AllSmall_Act.setToolTip(
-                f"<b>{translate('FreeCAD Ribbon', 'All small')} </b><br></br>"
+                f"<b>{translate('FreeCAD Ribbon', 'All small buttons')} </b><br></br>"
                 + f"{translate('FreeCAD Ribbon', 'Applies a layout with only small buttons.')}<br></br>"
                 + f"{translate('FreeCAD Ribbon', 'Text is standard disabled.')}"
                 + f"<p>{translate('FreeCAD Ribbon', 'Button size: ')}{SettingsFile['IconSize_Small']}<br></br>"
@@ -1676,11 +1676,11 @@ class ModernMenu(RibbonBar):
                 )
             AllSmall_Act.triggered.connect(lambda: self.handleLayoutMenuAction("AllSmall"))
             
-            AllMedium_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "All medium"))
+            AllMedium_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "All medium buttons"))
             with open(os.path.join(pathLayouts, "AllMedium", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 AllMedium_Act.setToolTip(
-                f"<b>{translate('FreeCAD Ribbon', 'All medium')} </b><br></br>"
+                f"<b>{translate('FreeCAD Ribbon', 'All medium buttons')} </b><br></br>"
                 + f"{translate('FreeCAD Ribbon', 'Applies a layout with only medium buttons.')}<br></br>"
                 + f"{translate('FreeCAD Ribbon', 'Text is standard disabled.')}"
                 + f"<p>{translate('FreeCAD Ribbon', 'Button size: ')}{SettingsFile['IconSize_Medium']}<br></br>"
