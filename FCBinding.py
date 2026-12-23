@@ -3021,6 +3021,10 @@ class ModernMenu(RibbonBar):
         return
     
     def on_Ok_Clicked(self, workbenchName = "", CloseDialog = True):
+        # Make sure this is triggered only once. 
+        # If it is triggered again, the workbenchdict will result in empty values
+        if self.OkClicked is True:
+            return
         self.OkClicked = True
         
         # Get the name of the current workbench
