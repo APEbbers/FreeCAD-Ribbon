@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide.QtGui import (
+from PySide6.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -58,7 +58,7 @@ from PySide.QtGui import (
     QStandardItem,
     QPalette,    
     )
-from PySide.QtWidgets import (
+from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -107,7 +107,7 @@ from PySide.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide.QtCore import (
+from PySide6.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -1410,6 +1410,7 @@ class ModernMenu(RibbonBar):
             Dialog = LoadLayoutIntroDialog.LoadDialog(mw).form
             Dialog.show()
             self.BetaFunctionsEnabled = True
+
         return
 
     # region - Custom functions for FreeCAD
@@ -4625,6 +4626,17 @@ class ModernMenu(RibbonBar):
                                     cmdList = self.workBenchDict["newPanels"]["Global"][title]
                                     cmdList.append([ExtraCommand, CommandWB])
                                     self.workBenchDict["newPanels"]["Global"][title] = cmdList
+                                    # Add the command to the panel in the dict
+                                    for workbenchName_2 in self.workBenchDict["workbenches"]:
+                                        Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName_2, "toolbars", panel.objectName(), "commands", ExtraCommand, "size"])
+                                        Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName_2, "toolbars", panel.objectName(), "commands", ExtraCommand, "text"])
+                                        Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName_2, "toolbars", panel.objectName(), "commands", ExtraCommand, "icon"])
+                                        Standard_Functions_Ribbon.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName_2, "toolbars", panel.objectName(), "commands", ExtraCommand, "IsExtra"])
+                                        self.workBenchDict["workbenches"][workbenchName_2]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["IsExtra"] = True
+                                        self.workBenchDict["workbenches"][workbenchName_2]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["size"] = Size
+                                        self.workBenchDict["workbenches"][workbenchName_2]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["text"] = MenuText
+                                        self.workBenchDict["workbenches"][workbenchName_2]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["icon"] = ""
+                                    
                                 if "newPanels" in self.workBenchDict and workbenchName in self.workBenchDict["newPanels"] and  title in self.workBenchDict["newPanels"][workbenchName]:
                                     cmdList = self.workBenchDict["newPanels"][workbenchName][title]
                                     cmdList.append([ExtraCommand, CommandWB])
@@ -8716,6 +8728,9 @@ class ModernMenu(RibbonBar):
                 # Add the new panel to the dict
                 StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", self.currentCategory().objectName(), f"{title}_newPanel"], endEmpty=True)
                 self.workBenchDict["newPanels"][self.currentCategory().objectName()][f"{title}_newPanel"] = []
+                # Add a parameter in the workbench section
+                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["workbenches", self.currentCategory().objectName(), "toolbars", f"{title}_newPanel", "IsGlobal"], endEmpty=True)
+                self.workBenchDict["workbenches"][self.currentCategory().objectName()]["toolbars"][f"{title}_newPanel"]["IsGlobal"] = False
                 
                 # Close any panel that is removed
                 for panel in self.RemovedPanels:
@@ -8752,7 +8767,12 @@ class ModernMenu(RibbonBar):
                 # Add the new panel to the dict
                 StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", f"{title}_newPanel"], endEmpty=True)
                 self.workBenchDict["newPanels"]["Global"][f"{title}_newPanel"] = []
-                
+                # Add a parameter in the workbench section
+                for WorkbenchName_Key in self.workBenchDict["workbenches"].keys():
+                    if "toolbars" in self.workBenchDict["workbenches"][WorkbenchName_Key]:
+                        StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["workbenches", WorkbenchName_Key, "toolbars", f"{title}_newPanel", "IsGlobal"], endEmpty=True)
+                        self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"][f"{title}_newPanel"]["IsGlobal"] = bool(True)
+            
                 # Close any panel that is removed           
                 for panel in self.RemovedPanels:
                     if panel.objectName() == f"{title}_newPanel":
@@ -8766,40 +8786,134 @@ class ModernMenu(RibbonBar):
         
         # _newPanel
         if panel.objectName().endswith("_newPanel"):
-            # Remove the panel from the newPanels dict
-            if WorkBenchName in self.workBenchDict["newPanels"]:
-                if panel.objectName() in self.workBenchDict["newPanels"][WorkBenchName]:
-                    del self.workBenchDict["newPanels"][WorkBenchName][panel.objectName()]
-                if len(self.workBenchDict["newPanels"][WorkBenchName].keys()) == 0:
-                    del self.workBenchDict["newPanels"][WorkBenchName]
-            
-            ## Remove the panel also from the workbench dict
-            if WorkBenchName in self.workBenchDict["workbenches"]:
-                orderList = []
-                if "order" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"]:
-                    orderList: list = self.workBenchDict["workbenches"][WorkBenchName]["toolbars"]["order"]
-                    if panel.objectName() in orderList:
-                        orderList.remove(panel.objectName())
+            # Remove the panel from the workbench dict
+            if WorkBenchName in self.workBenchDict["workbenches"] and "toolbars" in self.workBenchDict["workbenches"][WorkBenchName] and panel.objectName() in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"]:
+                if (
+                    ("IsGlobal" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()] and self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["IsGlobal"] is False)
+                    or "IsGlobal" not in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]
+                ): 
+                    orderList = []
+                    if "order" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"]:
+                        orderList: list = self.workBenchDict["workbenches"][WorkBenchName]["toolbars"]["order"]
+                        if panel.objectName() in orderList:
+                            orderList.remove(panel.objectName())
+                        
+                        # update the order list
+                        self.workBenchDict["workbenches"][WorkBenchName]["order"] = orderList
                     
-                    # update the order list
-                    self.workBenchDict["workbenches"][WorkBenchName]["order"] = orderList
+                    # Remove the panel also from the workbench dict
+                    if panel.objectName() in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"]:
+                        if "commands" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]:
+                            del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["commands"]
+                        if "order" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]:
+                            del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["order"]
+                        if "Enabled" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]:
+                            del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["Enabled"]
+
+                        del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]
+
                 
-                # Remove the panel also from the workbench dict
-                if panel.objectName() in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"]:
-                    if "commands" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]:
-                        del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["commands"]
-                    if "order" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]:
-                        del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["order"]
-                    if "Enabled" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]:
-                        del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["Enabled"]
+                    # Remove the panel from the newPanels dict
+                    if WorkBenchName in self.workBenchDict["newPanels"]:
+                        if panel.objectName() in self.workBenchDict["newPanels"][WorkBenchName]:
+                            del self.workBenchDict["newPanels"][WorkBenchName][panel.objectName()]
+                        if len(self.workBenchDict["newPanels"][WorkBenchName].keys()) == 0:
+                            del self.workBenchDict["newPanels"][WorkBenchName]
                     
-                    # self.workBenchDict["workbenches"][WorkBenchName]["toolbars"].pop(panel.objectName())
-                    del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]
-            
-            # Close the panel
-            panel.close()
-            self.RemovedPanels.append(panel)
-            return
+                    # Close the panel
+                    panel.close()
+                    self.RemovedPanels.append(panel)
+                    return
+                
+                if "IsGlobal" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()] and self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["IsGlobal"] is True:         
+                    Question = translate(
+                        "FreeCAD Ribbon", 
+                        "This panel is added to all tabs.\nDo you want to remove it from all tabs?",
+                    )
+                    Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
+                    if Answer == "yes":
+                        for WorkbenchName_Key in self.workBenchDict["workbenches"].keys():
+                            if "toolbars" in self.workBenchDict["workbenches"][WorkbenchName_Key] and panel.objectName() in self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"]:
+                                if "order" in self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"]:
+                                    orderList: list = self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"]["order"]
+                                    if panel.objectName() in orderList:
+                                        orderList.remove(panel.objectName())
+                                    
+                                    # update the order list
+                                    self.workBenchDict["workbenches"][WorkbenchName_Key]["order"] = orderList
+                                
+                                # Remove the panel also from the workbench dict
+                                if panel.objectName() in self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"]:
+                                    if "commands" in self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"][panel.objectName()]:
+                                        del self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"][panel.objectName()]["commands"]
+                                    if "order" in self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"][panel.objectName()]:
+                                        del self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"][panel.objectName()]["order"]
+                                    if "Enabled" in self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"][panel.objectName()]:
+                                        del self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"][panel.objectName()]["Enabled"]
+
+                                    del self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"][panel.objectName()]
+                    if Answer == "no":
+                        Commands = []
+                        panelList = []
+                        
+                        # Get a list of commands
+                        if "commands" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]:
+                            Commands = self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["commands"].keys()
+                        
+                        # Create a commandItem for the newPanel dicts
+                        for Command in Commands:
+                            for CommandItem in self.List_Commands:
+                                if CommandItem[0] == Command:
+                                    panelList.append([Command ,CommandItem[3]])
+                        
+                        # Remove the panel also from the current workbench dict
+                        if panel.objectName() in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"]:
+                            if "commands" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]:
+                                del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["commands"]
+                            if "order" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]:
+                                del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["order"]
+                            if "Enabled" in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]:
+                                del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]["Enabled"]
+
+                            del self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][panel.objectName()]
+
+                        for WorkbenchName_Key in self.workBenchDict["workbenches"].keys():
+                            # Set the "IsGlobal" parameter to False
+                            if ("toolbars" in self.workBenchDict["workbenches"][WorkbenchName_Key] 
+                                and panel.objectName() in self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"] 
+                                and "IsGlobal" in self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"][panel.objectName()]
+                            ):
+                                self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"][panel.objectName()]["IsGlobal"] = bool(False)
+
+                            # Update the newPanels dict with a panel per workbench
+                            StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", WorkbenchName_Key, panel.objectName()], endEmpty=True)
+                            self.workBenchDict["newPanels"][WorkbenchName_Key][panel.objectName()] = panelList
+                                
+                    # Remove the panel from the newPanels dict
+                    if "Global" in self.workBenchDict["newPanels"]:
+                        if panel.objectName() in self.workBenchDict["newPanels"]["Global"]:
+                            del self.workBenchDict["newPanels"]["Global"][panel.objectName()]
+                        if len(self.workBenchDict["newPanels"]["Global"].keys()) == 0:
+                            del self.workBenchDict["newPanels"]["Global"]
+                    
+                    # Close the panel
+                    panel.close()
+                    self.RemovedPanels.append(panel)
+                    
+                    # Update the other tabs
+                    for CategoryName, Category in self.categories().items():
+                        if Category.objectName() in self.isWbLoaded and len(Category.panels().keys()) > 0 and panel.objectName() in Category.panels().keys() and Category.objectName() != self.currentCategory().objectName():
+                            objPanel = Category.panel(panel.objectName())
+                            # Create a new panel with the extra command
+                            newPanel = self.CreatePanel(Category.objectName(), panel.objectName(), addPanel=False, Dict=self.workBenchDict, UpdateDict=False, ignoreColumnLimit=True,showEnableControl=True, enableSeparator=True, ActivateButtons=True)                              
+                            # Replace the old panel with the new panel
+                            Category.replacePanel(objPanel, newPanel)
+                            Category.panels()[panel.objectName()] = newPanel
+                            # Close the old panel
+                            objPanel.close()
+                            # Print a message
+                            StandardFunctions.Print(translate( "FreeCAD Ribbon", f"RibbonUI: {panel.objectName()} is updated for {CategoryName}"))
+                    return        
             
         # _custom
         if panel.objectName().endswith("_custom"):
@@ -9743,12 +9857,6 @@ class ModernMenu(RibbonBar):
         workbenchDict = {}
         BackUpDict = Dict.copy()
         
-        # # Compare the current CommitID with the stored CommitID. If they are different store the ID and continue
-        # if Parameters_Ribbon.Settings.GetStringSetting("CommitID") == self.CommitID and skipIdCheck is False:
-        #     return
-        # else:
-        #     Parameters_Ribbon.Settings.SetStringSetting("CommitID", self.CommitID)
-        
         # function to correct the dic
         def UpdateDict(Dict, WorkBenchName):
             if "workbenches" in Dict and WorkBenchName in Dict["workbenches"] and "toolbars" in Dict["workbenches"][WorkBenchName]:
@@ -9765,8 +9873,8 @@ class ModernMenu(RibbonBar):
                         workbenchDict["workbenches"][WorkBenchName]["toolbars"]["order"] = orderList
                     else:
                         for item in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar].keys():
-                            if "commands" not in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar].keys():
-                                continue
+                            # if "commands" not in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar].keys():
+                            #     continue
                             if (
                                 "commands" in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar].keys() 
                             and len(Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"])  == 0
@@ -9803,13 +9911,20 @@ class ModernMenu(RibbonBar):
                             if item == "Enabled":
                                 StandardFunctions.add_keys_nested_dict(workbenchDict, ["workbenches", WorkBenchName, "toolbars", ToolBar, "Enabled"], endEmpty=True)
                                 workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["Enabled"] = Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["Enabled"]
+                            # check if the toolbar is global
+                            if item == "IsGlobal":
+                                StandardFunctions.add_keys_nested_dict(workbenchDict, ["workbenches", WorkBenchName, "toolbars", ToolBar, "IsGlobal"], endEmpty=True)
+                                workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["IsGlobal"] = Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["IsGlobal"]
+                        if "IsGlobal" not in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar].keys():
+                            StandardFunctions.add_keys_nested_dict(workbenchDict, ["workbenches", WorkBenchName, "toolbars", ToolBar, "IsGlobal"], endEmpty=True)
+                            workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["IsGlobal"] = bool(False)
                 
             if "workbenches" in Dict and WorkBenchName in Dict["workbenches"]:
                 StandardFunctions.add_keys_nested_dict(workbenchDict, ["workbenches", WorkBenchName, "Enabled"], endEmpty=True)
                 if "Enabled" in Dict["workbenches"][WorkBenchName]:
                     workbenchDict["workbenches"][WorkBenchName]["Enabled"] = Dict["workbenches"][WorkBenchName]["Enabled"]
                 else:
-                    workbenchDict["workbenches"][WorkBenchName]["Enabled"] = True
+                    workbenchDict["workbenches"][WorkBenchName]["Enabled"] = True                    
                 
         # Check if there are workbenches and toolbars in the ribbon structure
         if "workbenches" in Dict and WorkBenchName == "":
