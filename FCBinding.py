@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide6.QtGui import (
+from PySide.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -58,7 +58,7 @@ from PySide6.QtGui import (
     QStandardItem,
     QPalette,    
     )
-from PySide6.QtWidgets import (
+from PySide.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -107,7 +107,7 @@ from PySide6.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide6.QtCore import (
+from PySide.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -2463,9 +2463,9 @@ class ModernMenu(RibbonBar):
             if "customToolbars" in self.ribbonStructure and "customToolbars" in WorkbenchDict:
                 self.ribbonStructure["customToolbars"] = WorkbenchDict["customToolbars"]
             if "newPanels" in self.ribbonStructure and "newPanels" in WorkbenchDict:
-                self.ribbonStructure["newPanels"].update(WorkbenchDict["newPanels"])
+                self.ribbonStructure["newPanels"] = WorkbenchDict["newPanels"]
             if "dropdownButtons" in self.ribbonStructure and "dropdownButtons" in WorkbenchDict:
-                self.ribbonStructure["dropdownButtons"].update(WorkbenchDict["dropdownButtons"])
+                self.ribbonStructure["dropdownButtons"] = WorkbenchDict["dropdownButtons"]
             
             # Update the ribbonStructure dict with the temporary GeneralDict
             if "ignoredToolbars" in self.ribbonStructure and "ignoredToolbars" in GeneralDict:
@@ -8737,7 +8737,7 @@ class ModernMenu(RibbonBar):
                 for panel in self.RemovedPanels:
                     if panel.objectName() == f"{title}_newPanel":
                         self.RemovedPanels.remove(panel)
-                        panel.close()
+                        panel.deleteLater()
             # If it is a panel ment for all tabs, go here
             if addGlobal:
                 # Go through all tabs
@@ -8778,7 +8778,7 @@ class ModernMenu(RibbonBar):
                 for panel in self.RemovedPanels:
                     if panel.objectName() == f"{title}_newPanel":
                         self.RemovedPanels.remove(panel)
-                        panel.close()
+                        panel.deleteLater()
         return
     
     def RemovePanelFromDict(self, panel: RibbonPanel):
