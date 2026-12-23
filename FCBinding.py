@@ -2844,7 +2844,7 @@ class ModernMenu(RibbonBar):
                             # Get the command to be added
                             ExtraCommand = widget.currentItem().data(Qt.ItemDataRole.UserRole)
                             # If the command is part of a dropdown, get the actual command name
-                            if len(ExtraCommand.split(", ")) > 1 and CommandName.split(", ")[1].isdigit():
+                            if len(ExtraCommand.split(", ")) > 1 and ExtraCommand.split(", ")[1].isdigit():
                                 Command = Gui.Command.get(ExtraCommand.split(", ")[0])
                                 if Command is not None:
                                     i = int(ExtraCommand.split(", ")[1])

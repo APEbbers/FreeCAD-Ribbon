@@ -513,21 +513,28 @@ def CreateCache(RestartFreeCAD=False):
 
 # region - helper functions
 def GetCommand(CommandName):
-    if len(CommandName.split(", ")) > 1 and CommandName.split(", ")[1].isdigit():
-        # Split the commandname
-        CommandName_1 = CommandName.split(", ")[0]
-        ActionNumber = int(CommandName.split(", ")[1])
-        # Get the parent command
-        ParentCommand = Gui.Command.get(CommandName_1)
-        # If parent is not none, get the action based on the number
-        if ParentCommand is not None:
-            action = ParentCommand.getAction()[ActionNumber]
-            if action.objectName() != "":
-                CommandName = action.objectName()
-                return CommandName
-            else:
-                return CommandName
-        return CommandName
+    try:
+        if len(CommandName.split(", ")) > 1 and CommandName.split(", ")[1].isdigit():
+            # Split the commandname
+            CommandName_1 = CommandName.split(", ")[0]
+            ActionNumber = int(CommandName.split(", ")[1])
+            # Get the parent command
+            ParentCommand = Gui.Command.get(CommandName_1)
+            # If parent is not none, get the action based on the number
+            if ParentCommand is not None:
+                action = ParentCommand.getAction()[ActionNumber]
+                if action.objectName() != "":
+                    CommandName = action.objectName()
+                    return CommandName
+                else:
+                    return CommandName
+            return CommandName
+    except Exception:
+        message = f"The command {CommandName} resulted in an error"
+        if Parameters.DEBUG_MODE:
+            message = message + ".\ntraceback:\n" + traceback.format_exc()
+            print(message)
+        return ""
     return CommandName
 
 
