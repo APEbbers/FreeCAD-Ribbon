@@ -195,7 +195,7 @@
       <string notr="true"/>
      </property>
      <property name="currentIndex">
-      <number>2</number>
+      <number>3</number>
      </property>
      <property name="elideMode">
       <enum>Qt::TextElideMode::ElideRight</enum>
@@ -3054,7 +3054,7 @@
               </size>
              </property>
              <property name="title">
-              <string>Ovelay settings</string>
+              <string>Overlay settings</string>
              </property>
              <property name="checkable">
               <bool>false</bool>

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'SettingsVnkMuq.ui'
+## Form generated from reading UI file 'SettingsxQcJxS.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -20,6 +20,8 @@ from PySide.QtWidgets import (QAbstractSpinBox, QApplication, QCheckBox, QComboB
     QLabel, QPushButton, QScrollArea, QSizePolicy,
     QSlider, QSpacerItem, QSpinBox, QTabWidget,
     QToolButton, QVBoxLayout, QWidget)
+
+from Gui.Widgets import Gui
 
 class Ui_Settings(object):
     def setupUi(self, Settings):
@@ -1581,7 +1583,7 @@ class Ui_Settings(object):
         self.EnableBackGroundColor.toggled.connect(self.label_48.setEnabled)
         self.EnableBackGroundColor.toggled.connect(self.Color_Background.setEnabled)
 
-        self.tabWidget.setCurrentIndex(2)
+        self.tabWidget.setCurrentIndex(3)
 
 
         QMetaObject.connectSlotsByName(Settings)
@@ -1710,7 +1712,7 @@ class Ui_Settings(object):
         self.PreferedViewPanel.setItemText(3, QCoreApplication.translate("Settings", u"None", None))
 
         self.EnableToolsPanel.setText(QCoreApplication.translate("Settings", u"Use standard Tools panel", None))
-        self.OverlaySettings.setTitle(QCoreApplication.translate("Settings", u"Ovelay settings", None))
+        self.OverlaySettings.setTitle(QCoreApplication.translate("Settings", u"Overlay settings", None))
         self.label_26.setText(QCoreApplication.translate("Settings", u"<span style=\" font-size:8pt; font-weight:700; font-style:italic;\">Warning:</span><br><span style=\" font-size:8pt; font-style:italic;\">When overlay is enabled by default, the ribbon is hidden until you open or create a document. Use &quot;ctrl+N&quot; (Linux, Windows) or &quot;meta+N&quot; (macOs) to create a new document.</span></p><p><span style=\" font-size:8pt; font-style:italic;\">The pin button does not work with FreeCAD's overlay function. Enabling this, replaces the pin button with a overlay button.</span></p></body></html>", None))
         self.OverlayState.setItemText(0, QCoreApplication.translate("Settings", u"Visible", None))
         self.OverlayState.setItemText(1, QCoreApplication.translate("Settings", u"Hidden", None))
