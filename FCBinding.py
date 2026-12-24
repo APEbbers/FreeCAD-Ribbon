@@ -157,6 +157,7 @@ import LoadSettings_Ribbon
 import LoadLicenseForm_Ribbon
 import LoadAddCommands
 import LoadLayoutIntroDialog
+import LoadTabGroupDialog
 import CacheFunctions
 import Standard_Functions_Ribbon as StandardFunctions
 from Standard_Functions_Ribbon import CommandInfoCorrections, QScopedCursorOverride
@@ -5486,16 +5487,19 @@ class ModernMenu(RibbonBar):
                     self.ComboBox.addItem(group)
                     
         # Add a button for the TabGroup dialog
-        self.TabGroupDialog = QToolButton(self.rightToolBar())
-        self.TabGroupDialog.setIcon(os.path.join(pathIcons, "TabGroupDialog.svg"))
-        self.TabGroupDialog.setFixedSize(QSize(self.RightToolBarButtonSize, self.RightToolBarButtonSize))
+        self.TabGroupDialog = QToolButton()
+        self.TabGroupDialog.setIcon(QPixmap(os.path.join(pathIcons, "TabGroupDialog.svg")))
+        self.TabGroupDialog.setFixedWidth(self.RightToolBarButtonSize)
+        self.TabGroupDialog.setFixedHeight(SettingsButton.height())
+        self.TabGroupDialog.setContentsMargins(0,0,0,0)
         self.setStyleSheet("""QToolTip {
                     background-color: #FFFFE1;
                     color: black;
                     border: black solid 1px;
                     border-radius: 2px;
                     }"""
-                )     
+                )    
+        self.TabGroupDialog.clicked.connect(self.loadTabGroupDialog) 
      
         # Hide the self.ComboBox by default
         self.ComboBox.hide()
@@ -6432,8 +6436,34 @@ class ModernMenu(RibbonBar):
                 # Add the dockwidget
                 mw.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, RibbonLayoutDock, Qt.Orientation.Horizontal)
 
-            # indicate that the design menu is loaded
-            self.DesignMenuLoaded = True
+        return
+    
+    # Function for loading the settings menu
+    def loadTabGroupDialog(self):
+        # If there is already a form, return
+        if mw.findChild(QDockWidget, "TabGroupDialog") is not None:
+            return
+
+        with QScopedCursorOverride():   
+            # Get the form
+            Dialog = LoadTabGroupDialog.LoadDialog(mw)
+            if Parameters.DOCKED_DIALOGS is False:
+                # Show the form
+                Dialog.form.show()
+            else:
+                RibbonLayoutDock = QDockWidget(mw)
+                # set the name of the object and the window title
+                RibbonLayoutDock.setObjectName("TabGroupDialog")
+                RibbonLayoutDock.setWindowTitle("Create or update TabGroups")
+                RibbonLayoutDock.setContentsMargins(0, 0, 0, 0)
+                RibbonLayoutDock.setWidget(Dialog.form)
+                # Set the allowed areas to dock
+                RibbonLayoutDock.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea|Qt.DockWidgetArea.RightDockWidgetArea)
+                # Add the custom context menu for dockwidgets
+                RibbonLayoutDock.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+                RibbonLayoutDock.customContextMenuRequested.connect(lambda pos: self.contextMenu_Panels_ToolBars(pos))
+                # Add the dockwidget
+                mw.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, RibbonLayoutDock, Qt.Orientation.Horizontal)
         return
 
     # Build the panels from active workbench

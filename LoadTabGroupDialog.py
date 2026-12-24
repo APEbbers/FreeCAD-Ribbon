@@ -1,0 +1,140 @@
+# *************************************************************************
+# *                                                                       *
+# * Copyright (c) 2019-2024 Paul Ebbers                                   *
+# *                                                                       *
+# * This program is free software; you can redistribute it and/or modify  *
+# * it under the terms of the GNU Lesser General Public License (LGPL)    *
+# * as published by the Free Software Foundation; either version 3 of     *
+# * the License, or (at your option) any later version.                   *
+# * for detail see the LICENCE text file.                                 *
+# *                                                                       *
+# * This program is distributed in the hope that it will be useful,       *
+# * but WITHOUT ANY WARRANTY; without even the implied warranty of        *
+# * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the         *
+# * GNU Library General Public License for more details.                  *
+# *                                                                       *
+# * You should have received a copy of the GNU Library General Public     *
+# * License along with this program; if not, write to the Free Software   *
+# * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  *
+# * USA                                                                   *
+# *                                                                       *
+# *************************************************************************
+import FreeCAD as App  # pyright: ignore[reportMissingModuleSource]
+import FreeCADGui as Gui  # pyright: ignore[reportMissingModuleSource]
+import os
+
+from PySide.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop, QTimer, QMimeData
+from PySide.QtWidgets import (
+    QTabWidget,
+    QSlider,
+    QSpinBox,
+    QCheckBox,
+    QComboBox,
+    QLabel,
+    QDialogButtonBox,
+    QApplication,
+    QPushButton,
+    QDialog,
+    QListWidget,
+    QListWidgetItem,
+    QLineEdit,
+    QToolBar,
+    QToolButton,
+    QDockWidget,
+    QSizePolicy,
+    QGridLayout,
+    QHBoxLayout,
+    QTableWidget,
+    QAbstractScrollArea,
+    QAbstractItemView,    
+)
+from PySide.QtGui import QIcon, QPixmap, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QCursor, QKeyEvent, QKeySequence, QDrag
+
+import sys
+import json
+import Standard_Functions_Ribbon as StandardFunctions
+from Standard_Functions_Ribbon import CommandInfoCorrections, QScopedCursorOverride, contextManager
+from Parameters_Ribbon import Parameters
+import FCBinding
+from CustomWidgets import QuickAccessToolButton, CustomControls
+import StyleMapping_Ribbon
+import subprocess
+
+# Get the resources
+ConfigDirectory = Parameters.CONFIG_DIR
+pathIcons = Parameters.ICON_LOCATION
+pathStylSheets = Parameters.STYLESHEET_LOCATION
+pathUI = Parameters.UI_LOCATION
+pathScripts = os.path.join(ConfigDirectory, "Scripts")
+pathPackages = os.path.join(os.path.dirname(__file__), "Resources", "packages")
+pathBackup = Parameters.BACKUP_LOCATION
+sys.path.append(ConfigDirectory)
+sys.path.append(pathIcons)
+sys.path.append(pathStylSheets)
+sys.path.append(pathUI)
+sys.path.append(pathPackages)
+sys.path.append(pathBackup)
+
+# import graphical created Ui. (With QtDesigner or QtCreator)
+import TabGroups_ui as TabGroups_ui
+
+# Define the translation
+translate = App.Qt.translate
+
+ # Get the main window from FreeCAD
+mw = Gui.getMainWindow()
+
+class LoadDialog(TabGroups_ui.Ui_Form):
+            
+    def __init__(self, IconList, ribbonStructure, parent = None):
+        super(LoadDialog, self).__init__()
+
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
+    
+        # # this will create a Qt widget from our ui file
+        self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "TabGroups.ui"))
+        # Set its title
+        self.form.setWindowTitle(translate("FreeCAD Ribbon", "Add or remove buttons"))
+        self.form.setAcceptDrops(True)
+        self.form.setModal(False)
+        
+        # Make sure that the dialog stays on top
+        session_id = ""
+        try:
+            session_id = subprocess.getoutput("env | grep -E -i 'x11|xorg|wayland'").split()[1].split("=")[1]
+        except Exception:
+            pass
+        self.form.raise_()
+        if session_id == "wayland":
+            self.form.setParent(parent)
+            self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
+            self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        else:
+            self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
+        self.form.setFocus(Qt.FocusReason.PopupFocusReason)
+        
+        # Get the style from the main window and use it for this form
+        palette = mw.palette()
+        self.form.setPalette(palette)
+        Style = mw.style()
+        self.form.setStyle(Style)
+
+        # Position the dialog in front of FreeCAD
+        centerPoint = mw.geometry().center()
+        Rectangle = self.form.frameGeometry()
+        Rectangle.moveCenter(centerPoint)
+        delta = 0
+        if RibbonBar.frameGeometry().bottomLeft().y() > Rectangle.topLeft().y():
+            delta = RibbonBar.frameGeometry().bottomLeft().y() - Rectangle.topLeft().y()
+        self.form.move(Rectangle.topLeft().x(), Rectangle.topLeft().y() + delta)
+        
+        # add a stylesheet entry for the hover color for menus
+        StyleSheet_Addition = (
+            "QMenu::item:selected, QMenu::menuAction:selected, QMenuBar::item:selected, QComboBox::item:selected, QListView::item:hover, QListView::item:selected {background-color: "
+            + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+            + ";}"
+        )
+        StyleSheet = self.form.styleSheet() + StyleSheet_Addition
+        self.form.setStyleSheet(StyleSheet)
+        
+        return
