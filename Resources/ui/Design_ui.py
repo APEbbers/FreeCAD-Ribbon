@@ -1,21 +1,21 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'DesigneZfioc.ui'
+## Form generated from reading UI file 'DesignUpAsij.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.11.1
+## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
     QMetaObject, QObject, QPoint, QRect,
     QSize, QTime, QUrl, Qt)
-from PySide.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide.QtWidgets import (QAbstractItemView, QAbstractScrollArea, QApplication, QCheckBox,
+from PySide6.QtWidgets import (QAbstractItemView, QAbstractScrollArea, QApplication, QCheckBox,
     QComboBox, QFrame, QGridLayout, QGroupBox,
     QHeaderView, QLabel, QLayout, QLineEdit,
     QListView, QListWidget, QListWidgetItem, QPushButton,
@@ -45,51 +45,51 @@ class Ui_Form(object):
         self.DockedButtonFrame.setObjectName(u"DockedButtonFrame")
         self.gridLayout_49 = QGridLayout(self.DockedButtonFrame)
         self.gridLayout_49.setObjectName(u"gridLayout_49")
-        self.horizontalSpacer_11 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.gridLayout_49.addItem(self.horizontalSpacer_11, 0, 6, 1, 1)
-
         self.horizontalSpacer_10 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.gridLayout_49.addItem(self.horizontalSpacer_10, 0, 0, 1, 1)
 
-        self.verticalSpacer_22 = QSpacerItem(20, 10, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
-
-        self.gridLayout_49.addItem(self.verticalSpacer_22, 1, 4, 1, 1)
-
-        self.Close_2 = QPushButton(self.DockedButtonFrame)
-        self.Close_2.setObjectName(u"Close_2")
-
-        self.gridLayout_49.addWidget(self.Close_2, 0, 2, 1, 1)
-
         self.Cancel_2 = QPushButton(self.DockedButtonFrame)
         self.Cancel_2.setObjectName(u"Cancel_2")
 
-        self.gridLayout_49.addWidget(self.Cancel_2, 0, 4, 1, 1)
+        self.gridLayout_49.addWidget(self.Cancel_2, 0, 5, 1, 1)
+
+        self.horizontalSpacer_11 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout_49.addItem(self.horizontalSpacer_11, 0, 7, 1, 1)
 
         self.UpdateJson_2 = QPushButton(self.DockedButtonFrame)
         self.UpdateJson_2.setObjectName(u"UpdateJson_2")
 
         self.gridLayout_49.addWidget(self.UpdateJson_2, 0, 1, 1, 1)
 
+        self.verticalSpacer_22 = QSpacerItem(20, 10, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+
+        self.gridLayout_49.addItem(self.verticalSpacer_22, 1, 5, 1, 1)
+
+        self.Close_2 = QPushButton(self.DockedButtonFrame)
+        self.Close_2.setObjectName(u"Close_2")
+
+        self.gridLayout_49.addWidget(self.Close_2, 0, 3, 1, 1)
+
+        self.SaveCurrentLayout_2 = QPushButton(self.DockedButtonFrame)
+        self.SaveCurrentLayout_2.setObjectName(u"SaveCurrentLayout_2")
+
+        self.gridLayout_49.addWidget(self.SaveCurrentLayout_2, 0, 2, 1, 1)
+
 
         self.gridLayout_53.addWidget(self.DockedButtonFrame, 0, 0, 1, 1)
 
         self.gridLayout_6 = QGridLayout()
         self.gridLayout_6.setObjectName(u"gridLayout_6")
+        self.horizontalSpacer_2 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout_6.addItem(self.horizontalSpacer_2, 3, 4, 1, 1)
+
         self.UpdateJson = QPushButton(Form)
         self.UpdateJson.setObjectName(u"UpdateJson")
 
-        self.gridLayout_6.addWidget(self.UpdateJson, 3, 4, 1, 1)
-
-        self.Close = QPushButton(Form)
-        self.Close.setObjectName(u"Close")
-
-        self.gridLayout_6.addWidget(self.Close, 3, 5, 1, 1)
-
-        self.horizontalSpacer_2 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.gridLayout_6.addItem(self.horizontalSpacer_2, 3, 3, 1, 1)
+        self.gridLayout_6.addWidget(self.UpdateJson, 3, 5, 1, 1)
 
         self.scrollArea = QScrollArea(Form)
         self.scrollArea.setObjectName(u"scrollArea")
@@ -102,7 +102,6 @@ class Ui_Form(object):
         self.scrollArea.setWidgetResizable(True)
         self.scrollAreaWidgetContents = QWidget()
         self.scrollAreaWidgetContents.setObjectName(u"scrollAreaWidgetContents")
-        self.scrollAreaWidgetContents.setGeometry(QRect(0, 0, 1187, 621))
         self.gridLayout_26 = QGridLayout(self.scrollAreaWidgetContents)
         self.gridLayout_26.setObjectName(u"gridLayout_26")
         self.tabWidget = QTabWidget(self.scrollAreaWidgetContents)
@@ -578,22 +577,38 @@ class Ui_Form(object):
         self.RemoveWorkbench_IW.setText(u"...")
         self.RemoveWorkbench_IW.setArrowType(Qt.ArrowType.LeftArrow)
 
-        self.gridLayout_4.addWidget(self.RemoveWorkbench_IW, 2, 0, 1, 1)
+        self.gridLayout_4.addWidget(self.RemoveWorkbench_IW, 5, 0, 1, 1)
+
+        self.verticalSpacer_5 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.gridLayout_4.addItem(self.verticalSpacer_5, 9, 0, 1, 1)
+
+        self.verticalSpacer_4 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.gridLayout_4.addItem(self.verticalSpacer_4, 0, 0, 1, 1)
 
         self.AddWorkbench_IW = QToolButton(self.frame1)
         self.AddWorkbench_IW.setObjectName(u"AddWorkbench_IW")
         self.AddWorkbench_IW.setText(u"...")
         self.AddWorkbench_IW.setArrowType(Qt.ArrowType.RightArrow)
 
-        self.gridLayout_4.addWidget(self.AddWorkbench_IW, 1, 0, 1, 1)
+        self.gridLayout_4.addWidget(self.AddWorkbench_IW, 4, 0, 1, 1)
 
-        self.verticalSpacer_4 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.verticalSpacer_23 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
 
-        self.gridLayout_4.addItem(self.verticalSpacer_4, 0, 0, 1, 1)
+        self.gridLayout_4.addItem(self.verticalSpacer_23, 6, 0, 1, 1)
 
-        self.verticalSpacer_5 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.MoveUpCommand_IW = QToolButton(self.frame1)
+        self.MoveUpCommand_IW.setObjectName(u"MoveUpCommand_IW")
+        self.MoveUpCommand_IW.setArrowType(Qt.ArrowType.UpArrow)
 
-        self.gridLayout_4.addItem(self.verticalSpacer_5, 3, 0, 1, 1)
+        self.gridLayout_4.addWidget(self.MoveUpCommand_IW, 7, 0, 1, 1)
+
+        self.MoveDownCommand_IW = QToolButton(self.frame1)
+        self.MoveDownCommand_IW.setObjectName(u"MoveDownCommand_IW")
+        self.MoveDownCommand_IW.setArrowType(Qt.ArrowType.DownArrow)
+
+        self.gridLayout_4.addWidget(self.MoveDownCommand_IW, 8, 0, 1, 1)
 
 
         self.gridLayout_3.addLayout(self.gridLayout_4, 1, 1, 1, 1)
@@ -1360,32 +1375,15 @@ class Ui_Form(object):
 
         self.tabWidget.addTab(self.RibbonDesign, "")
 
-        self.gridLayout_26.addWidget(self.tabWidget, 0, 1, 1, 1)
+        self.gridLayout_26.addWidget(self.tabWidget, 0, 0, 1, 1)
 
         self.scrollArea.setWidget(self.scrollAreaWidgetContents)
 
-        self.gridLayout_6.addWidget(self.scrollArea, 1, 0, 1, 11)
-
-        self.Cancel = QPushButton(Form)
-        self.Cancel.setObjectName(u"Cancel")
-
-        self.gridLayout_6.addWidget(self.Cancel, 3, 7, 1, 1)
-
-        self.HelpButton = QToolButton(Form)
-        self.HelpButton.setObjectName(u"HelpButton")
-        self.HelpButton.setText(u"...")
-
-        self.gridLayout_6.addWidget(self.HelpButton, 3, 10, 1, 1)
+        self.gridLayout_6.addWidget(self.scrollArea, 1, 0, 1, 13)
 
         self.horizontalSpacer_3 = QSpacerItem(10, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
 
-        self.gridLayout_6.addItem(self.horizontalSpacer_3, 3, 9, 1, 1)
-
-        self.RestoreJson = QPushButton(Form)
-        self.RestoreJson.setObjectName(u"RestoreJson")
-        self.RestoreJson.setEnabled(True)
-
-        self.gridLayout_6.addWidget(self.RestoreJson, 3, 2, 1, 1)
+        self.gridLayout_6.addItem(self.horizontalSpacer_3, 3, 11, 1, 1)
 
         self.ResetJson = QPushButton(Form)
         self.ResetJson.setObjectName(u"ResetJson")
@@ -1393,9 +1391,16 @@ class Ui_Form(object):
 
         self.gridLayout_6.addWidget(self.ResetJson, 3, 0, 1, 1)
 
-        self.horizontalSpacer = QSpacerItem(10, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
+        self.HelpButton = QToolButton(Form)
+        self.HelpButton.setObjectName(u"HelpButton")
+        self.HelpButton.setText(u"...")
 
-        self.gridLayout_6.addItem(self.horizontalSpacer, 3, 1, 1, 1)
+        self.gridLayout_6.addWidget(self.HelpButton, 3, 12, 1, 1)
+
+        self.Cancel = QPushButton(Form)
+        self.Cancel.setObjectName(u"Cancel")
+
+        self.gridLayout_6.addWidget(self.Cancel, 3, 9, 1, 1)
 
         self.gridLayout_28 = QGridLayout()
         self.gridLayout_28.setObjectName(u"gridLayout_28")
@@ -1427,7 +1432,27 @@ class Ui_Form(object):
         self.gridLayout_28.addWidget(self.TimeStamp_Reloaded, 1, 2, 1, 1)
 
 
-        self.gridLayout_6.addLayout(self.gridLayout_28, 2, 0, 1, 11)
+        self.gridLayout_6.addLayout(self.gridLayout_28, 2, 0, 1, 13)
+
+        self.RestoreJson = QPushButton(Form)
+        self.RestoreJson.setObjectName(u"RestoreJson")
+        self.RestoreJson.setEnabled(True)
+
+        self.gridLayout_6.addWidget(self.RestoreJson, 3, 2, 1, 1)
+
+        self.horizontalSpacer = QSpacerItem(10, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout_6.addItem(self.horizontalSpacer, 3, 1, 1, 1)
+
+        self.Close = QPushButton(Form)
+        self.Close.setObjectName(u"Close")
+
+        self.gridLayout_6.addWidget(self.Close, 3, 7, 1, 1)
+
+        self.SaveCurrentLayout = QPushButton(Form)
+        self.SaveCurrentLayout.setObjectName(u"SaveCurrentLayout")
+
+        self.gridLayout_6.addWidget(self.SaveCurrentLayout, 3, 6, 1, 1)
 
 
         self.gridLayout_53.addLayout(self.gridLayout_6, 1, 0, 1, 1)
@@ -1435,7 +1460,7 @@ class Ui_Form(object):
 
         self.retranslateUi(Form)
 
-        self.tabWidget.setCurrentIndex(7)
+        self.tabWidget.setCurrentIndex(3)
 
 
         QMetaObject.connectSlotsByName(Form)
@@ -1443,14 +1468,14 @@ class Ui_Form(object):
 
     def retranslateUi(self, Form):
         Form.setWindowTitle(QCoreApplication.translate("Form", u"Ribbon design", None))
-        self.Close_2.setText(QCoreApplication.translate("Form", u"Ok", None))
         self.Cancel_2.setText(QCoreApplication.translate("Form", u"Cancel", None))
 #if QT_CONFIG(shortcut)
         self.Cancel_2.setShortcut(QCoreApplication.translate("Form", u"Esc", None))
 #endif // QT_CONFIG(shortcut)
-        self.UpdateJson_2.setText(QCoreApplication.translate("Form", u"Apply", None))
-        self.UpdateJson.setText(QCoreApplication.translate("Form", u"Apply", None))
-        self.Close.setText(QCoreApplication.translate("Form", u"Ok", None))
+        self.UpdateJson_2.setText(QCoreApplication.translate("Form", u"Save", None))
+        self.Close_2.setText(QCoreApplication.translate("Form", u"Save and restart", None))
+        self.SaveCurrentLayout_2.setText(QCoreApplication.translate("Form", u"Save current layout and restart", None))
+        self.UpdateJson.setText(QCoreApplication.translate("Form", u"Save", None))
         self.SetupBox.setTitle(QCoreApplication.translate("Form", u"Set inital button size - Workbenches", None))
         self.label_15.setText(QCoreApplication.translate("Form", u"Set all buttons to: ", None))
         self.DefaultButtonSize_IS_Workbenches.setItemText(0, QCoreApplication.translate("Form", u"Small", None))
@@ -1567,6 +1592,8 @@ class Ui_Form(object):
 #if QT_CONFIG(tooltip)
         self.AddWorkbench_IW.setToolTip(QCoreApplication.translate("Form", u"Include workbench", None))
 #endif // QT_CONFIG(tooltip)
+        self.MoveUpCommand_IW.setText(QCoreApplication.translate("Form", u"...", None))
+        self.MoveDownCommand_IW.setText(QCoreApplication.translate("Form", u"...", None))
         self.label_6.setText(QCoreApplication.translate("Form", u"<html><head/><body><p>Select workbenches to<span style=\" font-weight:600;\"> include</span> in the ribbon.</p></body></html>", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.Workbenches), QCoreApplication.translate("Form", u"Include workbenches", None))
         self.PanelName_CP.setPlaceholderText(QCoreApplication.translate("Form", u"Enter the name of your custom panel...", None))
@@ -1723,14 +1750,16 @@ class Ui_Form(object):
         self.MoveDownPanel_RD.setToolTip(QCoreApplication.translate("Form", u"Move down", None))
 #endif // QT_CONFIG(tooltip)
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.RibbonDesign), QCoreApplication.translate("Form", u"Ribbon design", None))
+        self.ResetJson.setText(QCoreApplication.translate("Form", u"Reset", None))
         self.Cancel.setText(QCoreApplication.translate("Form", u"Cancel", None))
 #if QT_CONFIG(shortcut)
         self.Cancel.setShortcut(QCoreApplication.translate("Form", u"Esc", None))
 #endif // QT_CONFIG(shortcut)
-        self.RestoreJson.setText(QCoreApplication.translate("Form", u"Restore", None))
-        self.ResetJson.setText(QCoreApplication.translate("Form", u"Reset", None))
         self.label_14.setText(QCoreApplication.translate("Form", u"<html><head/><body><p><span style=\" font-style:italic;\">Reload workbenches. Be aware, this may take a while!</span></p></body></html>", None))
         self.LoadWB.setText("")
         self.TimeStamp_Reloaded.setText(QCoreApplication.translate("Form", u"Last reloaded on: -", None))
+        self.RestoreJson.setText(QCoreApplication.translate("Form", u"Restore", None))
+        self.Close.setText(QCoreApplication.translate("Form", u"Save and restart", None))
+        self.SaveCurrentLayout.setText(QCoreApplication.translate("Form", u"Save current layout and restart", None))
     # retranslateUi
 

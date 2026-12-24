@@ -563,6 +563,16 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             SIGNAL("clicked()"),
             self.on_RemoveWorkbench_IW_clicked,
         )
+        self.form.MoveUpWorkbench_IW.connect(
+            self.form.MoveUpCommand_IW,
+            SIGNAL("clicked()"),
+            self.on_MoveUpCommand_IW_clicked,
+        )
+        self.form.MoveDownCommand_IW.connect(
+            self.form.MoveDownCommand_IW,
+            SIGNAL("clicked()"),
+            self.on_MoveDownCommand_IW_clicked,
+        )
 
         #
         # --- CustomPanelsTab ------------------
@@ -1408,6 +1418,24 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         # Enable the apply button
         self.form.UpdateJson.setEnabled(True)
+
+        return
+    
+    def on_MoveUpCommand_IW_clicked(self):
+        self.MoveItem(ListWidget=self.form.WorkbenchesSelected_IW, Up=True)
+
+        # Enable the apply button
+        if self.CheckChanges() is True:
+            self.form.UpdateJson.setEnabled(True)
+
+        return
+    
+    def on_MoveDownCommand_IW_clicked(self):
+        self.MoveItem(ListWidget=self.form.WorkbenchesSelected_IW, Up=False)
+
+        # Enable the apply button
+        if self.CheckChanges() is True:
+            self.form.UpdateJson.setEnabled(True)
 
         return
 
@@ -4250,6 +4278,24 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         if IgnoredWorkbenches_String.startswith(","): IgnoredWorkbenches_String = IgnoredWorkbenches_String[1:]
         preferences = App.ParamGet("User parameter:BaseApp/Preferences/Workbenches/")
         preferences.SetString("Disabled", IgnoredWorkbenches_String)
+        
+        OrderString = ""
+        SelectedWorkbenches = self.ListWidgetItems(self.form.WorkbenchesSelected_IW)
+        for i3 in range(len(SelectedWorkbenches)):
+            ListWidgetItem: QListWidgetItem = SelectedWorkbenches[i3]
+            OrderString = OrderString + ","+ ListWidgetItem.data(Qt.ItemDataRole.UserRole)
+            if OrderString.startswith(","):
+                OrderString = OrderString[1:]
+            if OrderString.endswith(","):
+                OrderString = OrderString[:-1]
+                                
+        # Store the order for this session
+        Parameters.TAB_ORDER = OrderString
+        # Save the order to the settings for the Ribbon
+        Parameters_Ribbon.Settings.SetStringSetting("TabOrder", OrderString)
+        # Update the FreeCAD order as well
+        WorkbenchOrderParam = "User parameter:BaseApp/Preferences/Workbenches/"
+        App.ParamGet(WorkbenchOrderParam).SetString("Ordered", OrderString)
 
         # get the path for the Json file
         JsonFile = Parameters.RIBBON_STRUCTURE_JSON
@@ -4764,6 +4810,22 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         if "workbenches" in data:
             if data["workbenches"] != self.Dict_RibbonCommandPanel["workbenches"]:
                 IsChanged = True
+        
+        OrderString = ""
+        SelectedWorkbenches = self.ListWidgetItems(self.form.WorkbenchesSelected_IW)
+        for i3 in range(len(SelectedWorkbenches)):
+            ListWidgetItem: QListWidgetItem = SelectedWorkbenches[i3]
+            OrderString = OrderString + ","+ ListWidgetItem.data(Qt.ItemDataRole.UserRole)
+            if OrderString.startswith(","):
+                OrderString = OrderString[1:]
+            if OrderString.endswith(","):
+                OrderString = OrderString[:-1]
+                                
+        # Store the order for this session
+        Parameters.TAB_ORDER = OrderString
+        WorkbenchOrderParam = "User parameter:BaseApp/Preferences/Workbenches/"
+        if OrderString != Parameters.TAB_ORDER or OrderString != WorkbenchOrderParam:
+            self.IsChanged = True
 
         JsonFile.close()
         self.IsChanged = IsChanged
