@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'TabGroupsWcvzgs.ui'
+## Form generated from reading UI file 'TabGroupsOHqTmh.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -60,6 +60,7 @@ class Ui_Form(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.GroupSelector.sizePolicy().hasHeightForWidth())
         self.GroupSelector.setSizePolicy(sizePolicy)
+        self.GroupSelector.setEditable(True)
 
         self.gridLayout.addWidget(self.GroupSelector, 1, 0, 1, 1)
 
@@ -121,6 +122,7 @@ class Ui_Form(object):
         Form.setWindowTitle(QCoreApplication.translate("Form", u"Form", None))
         self.AddWorkbench.setText(QCoreApplication.translate("Form", u"...", None))
         self.RemoveWorkbench.setText(QCoreApplication.translate("Form", u"...", None))
+        self.GroupSelector.setPlaceholderText("")
         self.DeleteGroup.setText("")
         self.label.setText(QCoreApplication.translate("Form", u"Select workbenches and add them to a tab group", None))
         self.Ok.setText(QCoreApplication.translate("Form", u"Ok", None))

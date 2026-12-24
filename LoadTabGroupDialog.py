@@ -147,11 +147,14 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         self.form.DeleteGroup.setStyleSheet("min-width: 24px;padding: 0px;margin: 0px;")
         
         self.LoadControls()
+        
+        def GroupChanged():
+            self.on_GroupSelector_currentTextChanged()
+        
+        self.form.GroupSelector.currentIndexChanged.connect(GroupChanged)
 
         self.form.AvailableWorkbenches.sortItems(Qt.SortOrder.AscendingOrder)
-        self.form.WorkbenchList.sortItems(Qt.SortOrder.AscendingOrder)
-
-        self.form.GroupSelector.currentIndexChanged.connect(self.on_GroupSelector_currentTextChanged)
+        self.form.WorkbenchList.sortItems(Qt.SortOrder.AscendingOrder)        
         return
     
     
