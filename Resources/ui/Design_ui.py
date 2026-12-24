@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'DesignUpAsij.ui'
+## Form generated from reading UI file 'DesignFQmyzr.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -598,17 +598,17 @@ class Ui_Form(object):
 
         self.gridLayout_4.addItem(self.verticalSpacer_23, 6, 0, 1, 1)
 
-        self.MoveUpCommand_IW = QToolButton(self.frame1)
-        self.MoveUpCommand_IW.setObjectName(u"MoveUpCommand_IW")
-        self.MoveUpCommand_IW.setArrowType(Qt.ArrowType.UpArrow)
+        self.MoveUpWorkbench_IW = QToolButton(self.frame1)
+        self.MoveUpWorkbench_IW.setObjectName(u"MoveUpWorkbench_IW")
+        self.MoveUpWorkbench_IW.setArrowType(Qt.ArrowType.UpArrow)
 
-        self.gridLayout_4.addWidget(self.MoveUpCommand_IW, 7, 0, 1, 1)
+        self.gridLayout_4.addWidget(self.MoveUpWorkbench_IW, 7, 0, 1, 1)
 
-        self.MoveDownCommand_IW = QToolButton(self.frame1)
-        self.MoveDownCommand_IW.setObjectName(u"MoveDownCommand_IW")
-        self.MoveDownCommand_IW.setArrowType(Qt.ArrowType.DownArrow)
+        self.MoveDownWorkbench_IW = QToolButton(self.frame1)
+        self.MoveDownWorkbench_IW.setObjectName(u"MoveDownWorkbench_IW")
+        self.MoveDownWorkbench_IW.setArrowType(Qt.ArrowType.DownArrow)
 
-        self.gridLayout_4.addWidget(self.MoveDownCommand_IW, 8, 0, 1, 1)
+        self.gridLayout_4.addWidget(self.MoveDownWorkbench_IW, 8, 0, 1, 1)
 
 
         self.gridLayout_3.addLayout(self.gridLayout_4, 1, 1, 1, 1)
@@ -1592,8 +1592,8 @@ class Ui_Form(object):
 #if QT_CONFIG(tooltip)
         self.AddWorkbench_IW.setToolTip(QCoreApplication.translate("Form", u"Include workbench", None))
 #endif // QT_CONFIG(tooltip)
-        self.MoveUpCommand_IW.setText(QCoreApplication.translate("Form", u"...", None))
-        self.MoveDownCommand_IW.setText(QCoreApplication.translate("Form", u"...", None))
+        self.MoveUpWorkbench_IW.setText(QCoreApplication.translate("Form", u"...", None))
+        self.MoveDownWorkbench_IW.setText(QCoreApplication.translate("Form", u"...", None))
         self.label_6.setText(QCoreApplication.translate("Form", u"<html><head/><body><p>Select workbenches to<span style=\" font-weight:600;\"> include</span> in the ribbon.</p></body></html>", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.Workbenches), QCoreApplication.translate("Form", u"Include workbenches", None))
         self.PanelName_CP.setPlaceholderText(QCoreApplication.translate("Form", u"Enter the name of your custom panel...", None))
