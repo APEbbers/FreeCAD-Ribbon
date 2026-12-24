@@ -3941,10 +3941,7 @@ class ModernMenu(RibbonBar):
         Action.clearEditText()
         return
     
-    def on_AddToGroup_Clicked(self, tabIndex, GroupName = ""):
-        # Get the workbench name and the panel name
-        workbenchName = self.tabBar().tabData(tabIndex)
-
+    def on_AddToGroup_Clicked(self, workbenchName, GroupName = ""):
         if GroupName == "" or GroupName is None:
             return
         
@@ -3971,18 +3968,11 @@ class ModernMenu(RibbonBar):
         if IsInList is False:
             self.ComboBox.addItem(GroupName)
         self.ComboBox.show()
-        Button = self._titleWidget.findChild(QToolButton, "DeleteGroupButton")
-        Button.show()  
-        if self.ComboBox.currentText() == translate("FreeCAD Ribbon", "All"):
-            Button.setDisabled(True)
         
         return
     
-    def on_RemoveFromExistingGroup_Clicked(self, tabIndex):
-        # Get the workbench name and the panel name
-        workbenchName = self.tabBar().tabData(tabIndex)
+    def on_RemoveFromGroup_Clicked(self, workbenchName, GroupName):
         # Get the current group
-        GroupName: QComboBox = self._titleWidget.findChild(QComboBox, "GroupBox").currentText()
         if GroupName == "All":
             return
         
@@ -4057,15 +4047,13 @@ class ModernMenu(RibbonBar):
             ComboBox.removeItem(ComboBox.currentIndex())
             ComboBox.setCurrentText("All")
             self.AddToTabGroupAct.removeItem(ComboBox.currentIndex())
-            DeleteButton.setDisabled(True)
-            
+             
         if "tabGroups" in self.ribbonStructure:
             counter = 0            
             for GroupName in self.ribbonStructure["tabGroups"].keys():  # noqa: SIM118
                 counter = counter + 1
             if counter == 0:                                
                 ComboBox.hide()
-                DeleteButton.hide()
                 return
     
     # Function to create an action for the tabs

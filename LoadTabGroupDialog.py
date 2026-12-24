@@ -99,7 +99,7 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         # # this will create a Qt widget from our ui file
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "TabGroups.ui"))
         # Set its title
-        self.form.setWindowTitle(translate("FreeCAD Ribbon", "Add or remove buttons"))
+        self.form.setWindowTitle(translate("FreeCAD Ribbon", "Create or modify tab groups"))
         self.form.setAcceptDrops(True)
         
         # Make sure that the dialog stays on top
@@ -152,6 +152,9 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             self.on_GroupSelector_currentTextChanged()
         
         self.form.GroupSelector.currentIndexChanged.connect(GroupChanged)
+        self.form.AddWorkbench.clicked.connect(self.on_AddWorkbench_clicked)
+        self.form.RemoveWorkbench.clicked.connect(self.on_RemoveWorkbench_clicked)
+        
 
         self.form.AvailableWorkbenches.sortItems(Qt.SortOrder.AscendingOrder)
         self.form.WorkbenchList.sortItems(Qt.SortOrder.AscendingOrder)        
@@ -168,7 +171,7 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             
             ListWidgetItem_IW = QListWidgetItem()
             ListWidgetItem_IW.setText(WorkbenchTitle)
-            ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbench)
+            ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbenchName)
             icon = QIcon()
             if type(workbench.Icon) == str:
                 Pixmap = QPixmap(workbench.Icon)
@@ -193,7 +196,7 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             
                     ListWidgetItem_IW = QListWidgetItem()
                     ListWidgetItem_IW.setText(WorkbenchTitle)
-                    ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbench)
+                    ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbenchName)
                     icon = QIcon()
                     if type(workbench.Icon) == str:
                         Pixmap = QPixmap(workbench.Icon)
@@ -217,7 +220,7 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             
                     ListWidgetItem_IW = QListWidgetItem()
                     ListWidgetItem_IW.setText(WorkbenchTitle)
-                    ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbench)
+                    ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbenchName)
                     icon = QIcon()
                     if type(workbench.Icon) == str:
                         Pixmap = QPixmap(workbench.Icon)
@@ -229,3 +232,93 @@ class LoadDialog(TabGroups_ui.Ui_Form):
                     self.form.WorkbenchList.addItem(ListWidgetItem_IW.clone())
                     
         return
+    
+    def on_AddWorkbench_clicked(self):
+        selectedItems = self.AddItem(
+            SourceWidget=self.form.AvailableWorkbenches,
+            DestinationWidget=self.form.WorkbenchList,
+        )
+
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        GroupName = self.form.GroupSelector.currentText()
+        for selectedItem in selectedItems:
+            workbenchName = selectedItem.data(Qt.ItemDataRole.UserRole)            
+            RibbonBar.on_AddToGroup_Clicked(workbenchName, GroupName)
+            
+        # Writing to ribbonStructure.json
+        JsonFile = Parameters.RIBBON_STRUCTURE_JSON
+        with open(JsonFile, "w") as outfile:
+            json.dump(RibbonBar.ribbonStructure, outfile, indent=4)
+
+        return
+
+    def on_RemoveWorkbench_clicked(self):
+        selectedItems = self.AddItem(
+            SourceWidget=self.form.WorkbenchList,
+            DestinationWidget=self.form.AvailableWorkbenches,
+        )
+        
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        GroupName = self.form.GroupSelector.currentText()
+        for selectedItem in selectedItems:
+            workbenchName = selectedItem.data(Qt.ItemDataRole.UserRole)            
+            RibbonBar.on_RemoveFromGroup_Clicked(workbenchName, GroupName)
+            
+        # Writing to ribbonStructure.json
+        JsonFile = Parameters.RIBBON_STRUCTURE_JSON
+        with open(JsonFile, "w") as outfile:
+            json.dump(RibbonBar.ribbonStructure, outfile, indent=4)
+
+        return
+    
+    def AddItem(
+        self,
+        SourceWidget: QListWidget,
+        DestinationWidget: QListWidget,
+        ExcludedItems=[],
+        CheckIfInList=True,
+    ):
+        """Move a list item widgtet from one list to another
+
+        Args:
+            SourceWidget (QListWidget): _description_
+            DestinationWidget (QListWidget): _description_
+        """
+        Values = SourceWidget.selectedItems()
+
+        # Go through the items
+        for Value in Values:
+            # Get the item text
+            DestinationItem = Value
+
+            IsInList = False
+            if CheckIfInList is True:
+                for i in range(DestinationWidget.count()):
+                    item = DestinationWidget.item(i)
+                    if item.data(Qt.ItemDataRole.UserRole) == DestinationItem.data(
+                        Qt.ItemDataRole.UserRole
+                    ):
+                        IsInList = True
+
+            IsExcluded = False
+            for ExcludedItem in ExcludedItems:
+                if ExcludedItem == DestinationItem.data(Qt.ItemDataRole.UserRole):
+                    IsExcluded = True
+
+            # Add the item to the list with current items
+            if IsInList is False and IsExcluded is False:
+                DestinationWidget.addItem(DestinationItem.clone())
+
+                # Go through the items on the list with items to add.
+                for i in range(SourceWidget.count()):
+                    # Get the item
+                    SourceItem = SourceWidget.item(i)
+                    # If the item is not none and the item text is equal to itemText,
+                    # remove it from the columns to add list.
+                    if SourceItem is not None:
+                        if SourceItem.data(
+                            Qt.ItemDataRole.UserRole
+                        ) == DestinationItem.data(Qt.ItemDataRole.UserRole):
+                            SourceWidget.takeItem(i)
+
+        return Values

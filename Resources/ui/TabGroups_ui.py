@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'TabGroupsOHqTmh.ui'
+## Form generated from reading UI file 'TabGroupswprrWW.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -95,19 +95,14 @@ class Ui_Form(object):
         self.frame.setObjectName(u"frame")
         self.gridLayout_3 = QGridLayout(self.frame)
         self.gridLayout_3.setObjectName(u"gridLayout_3")
-        self.Ok = QPushButton(self.frame)
-        self.Ok.setObjectName(u"Ok")
-
-        self.gridLayout_3.addWidget(self.Ok, 0, 2, 1, 1)
-
         self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.gridLayout_3.addItem(self.horizontalSpacer, 0, 0, 1, 1)
 
-        self.Cancel = QPushButton(self.frame)
-        self.Cancel.setObjectName(u"Cancel")
+        self.Ok = QPushButton(self.frame)
+        self.Ok.setObjectName(u"Ok")
 
-        self.gridLayout_3.addWidget(self.Cancel, 0, 1, 1, 1)
+        self.gridLayout_3.addWidget(self.Ok, 0, 1, 1, 1)
 
 
         self.gridLayout_4.addWidget(self.frame, 2, 0, 1, 3)
@@ -126,6 +121,8 @@ class Ui_Form(object):
         self.DeleteGroup.setText("")
         self.label.setText(QCoreApplication.translate("Form", u"Select workbenches and add them to a tab group", None))
         self.Ok.setText(QCoreApplication.translate("Form", u"Ok", None))
-        self.Cancel.setText(QCoreApplication.translate("Form", u"Cancel", None))
+#if QT_CONFIG(shortcut)
+        self.Ok.setShortcut(QCoreApplication.translate("Form", u"Return", None))
+#endif // QT_CONFIG(shortcut)
     # retranslateUi
 

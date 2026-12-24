@@ -120,13 +120,6 @@
    <item row="2" column="0" colspan="3">
     <widget class="QFrame" name="frame">
      <layout class="QGridLayout" name="gridLayout_3">
-      <item row="0" column="2">
-       <widget class="QPushButton" name="Ok">
-        <property name="text">
-         <string>Ok</string>
-        </property>
-       </widget>
-      </item>
       <item row="0" column="0">
        <spacer name="horizontalSpacer">
         <property name="orientation">
@@ -141,9 +134,12 @@
        </spacer>
       </item>
       <item row="0" column="1">
-       <widget class="QPushButton" name="Cancel">
+       <widget class="QPushButton" name="Ok">
         <property name="text">
-         <string>Cancel</string>
+         <string>Ok</string>
+        </property>
+        <property name="shortcut">
+         <string>Return</string>
         </property>
        </widget>
       </item>
