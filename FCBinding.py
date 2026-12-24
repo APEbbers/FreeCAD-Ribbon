@@ -2587,7 +2587,7 @@ class ModernMenu(RibbonBar):
             # Writing to file
             with open(PreferencesFile, "w") as outfile:
                 json.dump(preferencesDict, outfile, indent=4)
-        return
+        return answer
     
     def RemoveUserLayout(self, LayoutName):
         UserLayoutDir = os.path.join(ConfigDirectory, "UserLayouts", LayoutName)

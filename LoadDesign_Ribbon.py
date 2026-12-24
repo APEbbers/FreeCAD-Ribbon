@@ -3571,7 +3571,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             self.WriteJson()
             
             RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
-            RibbonBar.AddUserLayout(LayoutName="",Dict=self.Dict_RibbonCommandPanel)    
+            LayoutName = RibbonBar.AddUserLayout(LayoutName="",Dict=self.Dict_RibbonCommandPanel)    
 
             # Set the size of the window to the previous state
             Parameters_Ribbon.Settings.SetIntSetting(
@@ -3590,8 +3590,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             self.form.close()
 
             # show the restart dialog
-            if self.IsChanged is True:
-                result = StandardFunctions.RestartDialog(includeIcons=True)
+            RibbonBar.handleLayoutMenuAction(LayoutName)
         return
 
     @staticmethod
@@ -4283,7 +4282,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         SelectedWorkbenches = self.ListWidgetItems(self.form.WorkbenchesSelected_IW)
         for i3 in range(len(SelectedWorkbenches)):
             ListWidgetItem: QListWidgetItem = SelectedWorkbenches[i3]
-            OrderString = OrderString + ","+ ListWidgetItem.data(Qt.ItemDataRole.UserRole)
+            OrderString = OrderString + ","+ ListWidgetItem.data(Qt.ItemDataRole.UserRole)[0]
             if OrderString.startswith(","):
                 OrderString = OrderString[1:]
             if OrderString.endswith(","):
@@ -4815,7 +4814,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         SelectedWorkbenches = self.ListWidgetItems(self.form.WorkbenchesSelected_IW)
         for i3 in range(len(SelectedWorkbenches)):
             ListWidgetItem: QListWidgetItem = SelectedWorkbenches[i3]
-            OrderString = OrderString + ","+ ListWidgetItem.data(Qt.ItemDataRole.UserRole)
+            OrderString = OrderString + ","+ ListWidgetItem.data(Qt.ItemDataRole.UserRole)[0]
             if OrderString.startswith(","):
                 OrderString = OrderString[1:]
             if OrderString.endswith(","):
