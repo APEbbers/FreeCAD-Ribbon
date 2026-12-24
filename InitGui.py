@@ -151,6 +151,23 @@ try:
 except Exception:
     pass
 
+# If the NXT addon is installed, make sure that some settings are disabled
+#
+# Menubar off = MenuButton on
+try:
+    preferences = App.ParamGet("User parameter:BaseApp/Preferences/Mod/Nxt")
+    preferences.SetBool("MenuButton", True)
+    App.saveParameter()
+except Exception:
+    pass
+# Nxt toolbar off
+try:
+    preferences = App.ParamGet("User parameter:BaseApp/Preferences/Mod/Nxt")
+    preferences.SetBool("ToolStrip", False)
+    App.saveParameter()
+except Exception:
+    pass
+
 # Get the overlay settings
 preferences_DockWindows = App.ParamGet("User parameter:BaseApp/Preferences/DockWindows")
 if preferences_DockWindows.GetBool("ActivateOverlay") is True:

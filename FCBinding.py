@@ -4754,13 +4754,23 @@ class ModernMenu(RibbonBar):
             ):
                 toolbar.setEnabled(True)
                 toolbar.setVisible(True)
-            # # # Show specific toolbars and go to the next
+            # Show specific toolbars and go to the next
             if toolbar.objectName() != "" and toolbar.objectName() in [
                 self.quickAccessToolBar().objectName(),
                 self.rightToolBar().objectName(),
             ]:
                 toolbar.setEnabled(True)
                 toolbar.setVisible(True)
+             # Hide specific toolbars and go to the next
+            if toolbar.objectName() != "" and toolbar.objectName() in [
+                "NxtMenuToolbar",
+                "NxtTesting",
+            ]:
+                toolbar.setEnabled(False)
+                toolbar.setVisible(False)
+                # Set the size to zero
+                toolbar.setMinimumSize(0,0)
+                toolbar.setMaximumSize(0,0)
         StatusArea = mw.findChildren(QWidget, "StatusBarArea")
         for Widget in StatusArea:
             Widget.show()
@@ -7005,7 +7015,7 @@ class ModernMenu(RibbonBar):
                 # Check if the workbench is loaded. If not, actions will be an empty list
                 # Find the command its workbench and activate it
                 for CommandItem in self.List_Commands:
-                    if CommandItem[0] == commandName:
+                    if CommandItem[0] == commandName and CommandItem[3] in Gui.listWorkbenches():
                         Gui.activateWorkbench(CommandItem[3])
                         self.isWbLoaded[CommandItem[3]] = True
                         break
