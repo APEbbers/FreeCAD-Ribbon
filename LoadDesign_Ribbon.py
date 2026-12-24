@@ -2868,7 +2868,10 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     Order = []
                     for j in range(self.form.CommandTable_RD.rowCount()):
                         if self.form.CommandTable_RD.item(j, 0).data(Qt.ItemDataRole.UserRole)!= "":
-                            Order.append(self.form.CommandTable_RD.item(j, 0).data(Qt.ItemDataRole.UserRole))
+                            try:
+                                Order.append(self.form.CommandTable_RD.item(j, 0).data(Qt.ItemDataRole.UserRole))
+                            except Exception:
+                                pass
 
                     # Add or update the dict for the Ribbon command panel
                     StandardFunctions.add_keys_nested_dict(
