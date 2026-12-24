@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'TabGroupsyWInVv.ui'
+## Form generated from reading UI file 'TabGroupsWcvzgs.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -61,17 +61,21 @@ class Ui_Form(object):
         sizePolicy.setHeightForWidth(self.GroupSelector.sizePolicy().hasHeightForWidth())
         self.GroupSelector.setSizePolicy(sizePolicy)
 
-        self.gridLayout.addWidget(self.GroupSelector, 0, 0, 1, 1)
+        self.gridLayout.addWidget(self.GroupSelector, 1, 0, 1, 1)
 
         self.DeleteGroup = QPushButton(Form)
         self.DeleteGroup.setObjectName(u"DeleteGroup")
 
-        self.gridLayout.addWidget(self.DeleteGroup, 0, 1, 1, 1)
+        self.gridLayout.addWidget(self.DeleteGroup, 1, 1, 1, 1)
 
         self.WorkbenchList = QListWidget(Form)
         self.WorkbenchList.setObjectName(u"WorkbenchList")
 
-        self.gridLayout.addWidget(self.WorkbenchList, 1, 0, 1, 2)
+        self.gridLayout.addWidget(self.WorkbenchList, 3, 0, 1, 2)
+
+        self.horizontalSpacer_2 = QSpacerItem(40, 1, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout.addItem(self.horizontalSpacer_2, 2, 0, 1, 1)
 
 
         self.gridLayout_4.addLayout(self.gridLayout, 1, 2, 1, 1)

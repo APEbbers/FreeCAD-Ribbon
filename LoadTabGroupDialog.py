@@ -86,7 +86,7 @@ mw = Gui.getMainWindow()
 
 class LoadDialog(TabGroups_ui.Ui_Form):
             
-    def __init__(self, IconList, parent = None):
+    def __init__(self, parent = None):
         super(LoadDialog, self).__init__()
 
         RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
@@ -96,7 +96,6 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         # Set its title
         self.form.setWindowTitle(translate("FreeCAD Ribbon", "Add or remove buttons"))
         self.form.setAcceptDrops(True)
-        self.form.setModal(False)
         
         # Make sure that the dialog stays on top
         session_id = ""
@@ -136,5 +135,9 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         )
         StyleSheet = self.form.styleSheet() + StyleSheet_Addition
         self.form.setStyleSheet(StyleSheet)
+        
+        # Set the deletebutton
+        self.form.DeleteGroup.setIcon(QPixmap(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons", "edit_Cancel.svg")))
+        self.form.DeleteGroup.setFixedSize(self.form.DeleteGroup.iconSize())
         
         return
