@@ -138,6 +138,8 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         
         # Set the deletebutton
         self.form.DeleteGroup.setIcon(QPixmap(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons", "edit_Cancel.svg")))
-        self.form.DeleteGroup.setFixedSize(self.form.DeleteGroup.iconSize())
+        self.form.DeleteGroup.setFixedSize(QSize(24,24))
+        self.form.DeleteGroup.setStyleSheet("min-width: 24px;padding: 0px;margin: 0px;")
+        
         
         return
