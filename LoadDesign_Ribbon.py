@@ -564,14 +564,14 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             self.on_RemoveWorkbench_IW_clicked,
         )
         self.form.MoveUpWorkbench_IW.connect(
-            self.form.MoveUpCommand_IW,
+            self.form.MoveUpWorkbench_IW,
             SIGNAL("clicked()"),
-            self.on_MoveUpCommand_IW_clicked,
+            self.on_MoveUpWorkbench_IW_clicked,
         )
-        self.form.MoveDownCommand_IW.connect(
-            self.form.MoveDownCommand_IW,
+        self.form.MoveDownWorkbench_IW.connect(
+            self.form.MoveDownWorkbench_IW,
             SIGNAL("clicked()"),
-            self.on_MoveDownCommand_IW_clicked,
+            self.on_MoveDownWorkbench_IW_clicked,
         )
 
         #
@@ -1421,7 +1421,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         return
     
-    def on_MoveUpCommand_IW_clicked(self):
+    def on_MoveUpWorkbench_IW_clicked(self):
         self.MoveItem(ListWidget=self.form.WorkbenchesSelected_IW, Up=True)
 
         # Enable the apply button
@@ -1430,7 +1430,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         return
     
-    def on_MoveDownCommand_IW_clicked(self):
+    def on_MoveDownWorkbench_IW_clicked(self):
         self.MoveItem(ListWidget=self.form.WorkbenchesSelected_IW, Up=False)
 
         # Enable the apply button
