@@ -2482,6 +2482,9 @@ class ModernMenu(RibbonBar):
             # Make sure that there that the structure is correct
             self.CleanRibbonStructure(skipIdCheck=True)
             
+            # Restart FreeCAD
+            StandardFunctions.RestartDialog(includeIcons=True)
+            
             # get the path for the Json file
             JsonFile = Parameters.RIBBON_STRUCTURE_JSON
             # Writing to sample.json
@@ -2489,9 +2492,7 @@ class ModernMenu(RibbonBar):
                 if Parameters.DEBUG_MODE:
                     StandardFunctions.Print(f"Layout {LayoutName} is applied")
                 json.dump(self.ribbonStructure, outfile, indent=4)
-                                
-        # Restart FreeCAD
-        StandardFunctions.RestartDialog(includeIcons=True)
+                                        
         return
     
     def AddUserLayout(self, LayoutName = "", Dict: dict = {}):
@@ -2516,6 +2517,8 @@ class ModernMenu(RibbonBar):
         answer = LayoutName
         if answer == "":
             answer = StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Enter a name..."), title="", style=21, default="User_1", stringList=userLayouts)
+        if answer == "":
+            return
         
         # If the answer is not empty, add the layout to the directory
         if answer is not None and answer != "":

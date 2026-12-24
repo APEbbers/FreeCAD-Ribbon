@@ -3541,56 +3541,56 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
     # @staticmethod
     def on_Close_clicked(self):
-        with QScopedCursorOverride():
-            self.WriteJson()
+        # with QScopedCursorOverride():
+        self.WriteJson()
 
-            # Set the size of the window to the previous state
-            Parameters_Ribbon.Settings.SetIntSetting(
-                "LayoutDialog_Height", self.form.height()
-            )
-            Parameters_Ribbon.Settings.SetIntSetting(
-                "LayoutDialog_Width", self.form.width()
-            )
-            
-            DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
-            if DockWidget is not None:
-                DockWidget.deleteLater()
-            # Emit a close signal
-            # self.closeSignal.emit()
-            # Close the form
-            self.form.close()
+        # Set the size of the window to the previous state
+        Parameters_Ribbon.Settings.SetIntSetting(
+            "LayoutDialog_Height", self.form.height()
+        )
+        Parameters_Ribbon.Settings.SetIntSetting(
+            "LayoutDialog_Width", self.form.width()
+        )
+        
+        DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
+        if DockWidget is not None:
+            DockWidget.deleteLater()
+        # Emit a close signal
+        # self.closeSignal.emit()
+        # Close the form
+        self.form.close()
 
-            # show the restart dialog
-            if self.IsChanged is True:
-                result = StandardFunctions.RestartDialog(includeIcons=True)
+        # show the restart dialog
+        if self.IsChanged is True:
+            result = StandardFunctions.RestartDialog(includeIcons=True)
         return
     
     # @staticmethod
     def on_SaveCurrentLayout_clicked(self):
-        with QScopedCursorOverride():
-            self.WriteJson()
-            
-            RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
-            LayoutName = RibbonBar.AddUserLayout(LayoutName="",Dict=self.Dict_RibbonCommandPanel)    
+        # with QScopedCursorOverride():
+        self.WriteJson()
+        
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        LayoutName = RibbonBar.AddUserLayout(LayoutName="",Dict=self.Dict_RibbonCommandPanel)    
 
-            # Set the size of the window to the previous state
-            Parameters_Ribbon.Settings.SetIntSetting(
-                "LayoutDialog_Height", self.form.height()
-            )
-            Parameters_Ribbon.Settings.SetIntSetting(
-                "LayoutDialog_Width", self.form.width()
-            )
-            
-            DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
-            if DockWidget is not None:
-                DockWidget.deleteLater()
-            # Emit a close signal
-            # self.closeSignal.emit()
-            # Close the form
-            self.form.close()
+        # Set the size of the window to the previous state
+        Parameters_Ribbon.Settings.SetIntSetting(
+            "LayoutDialog_Height", self.form.height()
+        )
+        Parameters_Ribbon.Settings.SetIntSetting(
+            "LayoutDialog_Width", self.form.width()
+        )
+        
+        DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
+        if DockWidget is not None:
+            DockWidget.deleteLater()
+        # Emit a close signal
+        # self.closeSignal.emit()
+        # Close the form
+        self.form.close()
 
-            # show the restart dialog
-            RibbonBar.handleLayoutMenuAction(LayoutName)
+        # show the restart dialog
+        RibbonBar.handleLayoutMenuAction(LayoutName)
         return
 
     @staticmethod
