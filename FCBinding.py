@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide.QtGui import (
+from PySide6.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -58,7 +58,7 @@ from PySide.QtGui import (
     QStandardItem,
     QPalette,    
     )
-from PySide.QtWidgets import (
+from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -107,7 +107,7 @@ from PySide.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide.QtCore import (
+from PySide6.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -1840,95 +1840,7 @@ class ModernMenu(RibbonBar):
         self.contextMenu.addSeparator()
         title = translate("FreeCAD Ribbon", "Customize")
         # If betaFunctions is enabled, Add more
-        if self.BetaFunctionsEnabled is True:                
-            # Add actions for a context menu for the tabs
-            if self.tabBar().underMouse() and self.CustomizeEnabled:
-                self.contextMenu.clear()
-                # Create a stylesheet for buttons
-                ButtonStyleSheet = ("QToolButton, QPushButton { "
-                    + "border: none;"                            
-                    + "background-color: none;"
-                    + "padding: 0px;}"
-                    + "QToolButton:hover, QPushButton:hover { border: 0.5px solid "
-                    + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                    + ";background-color: "
-                    + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                    + ";border-radius: 0px;}"
-                )
-                ComboBoxStyleSheet = (
-                    "QComboBox { background: white;color: black;}"
-                    + "QComboBox::drop-down { color: black;background-color: white;}"
-                )
-                                
-                # get the tab under the mouse
-                pos = QTabBar.mapFromGlobal(self.tabBar() ,event.pos())
-                tabIndex = QTabBar.tabAt(self.tabBar(), pos)
-                tabText = QTabBar.tabText(self.tabBar(), tabIndex)
-
-                # Create an QAction for adding a tab to a new or existing group
-                self.AddToTabGroupAct = ComboBoxAction(self, f"Add {tabText} to a new or existing group", "Top", Parameters.FONTSIZE_MENUS, True, "Add")
-                self.AddToTabGroupAct.setObjectName("AddToTabGroup")
-                # Clear the combobox and add an empty row
-                self.AddToTabGroupAct.combobox.clear()
-                self.AddToTabGroupAct.combobox.addItem("")
-                # Add all the tabgroups to the combobox
-                if "tabGroups" in self.ribbonStructure:
-                    for key in self.ribbonStructure["tabGroups"]:
-                        self.AddToTabGroupAct.combobox.addItem(str(key))
-                # Set a fixed width
-                self.AddToTabGroupAct.setFixedWidth(250)
-                # Set the combobox editable
-                self.AddToTabGroupAct.combobox.setEditable(True)
-                # Set the stylesheet
-                self.AddToTabGroupAct.confirmButton.setStyleSheet(self.AddToTabGroupAct.styleSheet() + ButtonStyleSheet)
-                self.AddToTabGroupAct.combobox.setStyleSheet(ComboBoxStyleSheet)
-                # Set a placeholder text
-                self.AddToTabGroupAct.combobox.lineEdit().setPlaceholderText(translate("FreeCAD Ribbon", "Enter a group name..."))
-                # Connect the slots
-                self.AddToTabGroupAct.combobox.currentIndexChanged.connect(lambda: self.on_AddToGroup_Clicked(tabIndex, self.AddToTabGroupAct.currentText()))
-                self.AddToTabGroupAct.combobox.currentIndexChanged.connect(lambda: self.CloseContextMenu(self.AddToTabGroupAct))
-                self.AddToTabGroupAct.combobox.activated.connect(lambda: self.on_AddToGroup_Clicked(tabIndex, self.AddToTabGroupAct.currentText()))
-                self.AddToTabGroupAct.combobox.activated.connect(lambda: self.CloseContextMenu(self.AddToTabGroupAct))
-                # Add the action to the menu
-                self.contextMenu.addAction(self.AddToTabGroupAct)               
-                
-                # Add a separator
-                self.contextMenu.addSeparator()
-                
-                # Create an QAction for removing a tab from an existing group
-                self.RemoveFromTabGroupAct = ButtonAction(
-                    self, translate("FreeCAD Ribbon", f"Remove {tabText}\n from current group"), 
-                    Parameters.FONTSIZE_MENUS,
-                    Qt.AlignmentFlag.AlignLeft
-                    )
-                self.RemoveFromTabGroupAct.setObjectName("RemoveFromGroup")
-                self.RemoveFromTabGroupAct.clicked.connect(lambda: self.on_RemoveFromExistingGroup_Clicked(tabIndex))
-                # Get the current group
-                ComboBox: QComboBox = self._titleWidget.findChild(QComboBox, "GroupBox")
-                # Disable the action is the group is "All"
-                if ComboBox.currentText() == "All":
-                    self.RemoveFromTabGroupAct.setDisabled(True)
-                else:
-                    self.RemoveFromTabGroupAct.setDisabled(False)
-                self.contextMenu.addAction(self.RemoveFromTabGroupAct)
-                StyleSheet = self.RemoveFromTabGroupAct.styleSheet() + ButtonStyleSheet
-                self.RemoveFromTabGroupAct.setStyleSheet(StyleSheet)
-                
-                # create the context menu action
-                self.contextMenu.exec_(event.globalPos())
-
-                # Disconnect the widgetActions
-                self.AddToTabGroupAct.combobox.currentIndexChanged.disconnect()                
-                self.AddToTabGroupAct.combobox.activated.disconnect()  
-                self.RemoveFromTabGroupAct.clicked.disconnect()     
-                
-                widget = None
-                panel = None
-                self.CancelClicked.clear()
-                self.OkClicked = False
-                self.contextMenu = None
-                return
-            
+        if self.BetaFunctionsEnabled is True:                            
             # Check if the panel is not none and of type RibbonPanel. If so, continue
             if panel is not None and type(panel) is RibbonPanel:  # noqa: SIM102
                 if ((type(widget) is QToolButton or type(widget) is RibbonPanelItemWidget) and self.CustomizeEnabled is True and titleWidget is None):  # noqa: SIM102
@@ -4116,19 +4028,9 @@ class ModernMenu(RibbonBar):
                             self.tabBar().setTabVisible(i, True)
                             self.tabBar().setTabEnabled(i, True)
                 
-                # Set the icon and enable the delete button
-                if self.CustomizeEnabled:
-                    # DeleteButton: QToolButton = self._titleWidget.findChild(QToolButton, "DeleteGroupButton")
-                    self.DeleteButton.setEnabled(True)
-                    
                 # Update the parameter
                 Parameters_Ribbon.Settings.SetStringSetting("CurrentTabGroup", GroupName)
                 
-                # enable the remove group button in the context menu
-                try:
-                    self.RemoveFromTabGroupAct.setEnabled(True)
-                except Exception:
-                    pass
                 self.onWbActivated()                     
         
         return
@@ -5581,33 +5483,21 @@ class ModernMenu(RibbonBar):
             for group in self.ribbonStructure["tabGroups"].keys():
                 index = self.ComboBox.findText(group)
                 if index == -1:
-                    self.ComboBox.addItem(group)    
-        # Create a delete button
-        self.DeleteButton = QToolButton(self.rightToolBar())
-        self.DeleteButton.setObjectName("DeleteGroupButton")
-        self.DeleteButton.setToolTip(translate("FreeCAD Ribbon", "Delete the current group"))
-        self.DeleteButton.setStyleSheet("""QToolTip {
+                    self.ComboBox.addItem(group)
+                    
+        # Add a button for the TabGroup dialog
+        self.TabGroupDialog = QToolButton(self.rightToolBar())
+        self.TabGroupDialog.setIcon(os.path.join(pathIcons, "TabGroupDialog.svg"))
+        self.TabGroupDialog.setFixedSize(QSize(self.RightToolBarButtonSize, self.RightToolBarButtonSize))
+        self.setStyleSheet("""QToolTip {
                     background-color: #FFFFE1;
                     color: black;
                     border: black solid 1px;
                     border-radius: 2px;
                     }"""
                 )     
-        self.DeleteButton.clicked.connect(lambda: self.on_Group_Delete_Clicked())
-        pixmap = QPixmap(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons", "edit_Cancel.svg"))
-        icon = QIcon()
-        # add a pixmap for de on state
-        icon.addPixmap(pixmap, mode=QIcon.Mode.Normal, state=QIcon.State.On)
-        # Add a pixmap for the off state
-        grayed = icon.pixmap(pixmap.size(), QIcon.Mode.Disabled, QIcon.State.On)
-        icon.addPixmap(grayed, mode=QIcon.Mode.Disabled, state=QIcon.State.Off)
-        # Add the icon
-        self.DeleteButton.setIcon(icon)        
-        self.DeleteButton.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
-        self.DeleteButton.setFixedSize(self.ComboBox.height()*0.8, self.ComboBox.height()*0.8)
-        self.DeleteButton.setDisabled(True)
-        # Hide the self.ComboBox and self.DeleteButton by default
-        self.DeleteButton.hide()
+     
+        # Hide the self.ComboBox by default
         self.ComboBox.hide()
         # If there are groups, show them again
         if self.ComboBox.count() > 1:
@@ -5618,7 +5508,7 @@ class ModernMenu(RibbonBar):
         # Add them to the right toolbar
         self.rightToolBar().addWidget(spacer)
         self.rightToolBar().addWidget(self.ComboBox)
-        self.rightToolBar().addWidget(self.DeleteButton)
+        self.rightToolBar().addWidget(self.TabGroupDialog)
                 
         # if the FreeCAD titlebar is hidden,add close, minimize and maximize buttons
         padding = "2px"
