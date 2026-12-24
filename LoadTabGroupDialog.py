@@ -23,8 +23,8 @@ import FreeCAD as App  # pyright: ignore[reportMissingModuleSource]
 import FreeCADGui as Gui  # pyright: ignore[reportMissingModuleSource]
 import os
 
-from PySide.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop, QTimer, QMimeData
-from PySide.QtWidgets import (
+from PySide6.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop, QTimer, QMimeData
+from PySide6.QtWidgets import (
     QTabWidget,
     QSlider,
     QSpinBox,
@@ -48,7 +48,7 @@ from PySide.QtWidgets import (
     QAbstractScrollArea,
     QAbstractItemView,    
 )
-from PySide.QtGui import QIcon, QPixmap, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QCursor, QKeyEvent, QKeySequence, QDrag
+from PySide6.QtGui import QIcon, QPixmap, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QCursor, QKeyEvent, QKeySequence, QDrag
 
 import sys
 import json
@@ -85,12 +85,17 @@ translate = App.Qt.translate
 mw = Gui.getMainWindow()
 
 class LoadDialog(TabGroups_ui.Ui_Form):
+        
+    List_WorkBenchIcons = []
+    Dict_TabGroups = {}
             
     def __init__(self, parent = None):
         super(LoadDialog, self).__init__()
+        
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        self.List_WorkBenchIcons = RibbonBar.List_WorkBenchIcons
+        self.Dict_TabGroups = RibbonBar.ribbonStructure["tabGroups"]
 
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
-    
         # # this will create a Qt widget from our ui file
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "TabGroups.ui"))
         # Set its title
@@ -141,5 +146,83 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         self.form.DeleteGroup.setFixedSize(QSize(24,24))
         self.form.DeleteGroup.setStyleSheet("min-width: 24px;padding: 0px;margin: 0px;")
         
+        self.LoadControls()
+
+        self.form.AvailableWorkbenches.sortItems(Qt.SortOrder.AscendingOrder)
+        self.form.WorkbenchList.sortItems(Qt.SortOrder.AscendingOrder)
+
+        self.form.GroupSelector.currentIndexChanged.connect(self.on_GroupSelector_currentTextChanged)
+        return
+    
+    
+    def LoadControls(self):
+        self.form.AvailableWorkbenches.clear()    
+        self.form.WorkbenchList.clear()
         
+        # Load all available workbenches
+        for workbenchName, workbench in Gui.listWorkbenches().items():
+            WorkbenchTitle = workbench.MenuText
+            
+            ListWidgetItem_IW = QListWidgetItem()
+            ListWidgetItem_IW.setText(WorkbenchTitle)
+            ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbench)
+            icon = QIcon()
+            if type(workbench.Icon) == str:
+                Pixmap = QPixmap(workbench.Icon)
+                icon = QIcon(Pixmap)
+            else:
+                icon = QIcon(workbench.Icon)
+            ListWidgetItem_IW.setIcon(icon)
+            
+            self.form.AvailableWorkbenches.addItem(ListWidgetItem_IW.clone())
+            
+        # load the combobox
+        for tabGroup in self.Dict_TabGroups.keys():
+            if tabGroup != "All":
+                self.form.GroupSelector.addItem(tabGroup)
+                
+        # Fill the workbench list based on the current selected group
+        for tabGroup, workbenchNames in self.Dict_TabGroups.items():
+            if tabGroup == self.form.GroupSelector.currentText():
+                for workbenchName in workbenchNames:
+                    workbench = Gui.getWorkbench(workbenchName)
+                    WorkbenchTitle = workbench.MenuText
+            
+                    ListWidgetItem_IW = QListWidgetItem()
+                    ListWidgetItem_IW.setText(WorkbenchTitle)
+                    ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbench)
+                    icon = QIcon()
+                    if type(workbench.Icon) == str:
+                        Pixmap = QPixmap(workbench.Icon)
+                        icon = QIcon(Pixmap)
+                    else:
+                        icon = QIcon(workbench.Icon)
+                    ListWidgetItem_IW.setIcon(icon)
+                    
+                    self.form.WorkbenchList.addItem(ListWidgetItem_IW.clone())
+                    
+        return
+    
+    def on_GroupSelector_currentTextChanged(self):
+        self.form.WorkbenchList.clear()
+        # Fill the workbench list based on the current selected group
+        for tabGroup, workbenchNames in self.Dict_TabGroups.items():
+            if tabGroup == self.form.GroupSelector.currentText():
+                for workbenchName in workbenchNames:
+                    workbench = Gui.getWorkbench(workbenchName)
+                    WorkbenchTitle = workbench.MenuText
+            
+                    ListWidgetItem_IW = QListWidgetItem()
+                    ListWidgetItem_IW.setText(WorkbenchTitle)
+                    ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbench)
+                    icon = QIcon()
+                    if type(workbench.Icon) == str:
+                        Pixmap = QPixmap(workbench.Icon)
+                        icon = QIcon(Pixmap)
+                    else:
+                        icon = QIcon(workbench.Icon)
+                    ListWidgetItem_IW.setIcon(icon)
+                    
+                    self.form.WorkbenchList.addItem(ListWidgetItem_IW.clone())
+                    
         return
