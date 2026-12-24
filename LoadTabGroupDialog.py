@@ -86,7 +86,7 @@ mw = Gui.getMainWindow()
 
 class LoadDialog(TabGroups_ui.Ui_Form):
             
-    def __init__(self, IconList, ribbonStructure, parent = None):
+    def __init__(self, IconList, parent = None):
         super(LoadDialog, self).__init__()
 
         RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
