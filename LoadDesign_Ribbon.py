@@ -2882,11 +2882,10 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     # Define the order based on the order in this table widget
                     Order = []
                     for j in range(self.form.CommandTable_RD.rowCount()):
-                        Order.append(
-                            QTableWidgetItem(self.form.CommandTable_RD.item(j, 0)).data(
-                                Qt.ItemDataRole.UserRole
-                            )
-                        )
+                        try:
+                            Order.append(self.form.CommandTable_RD.item(j, 0).data(Qt.ItemDataRole.UserRole))
+                        except Exception:
+                            pass
 
                     # Add or update the dict for the Ribbon command panel
                     StandardFunctions.add_keys_nested_dict(
@@ -3191,11 +3190,10 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         # Define the order based on the order in this table widget
         Order = []
         for i in range(self.form.CommandTable_RD.rowCount()):
-            Order.append(
-                QTableWidgetItem(self.form.CommandTable_RD.item(i, 0)).data(
-                    Qt.ItemDataRole.UserRole
-                )
-            )
+            try:
+                Order.append(self.form.CommandTable_RD.item(i, 0).data(Qt.ItemDataRole.UserRole))
+            except Exception:
+                pass
 
         # Add or update the dict for the Ribbon command panel
         StandardFunctions.add_keys_nested_dict(
@@ -3805,9 +3803,10 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         # Add the commands
         for CommandItem in self.List_Commands:
             CommandName = CommandItem[0]
-            if CommandName is None:
-                    continue
-                
+            if CommandName is None or CommandName == "":
+                if Parameters.DEBUG_MODE:
+                    StandardFunctions.Print("Ribbon UI: command skipped", 'Warning')
+                continue
             MenuNameTranslated = CommandItem[2].replace("&", "")  # Not translated
             if len(CommandItem) == 5:
                 MenuNameTranslated = CommandItem[4].replace("&", "")  # Translated
@@ -4088,10 +4087,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 for i7 in range(1, self.form.CommandTable_RD.rowCount()):
                     if self.form.CommandTable_RD.item(i7, 0) is not None:
                         try:
-                            Order.append(
-                                self.form.CommandTable_RD.item(i7, 0)).data(
-                                    Qt.ItemDataRole.UserRole
-                                )
+                            Order.append(self.form.CommandTable_RD.item(i7, 0).data(Qt.ItemDataRole.UserRole))
                         except Exception:
                             pass
 
@@ -4396,9 +4392,10 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         # Define the order based on the order in this table widget
         Order = []
         for i in range(CommandTable.rowCount()):
-            Order.append(
-                QTableWidgetItem(CommandTable.item(i, 0)).data(Qt.ItemDataRole.UserRole)
-            )
+            try:
+                Order.append(CommandTable.item(i, 0)).data(Qt.ItemDataRole.UserRole)
+            except Exception:
+                pass
 
         # Add or update the dict for the Ribbon command panel
         StandardFunctions.add_keys_nested_dict(
