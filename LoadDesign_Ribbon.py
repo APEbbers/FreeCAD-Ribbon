@@ -59,6 +59,7 @@ import StyleMapping_Ribbon
 import CacheFunctions
 import subprocess
 import FCBinding
+import traceback
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
@@ -367,9 +368,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     )
         except Exception as e:
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(
-                    f"{e.with_traceback(e.__traceback__)}", "Warning"
-                )
+                StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
             pass
 
         # add commands from newpanels to the list of commands
@@ -1031,7 +1030,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 )
             except Exception as e:
                 if Parameters.DEBUG_MODE is True:
-                    raise (e)
+                    StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
                 else:
                     continue
 
@@ -1084,7 +1083,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 )
             except Exception as e:
                 if Parameters.DEBUG_MODE is True:
-                    raise (e)
+                    StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
                 else:
                     continue
 
@@ -1906,7 +1905,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                             return
                 except Exception as e:
                     if Parameters.DEBUG_MODE is True:
-                        raise (e)
+                        StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
         return
 
     # endregion
@@ -2106,7 +2105,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                 return
                 except Exception as e:
                     if Parameters.DEBUG_MODE is True:
-                        raise (e)
+                        StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
 
         return
 
@@ -3352,7 +3351,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 self.form.UpdateJson.setEnabled(True)
         except Exception as e:
             if Parameters.DEBUG_MODE is True:
-                print(e)
+                StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
             pass
 
         return
@@ -3546,7 +3545,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             self.WriteJson()
             
             RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
-            RibbonBar.AddUserLayout(self.Dict_RibbonCommandPanel)    
+            RibbonBar.AddUserLayout(LayoutName="",Dict=self.Dict_RibbonCommandPanel)    
 
             # Set the size of the window to the previous state
             Parameters_Ribbon.Settings.SetIntSetting(
@@ -3963,9 +3962,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                         )
         except Exception as e:
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(
-                    f"{e.with_traceback(e.__traceback__)}", "Warning"
-                )
+                StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
             pass
 
         # -- Load the newPanels --
@@ -3991,9 +3988,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             self.on_CustomToolbarSelector_NP_activated()
         except Exception as e:
             if Parameters.DEBUG_MODE is True:
-                StandardFunctions.Print(
-                    f"{e.with_traceback(e.__traceback__)}", "Warning"
-                )
+                StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
             pass
         # Add a "new" item to the dropdown list and set it current
         self.form.CustomToolbarSelector_NP.addItem(
@@ -4091,11 +4086,14 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
                 Order = []
                 for i7 in range(1, self.form.CommandTable_RD.rowCount()):
-                    Order.append(
-                        QTableWidgetItem(self.form.CommandTable_RD.item(i7, 0)).data(
-                            Qt.ItemDataRole.UserRole
-                        )
-                    )
+                    if self.form.CommandTable_RD.item(i7, 0) is not None:
+                        try:
+                            Order.append(
+                                self.form.CommandTable_RD.item(i7, 0)).data(
+                                    Qt.ItemDataRole.UserRole
+                                )
+                        except Exception:
+                            pass
 
                 StandardFunctions.add_keys_nested_dict(
                     self.Dict_RibbonCommandPanel,
@@ -4131,9 +4129,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 }
             except Exception as e:
                 if Parameters.DEBUG_MODE is True:
-                    StandardFunctions.Print(
-                        f"{CommandName}, {WorkBenchName} {e}", "Warning"
-                    )
+                    StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
                 continue
         return
 
@@ -5113,7 +5109,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                     WorkbenchTitle = WorkBenchName
                             except Exception as e:
                                 if Parameters.DEBUG_MODE is True:
-                                    print(e)
+                                        StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
                                 return
                             try:
                                 if (
@@ -5278,7 +5274,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                     ).MenuText
                                 except Exception as e:
                                     if Parameters.DEBUG_MODE is True:
-                                        print(e)
+                                        StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
                                     return
                                 if (
                                     ListWidget_WorkBenches.currentData(
