@@ -50,19 +50,6 @@
    <item row="0" column="0">
     <widget class="QFrame" name="DockedButtonFrame">
      <layout class="QGridLayout" name="gridLayout_49">
-      <item row="0" column="6">
-       <spacer name="horizontalSpacer_11">
-        <property name="orientation">
-         <enum>Qt::Orientation::Horizontal</enum>
-        </property>
-        <property name="sizeHint" stdset="0">
-         <size>
-          <width>40</width>
-          <height>20</height>
-         </size>
-        </property>
-       </spacer>
-      </item>
       <item row="0" column="0">
        <spacer name="horizontalSpacer_10">
         <property name="orientation">
@@ -76,7 +63,37 @@
         </property>
        </spacer>
       </item>
-      <item row="1" column="4">
+      <item row="0" column="5">
+       <widget class="QPushButton" name="Cancel_2">
+        <property name="text">
+         <string>Cancel</string>
+        </property>
+        <property name="shortcut">
+         <string>Esc</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="7">
+       <spacer name="horizontalSpacer_11">
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item row="0" column="1">
+       <widget class="QPushButton" name="UpdateJson_2">
+        <property name="text">
+         <string>Save</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="5">
        <spacer name="verticalSpacer_22">
         <property name="orientation">
          <enum>Qt::Orientation::Vertical</enum>
@@ -92,27 +109,17 @@
         </property>
        </spacer>
       </item>
-      <item row="0" column="2">
+      <item row="0" column="3">
        <widget class="QPushButton" name="Close_2">
         <property name="text">
-         <string>Ok</string>
+         <string>Save and restart</string>
         </property>
        </widget>
       </item>
-      <item row="0" column="4">
-       <widget class="QPushButton" name="Cancel_2">
+      <item row="0" column="2">
+       <widget class="QPushButton" name="SaveCurrentLayout_2">
         <property name="text">
-         <string>Cancel</string>
-        </property>
-        <property name="shortcut">
-         <string>Esc</string>
-        </property>
-       </widget>
-      </item>
-      <item row="0" column="1">
-       <widget class="QPushButton" name="UpdateJson_2">
-        <property name="text">
-         <string>Apply</string>
+         <string>Save current layout and restart</string>
         </property>
        </widget>
       </item>
@@ -122,20 +129,6 @@
    <item row="1" column="0">
     <layout class="QGridLayout" name="gridLayout_6">
      <item row="3" column="4">
-      <widget class="QPushButton" name="UpdateJson">
-       <property name="text">
-        <string>Apply</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="5">
-      <widget class="QPushButton" name="Close">
-       <property name="text">
-        <string>Ok</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="3">
       <spacer name="horizontalSpacer_2">
        <property name="orientation">
         <enum>Qt::Orientation::Horizontal</enum>
@@ -148,7 +141,14 @@
        </property>
       </spacer>
      </item>
-     <item row="1" column="0" colspan="11">
+     <item row="3" column="5">
+      <widget class="QPushButton" name="UpdateJson">
+       <property name="text">
+        <string>Save</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="0" colspan="13">
       <widget class="QScrollArea" name="scrollArea">
        <property name="sizePolicy">
         <sizepolicy hsizetype="MinimumExpanding" vsizetype="Expanding">
@@ -166,14 +166,6 @@
         <bool>true</bool>
        </property>
        <widget class="QWidget" name="scrollAreaWidgetContents">
-        <property name="geometry">
-         <rect>
-          <x>0</x>
-          <y>0</y>
-          <width>1187</width>
-          <height>621</height>
-         </rect>
-        </property>
         <layout class="QGridLayout" name="gridLayout_26">
          <item row="0" column="1">
           <widget class="QTabWidget" name="tabWidget">
@@ -2726,24 +2718,7 @@
        </widget>
       </widget>
      </item>
-     <item row="3" column="7">
-      <widget class="QPushButton" name="Cancel">
-       <property name="text">
-        <string>Cancel</string>
-       </property>
-       <property name="shortcut">
-        <string>Esc</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="10">
-      <widget class="QToolButton" name="HelpButton">
-       <property name="text">
-        <string notr="true">...</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="9">
+     <item row="3" column="11">
       <spacer name="horizontalSpacer_3">
        <property name="orientation">
         <enum>Qt::Orientation::Horizontal</enum>
@@ -2759,16 +2734,6 @@
        </property>
       </spacer>
      </item>
-     <item row="3" column="2">
-      <widget class="QPushButton" name="RestoreJson">
-       <property name="enabled">
-        <bool>true</bool>
-       </property>
-       <property name="text">
-        <string>Restore</string>
-       </property>
-      </widget>
-     </item>
      <item row="3" column="0">
       <widget class="QPushButton" name="ResetJson">
        <property name="enabled">
@@ -2779,23 +2744,24 @@
        </property>
       </widget>
      </item>
-     <item row="3" column="1">
-      <spacer name="horizontalSpacer">
-       <property name="orientation">
-        <enum>Qt::Orientation::Horizontal</enum>
+     <item row="3" column="12">
+      <widget class="QToolButton" name="HelpButton">
+       <property name="text">
+        <string notr="true">...</string>
        </property>
-       <property name="sizeType">
-        <enum>QSizePolicy::Policy::Fixed</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>10</width>
-         <height>20</height>
-        </size>
-       </property>
-      </spacer>
+      </widget>
      </item>
-     <item row="2" column="0" colspan="11">
+     <item row="3" column="9">
+      <widget class="QPushButton" name="Cancel">
+       <property name="text">
+        <string>Cancel</string>
+       </property>
+       <property name="shortcut">
+        <string>Esc</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="0" colspan="13">
       <layout class="QGridLayout" name="gridLayout_28">
        <property name="verticalSpacing">
         <number>0</number>
@@ -2849,6 +2815,46 @@
         </widget>
        </item>
       </layout>
+     </item>
+     <item row="3" column="2">
+      <widget class="QPushButton" name="RestoreJson">
+       <property name="enabled">
+        <bool>true</bool>
+       </property>
+       <property name="text">
+        <string>Restore</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="1">
+      <spacer name="horizontalSpacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+       <property name="sizeType">
+        <enum>QSizePolicy::Policy::Fixed</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>10</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item row="3" column="7">
+      <widget class="QPushButton" name="Close">
+       <property name="text">
+        <string>Save and restart</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="6">
+      <widget class="QPushButton" name="SaveCurrentLayout">
+       <property name="text">
+        <string>Save current layout and restart</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>

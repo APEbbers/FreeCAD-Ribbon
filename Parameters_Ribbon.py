@@ -115,7 +115,7 @@ DefaultSettings = {
     "Toolbar_Position": int(0),
     "Hide_Titlebar_FC": bool(True),
     "HidePanelTitles": bool(False),
-    "BetaFunctions": bool(True),
+    "BetaFunctions": bool(False),
     "SizeFactor": float(1.3),
     "PanelHeightOffset": int(24),
     "RibbonHeightOffset": int(0),

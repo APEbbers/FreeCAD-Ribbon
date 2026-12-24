@@ -58,6 +58,7 @@ import webbrowser
 import StyleMapping_Ribbon
 import CacheFunctions
 import subprocess
+import FCBinding
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
@@ -788,6 +789,10 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         # Connect the button Close with the function on_Close_clicked
         self.form.Close.clicked.connect(self.on_Close_clicked)
         self.form.Close_2.clicked.connect(self.on_Close_clicked)
+        
+        # Connect the button Close with the function on_Close_clicked
+        self.form.SaveCurrentLayout.clicked.connect(self.on_SaveCurrentLayout_clicked)
+        self.form.SaveCurrentLayout_2.clicked.connect(self.on_SaveCurrentLayout_clicked)
 
         self.form.RestoreJson.connect(self.form.RestoreJson, SIGNAL("clicked()"), self.on_RestoreJson_clicked)
         self.form.ResetJson.connect(self.form.ResetJson, SIGNAL("clicked()"), self.on_ResetJson_clicked)
@@ -3513,6 +3518,35 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
     def on_Close_clicked(self):
         with QScopedCursorOverride():
             self.WriteJson()
+
+            # Set the size of the window to the previous state
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "LayoutDialog_Height", self.form.height()
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "LayoutDialog_Width", self.form.width()
+            )
+            
+            DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
+            if DockWidget is not None:
+                DockWidget.deleteLater()
+            # Emit a close signal
+            # self.closeSignal.emit()
+            # Close the form
+            self.form.close()
+
+            # show the restart dialog
+            if self.IsChanged is True:
+                result = StandardFunctions.RestartDialog(includeIcons=True)
+        return
+    
+    # @staticmethod
+    def on_SaveCurrentLayout_clicked(self):
+        with QScopedCursorOverride():
+            self.WriteJson()
+            
+            RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+            RibbonBar.AddUserLayout(self.Dict_RibbonCommandPanel)    
 
             # Set the size of the window to the previous state
             Parameters_Ribbon.Settings.SetIntSetting(

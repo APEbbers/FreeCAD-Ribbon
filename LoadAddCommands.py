@@ -218,8 +218,8 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             PackageXML, "url", "type", "repository"
         )
         
-        # load the RibbonStructure.json
-        self.ReadJson()
+        # # load the RibbonStructure.json
+        # self.ReadJson()
         
         # Check if there is a datafile. if not, ask the user to create one.
         DataFile = os.path.join(ConfigDirectory, "RibbonDataFile.dat")
@@ -1263,13 +1263,13 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                 []
             )  # Create a shadow list. To check if items are already existing.
             WorkBenchName = ""
-            for WorkBench in self.Dict_CustomToolbars["customToolbars"]:
-                for CustomToolbar in self.Dict_CustomToolbars["customToolbars"][WorkBench]:
+            for WorkBench in RibbonBar.workBenchDict["customToolbars"]:
+                for CustomToolbar in RibbonBar.workBenchDict["customToolbars"][WorkBench]:
                     if CustomToolbar == CustomPanelTitle:
                         WorkBenchName = WorkBench
 
                         # Get the commands and their original toolbar
-                        for key, value in list(self.Dict_CustomToolbars["customToolbars"][WorkBenchName][CustomPanelTitle]["commands"].items()):
+                        for key, value in list(RibbonBar.workBenchDict["customToolbars"][WorkBenchName][CustomPanelTitle]["commands"].items()):
                             for CommandItem in self.List_Commands:
                                 # Check if the items is already there
                                 # if not, continue
@@ -3058,10 +3058,12 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         return
 
     def SortedPanelList(self, PanelList_RD: list, WorkBenchName):
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        
         JsonOrderList = []
         try:
-            if (len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]["order"]) > 0):
-                JsonOrderList = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]["order"]
+            if (len(RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"]["order"]) > 0):
+                JsonOrderList = RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"]["order"]
         except Exception:
             JsonOrderList = PanelList_RD
 
@@ -3086,6 +3088,8 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         return PanelList_RD
     
     def LoadPanels(self):
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        
         self.form.CustomToolbarSelector_CP.clear()
 
         # -- Custom panel tab --
@@ -3093,12 +3097,12 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             translate("FreeCAD Ribbon", "New"), "new"
         )
         try:
-            for WorkBenchName in self.Dict_CustomToolbars["customToolbars"]:
+            for WorkBenchName in RibbonBar.workBenchDict["customToolbars"]:
                 WorkBenchTitle = ""
                 for WorkBenchItem in self.List_Workbenches:
                     if WorkBenchItem[0] == WorkBenchName:
                         WorkBenchTitle = WorkBenchItem[2]
-                for CustomPanelTitle in self.Dict_CustomToolbars["customToolbars"][
+                for CustomPanelTitle in RibbonBar.workBenchDict["customToolbars"][
                     WorkBenchName
                 ]:
                     if WorkBenchTitle != "":
@@ -3112,70 +3116,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                 )
             pass
         return
-    
-    def ReadJson(self, Section="All", JsonFile=""):
-        # Open the JsonFile and load the data
-        try:
-            if JsonFile != "":
-                JsonFile = open(JsonFile)
-            else:
-                JsonFile = open(Parameters.RIBBON_STRUCTURE_JSON)
-        except Exception:
-            JsonFile = open(Parameters.RIBBON_STRUCTURE_JSON)
-        data = json.load(JsonFile)
 
-        # Get all the ignored toolbars
-        if Section == "ignoredToolbars" or Section == "All":
-            for IgnoredToolbar in data["ignoredToolbars"]:
-                self.List_IgnoredToolbars.append(IgnoredToolbar)
-
-        # Get all the icon only toolbars
-        if Section == "iconOnlyToolbars" or Section == "All":
-            for IconOnly_Toolbar in data["iconOnlyToolbars"]:
-                self.List_IconOnly_Toolbars.append(IconOnly_Toolbar)
-
-        # Get all the quick access command
-        if Section == "quickAccessCommands" or Section == "All":
-            for QuickAccessCommand in data["quickAccessCommands"]:
-                self.List_QuickAccessCommands.append(QuickAccessCommand)
-
-        # Get all the ignored workbenches
-        if Section == "ignoredWorkbenches" or Section == "All":
-            for IgnoredWorkbench in data["ignoredWorkbenches"]:
-                if IgnoredWorkbench not in data["ignoredWorkbenches"]:
-                    self.List_IgnoredWorkbenches.append(IgnoredWorkbench)
-
-        # Get all the custom toolbars
-        if Section == "customToolbars" or Section == "All":
-            try:
-                self.Dict_CustomToolbars["customToolbars"] = data["customToolbars"]
-            except Exception:
-                pass
-
-        # Get all the dropdown buttons
-        if Section == "dropdownButtons" or Section == "All":
-            try:
-                self.workBenchDict["dropdownButtons"] = data["dropdownButtons"]
-            except Exception:
-                pass
-
-        # Get all the new toolbars
-        if Section == "newPanels" or Section == "All":
-            try:
-                self.Dict_NewPanels["newPanels"] = data["newPanels"]
-            except Exception:
-                pass
-
-        # Get the dict with the customized date for the buttons
-        if Section == "workbenches" or Section == "All":
-            try:
-                self.Dict_RibbonCommandPanel["workbenches"] = data["workbenches"]
-            except Exception:
-                pass
-
-        JsonFile.close()
-        return    
-        
     # endregion
     
 def main():
