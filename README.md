@@ -3,12 +3,12 @@
 An Ribbon UI for FreeCAD, based on the PyQtRibbon library (https://github.com/haiiliin/pyqtribbon).
 This ribbon is based the work of Geolta (https://github.com/geolta/FreeCAD-Ribbon) and HakanSeven (https://github.com/HakanSeven12/Modern-UI) for the Modern-UI workbench.
 
-![Screenshot_light](./Resources/Images/Screenshot.png)
-![Closeup_Light](./Resources/Images/Screenshot_CloseUP.png)
+![Screenshot_light](https://codeberg.org/apebbers/FreeCAD-Ribbon/raw/branch/Develop/Resources/Images/Screenshot.png)
+![Closeup_Light](https://codeberg.org/apebbers/FreeCAD-Ribbon/raw/branch/Develop/Resources/Images/Screenshot_CloseUP.png)
 
 
-![Screenshot_Dark](./Resources/Images/Screenshot_DarkMode.png)
-![Closeup_Dark](./Resources/Images/Screenshot_DarkMode_CloseUP.png)
+![Screenshot_Dark](https://codeberg.org/apebbers/FreeCAD-Ribbon/raw/branch/Develop/Resources/Images/Screenshot_DarkMode.png)
+![Closeup_Dark](https://codeberg.org/apebbers/FreeCAD-Ribbon/raw/branch/Develop/Resources/Images/Screenshot_DarkMode_CloseUP.png)
 
 The FreeCAD ribbon provides the following functions and features:
 

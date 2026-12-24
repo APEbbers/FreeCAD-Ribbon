@@ -2906,7 +2906,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                     MenuName = CommandItem[2]
                                 if MenuName == "":
                                     continue
-                        if len(CommandName.split(", ")) > 1:
+                        if len(CommandName.split(", ")) > 1 and CommandName.split(", ")[1].isdigit():
                             # Split the commandname
                             CommandName_1 = CommandName.split(", ")[0]
                             ActionNumber = int(CommandName.split(", ")[1])
