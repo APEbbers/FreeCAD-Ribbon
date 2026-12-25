@@ -3515,18 +3515,10 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                         for j in range(len(self.List_Workbenches)):
                             if self.List_Workbenches[j][0] == WorkBenchName:
                                 try:
-                                    MenuNameJson = self.Dict_RibbonCommandPanel[
-                                        "workbenches"
-                                    ][WorkBenchName]["toolbars"][Toolbar]["commands"][
-                                        CommandName
-                                    ][
-                                        "text"
-                                    ]
-                                    Size = self.Dict_RibbonCommandPanel["workbenches"][
-                                        WorkBenchName
-                                    ]["toolbars"][Toolbar]["commands"][CommandName][
-                                        "size"
-                                    ]
+                                    if "text" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar]["commands"][CommandName]:
+                                        MenuNameJson = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar]["commands"][CommandName]["text"]
+                                    if "size" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar]["commands"][CommandName]:
+                                        Size = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar]["commands"][CommandName]["size"]
 
                                     if Size == "medium":
                                         checked_small = Qt.CheckState.Unchecked
@@ -3538,12 +3530,13 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                         checked_medium = Qt.CheckState.Unchecked
                                         checked_large = Qt.CheckState.Checked
                                         Enabled = Qt.CheckState.Checked
-                                    if Size == "none":
-                                        checked_small = Qt.CheckState.Unchecked
+                                    if Size == "none" or Size == "":
+                                        checked_small = Qt.CheckState.Checked
                                         checked_medium = Qt.CheckState.Unchecked
                                         checked_large = Qt.CheckState.Unchecked
                                         Enabled = Qt.CheckState.Unchecked
                                 except Exception:
+                                    print(traceback.format_exc())
                                     continue
 
                         MenuNameTabelWidgetItem = ""

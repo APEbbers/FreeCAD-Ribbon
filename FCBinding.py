@@ -2954,8 +2954,6 @@ class ModernMenu(RibbonBar):
             ComboBox: QComboBox = self._titleWidget.findChild(QComboBox, "GroupBox")
             if ComboBox.count() <= 1:
                 ComboBox.hide()
-            Button = self._titleWidget.findChild(QToolButton, "DeleteGroupButton")
-            Button.hide()
             
             # Hide the comboBox and delete button for the tabgroups
             for action in QToolBar.actions(self.rightToolBar()):    
@@ -7920,16 +7918,15 @@ class ModernMenu(RibbonBar):
         # Add newPanels
         if panelName.endswith("_newPanel"):
             if (
-                workbenchName in Dict 
+                workbenchName in Dict["workbenches"]
                 and "toolbars" in Dict["workbenches"][workbenchName]
                 and panelName in Dict["workbenches"][workbenchName]["toolbars"]
                 and "commands" in Dict["workbenches"][workbenchName]["toolbars"][panelName]
-                ):
+                ):                    
                     Commands = Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"]
                     for CommandName in Commands:
                         # Create a button
                         button = self.CreateButtonFromCommand(CommandName, ActivateWorkBench=ActivateWorkbench)
-
                         if button is not None:
                             button.setObjectName(CommandName)
                             if button not in allButtons:
@@ -8060,7 +8057,7 @@ class ModernMenu(RibbonBar):
             # count the number of buttons per type. Needed for proper sorting the buttons later.
             buttonSize = self.DefaultButtonStyle
             try:
-                buttonSize = Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][self.ReturnCommand_string(Dict=Dict, panel=panel, widget=button)]["size"]
+                buttonSize = Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][CommandName]["size"]
                 # If a layout is set with a different default size, adjust the button size
                 if buttonSize == "small" and buttonSize != self.DefaultButtonStyle:
                     buttonSize = self.DefaultButtonStyle
@@ -8302,24 +8299,15 @@ class ModernMenu(RibbonBar):
                         # get button size from ribbonStructure
                         try:
                             buttonSize = Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][CommandName]["size"]
-                            # If the size is empty. This button is removed from the panel
-                            if buttonSize == "":
-                                # Remove also from the ribbon structure if it is an extra (dragged) button
-                                if "IsExtra" in Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][CommandName]:
-                                    try:
-                                        del Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][CommandName]
-                                        Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"]["order"].remove(CommandName)
-                                    except Exception:
-                                        pass
-                                continue
-                        except KeyError:
+                        except Exception:
+                            print(traceback.format_exc())
                             pass
-                        
+                                                
                         # If a layout is set with a different default size, adjust the button size
                         if buttonSize == "small" and buttonSize != self.DefaultButtonStyle:
                             buttonSize = self.DefaultButtonStyle
-                        if buttonSize == "":
-                            buttonSize = self.DefaultButtonStyle
+                        if buttonSize == "" or buttonSize == "none":
+                            continue
 
                         # Check if this is an icon only toolbar
                         IconOnly = False
@@ -8496,10 +8484,11 @@ class ModernMenu(RibbonBar):
                             ).setObjectName(CommandName) # Set fixedheight to false. This is set in the custom widgets                            
                         else:
                             if Parameters.DEBUG_MODE is True:
-                                if buttonSize != "none":
-                                    StandardFunctions.Print(f"Ribbon UI: {action.text()} is ignored. Its size was: {buttonSize}")
+                                # if buttonSize != "none":
+                                print(traceback.format_exc())
+                                StandardFunctions.Print(f"Ribbon UI: {action.text()} is ignored. Its size was: {buttonSize}")
                             pass
-
+                        
                         # Set the background always to background color.
                         # Styling is managed in the custom button class
                         StyleSheet_Addition_Button = (
@@ -8615,6 +8604,7 @@ class ModernMenu(RibbonBar):
                 StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", self.currentCategory().objectName(), f"{title}_newPanel"], endEmpty=True)
                 self.workBenchDict["newPanels"][self.currentCategory().objectName()][f"{title}_newPanel"] = []
                 # Add a parameter in the workbench section
+                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["workbenches", self.currentCategory().objectName(), "toolbars", f"{title}_newPanel", "commands"], endEmpty=True)
                 StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["workbenches", self.currentCategory().objectName(), "toolbars", f"{title}_newPanel", "IsGlobal"], endEmpty=True)
                 self.workBenchDict["workbenches"][self.currentCategory().objectName()]["toolbars"][f"{title}_newPanel"]["IsGlobal"] = False
                 
@@ -8656,6 +8646,7 @@ class ModernMenu(RibbonBar):
                 # Add a parameter in the workbench section
                 for WorkbenchName_Key in self.workBenchDict["workbenches"].keys():
                     if "toolbars" in self.workBenchDict["workbenches"][WorkbenchName_Key]:
+                        StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["workbenches", WorkbenchName_Key, "toolbars", f"{title}_newPanel", "commands"], endEmpty=True)
                         StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["workbenches", WorkbenchName_Key, "toolbars", f"{title}_newPanel", "IsGlobal"], endEmpty=True)
                         self.workBenchDict["workbenches"][WorkbenchName_Key]["toolbars"][f"{title}_newPanel"]["IsGlobal"] = bool(True)
             
