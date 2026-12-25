@@ -61,6 +61,13 @@ import subprocess
 import FCBinding
 import traceback
 
+import pyqtribbon_local as pyqtribbon
+from pyqtribbon_local.ribbonbar import RibbonMenu, RibbonTitleWidget, RibbonApplicationButton
+from pyqtribbon_local.panel import RibbonPanel, RibbonPanelItemWidget, RibbonPanelTitle
+from pyqtribbon_local.toolbutton import RibbonToolButton, RibbonButtonStyle
+from pyqtribbon_local.separator import RibbonSeparator
+from pyqtribbon_local.category import RibbonCategory, RibbonCategoryLayoutButton, RibbonNormalCategory, RibbonContextCategory
+
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
 pathIcons = Parameters.ICON_LOCATION
@@ -828,6 +835,15 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             SIGNAL("clicked()"),
             self.on_RemoveSeparator_RD_clicked,
         )
+        
+        #
+        # --- MacroButtons ----------------
+        #
+        self.form.AddButton.clicked.connect(self.addMacroButton)
+        self.form.MacroList.itemClicked.connect(self.MacroListItem_clicked)
+        self.form.BrowseIcons.clicked.connect(self.BrowseMacroIcon)
+        self.form.RemoveButton.clicked.connect(self.removeMacroButton)
+        self.form.SelectMacro.currentTextChanged.connect(self.selectMacro)
 
         # --- Form controls ------------------
         #
@@ -2603,6 +2619,444 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         return
 
+    # endregion---------------------------------------------------------------------------------------
+
+    
+    # region Macro commands --------------------------------------------------------------------------
+    def LoadMacroButtons(self):
+        preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+        ListMacroButtons = preferences.GetGroups()
+        for MacroButton in ListMacroButtons:
+            cmd = Gui.Command.get(MacroButton)
+            name = cmd.getInfo()['name']
+            menuText = cmd.getInfo()['menuText']
+            pixMap = cmd.getInfo()['pixmap']
+            self.AddMacroButtonToTable(menuText, pixMap, name)
+            
+            self.List_Commands.append(
+                [
+                    name,
+                    pixMap,
+                    menuText,
+                    "Macro",
+                    menuText,
+                ]
+            )
+        return
+    
+    def LoadMacroLists(self):
+        MacroList = []
+        MacroDirSystem = App.getUserMacroDir(True)        
+        for root, dirs, files in os.walk(MacroDirSystem):
+            for file in files:
+                if file.lower().endswith("fcmacro"):
+                    MacroList.append(os.path.join(MacroDirSystem, file))
+
+        preferences = App.ParamGet("User parameter:BaseApp/Preferences/Macro/")
+        MacroDirUser = preferences.GetString("MacroPath")
+        if os.path.exists(MacroDirUser):
+            for root, dirs, files in os.walk(MacroDirUser):
+                for file in files:
+                    if file.lower().endswith("fcmacro"):
+                        MacroList.append(os.path.join(MacroDirUser, file))
+        
+        # Add an empty item
+        self.form.SelectMacro.addItem("")
+        # Add all macros to the dropdown
+        for file in MacroList:
+            fileName = os.path.basename(file)
+            self.form.SelectMacro.addItem(fileName, file)
+        # Set the empty item current
+        self.form.SelectMacro.setCurrentText("")
+        return
+
+    def LoadMacroIcons(self):
+        # Get the tableWidget
+        TableWidget: QTableWidget = self.form.ListMacroButtons
+        # Set the number of rows
+        NoRows = 6
+        TableWidget.setRowCount(NoRows)
+        # Get a list of macro icons
+        MacroIcons = []
+        MacroDirSystem = App.getUserMacroDir(True)        
+        for root, dirs, files in os.walk(MacroDirSystem):
+            for file in files:
+                listExtensions = [
+                    "png",
+                    "jpg",
+                    "jpeg",
+                    "svg"
+                ]
+                for extension in listExtensions:
+                    if file.lower().endswith(extension):
+                        pixMap = QPixmap(os.path.join(MacroDirSystem ,file))
+                        icon = QIcon(pixMap)
+                        MacroIcons.append([file, icon])
+        # Set the amount of columns       
+        NoColumns = round((len(self.List_CommandIcons) + len(MacroIcons)) / NoRows)
+        TableWidget.setColumnCount(NoColumns)
+        TableWidget.setStyleSheet("""QToolTip {
+                    background-color: #FFFFE1;
+                    color: black;
+                    border: black solid 1px;
+                    border-radius: 2px;
+                    }""")
+        TableWidget.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        TableWidget.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+
+        # Create a shadowlist to store processed items
+        shadowList_Commands = []        
+        shadowList_Macros = []        
+        for i1 in range(TableWidget.rowCount()):
+            # Set the row height
+            TableWidget.setRowHeight(i1, 32)
+            for i2 in range(TableWidget.columnCount()):
+                # # Set the column width
+                TableWidget.setColumnWidth(i2, 32)
+                
+                # Get the icon based on the icon list
+                icon = QIcon()
+                for item in self.List_CommandIcons:
+                    # If not already in the shadow list, continue
+                    if item[0] not in shadowList_Commands:
+                        # Add the commandname to the shadow list, so that it will be skipped next time
+                        shadowList_Commands.append(item[0])
+                        # Get the icon. If the icon is not empty, add it to a button and at that butten to the QTableWidget
+                        icon = self.ReturnCommandIcon(item[0])     
+                        if icon is not None and not icon.isNull() and icon.pixmap(64,64).toImage().bytesPerLine() >= 256:
+                            button = QToolButton()
+                            button.setIcon(icon)
+                            button.setToolTip(item[0])
+                            button.setIconSize(QSize(TableWidget.columnWidth(i2), TableWidget.columnWidth(i2)))
+                            button.setFixedSize(TableWidget.columnWidth(i2),TableWidget.rowHeight(i1))
+                            button.clicked.connect(lambda e, x=icon, y=item[0]: self.TableCellButton_Clicked(x, y))
+                            TableWidget.setCellWidget(i1, i2, button)
+                            break
+                        
+                for item in MacroIcons:
+                    if item[0] not in shadowList_Macros:
+                        # Add the filename to the shadow list, so that it will be skipped next time
+                        shadowList_Macros.append(item[0])
+                        # Create a button with the icon
+                        button = QToolButton()
+                        icon = item[1]
+                        button.setIcon(icon)
+                        button.setToolTip(item[0])
+                        button.setIconSize(QSize(TableWidget.columnWidth(i2), TableWidget.columnWidth(i2)))
+                        button.setFixedSize(TableWidget.columnWidth(i2),TableWidget.rowHeight(i1))
+                        button.clicked.connect(lambda e, x=icon, y=item[0]: self.TableCellButton_Clicked(x, y))
+                        TableWidget.setCellWidget(i1, i2, button)
+                        break
+                    
+        # Hide empty rows
+        for i1 in range(TableWidget.rowCount()):
+            # Asume that the row is empty
+            emptyRow = True
+            # Go through the cells in the row.
+            for i2 in range(TableWidget.columnCount()):
+                # Get the cell widget. When the cell widget is not none,
+                # the row is not empty and remains visible. 
+                # This way, only complete empty rows will be hidden 
+                widget = TableWidget.cellWidget(i1, i2)
+                if widget is not None:
+                    emptyRow = False
+            if emptyRow is True:
+                TableWidget.hideRow(i1)
+        
+        # Adjust the height of the table  
+        TableWidget.setFixedHeight(TableWidget.rowHeight(1)*(TableWidget.rowCount()) + TableWidget.autoScrollMargin())
+
+        return
+    
+    def TableCellButton_Clicked(self, icon, commandName):
+        self.form.SelectIcon.setIcon(icon)
+        TableWidget: QTableWidget = self.form.ListMacroButtons
+        self.form.SelectIcon.setIconSize(QSize(TableWidget.columnWidth(0), TableWidget.columnWidth(0)))
+        self.form.SelectIcon.setObjectName(commandName)
+        return
+        
+    def addMacroButton(self):
+        if self.isLoaded:
+            # Get the filled in data
+            MacroFile = self.form.SelectMacro.currentText()
+            MenuText = self.form.SetMenuText.text()
+            ToolTip = self.form.SetToolTip.text()
+            StatusText = self.form.SetStatusText.text()
+            WhatIsThis = self.form.SetWhatIsThis.text()
+            ShortCut = self.form.SetShortcut.text()
+            Pixmap = self.form.SelectIcon.objectName()
+            
+            if MenuText == "":
+                StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Specify the menu text first"), style=0, IconType="Warning")
+                return
+            if MacroFile == "":
+                StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Select a macro first"), style=0, IconType="Warning")
+                return
+            if Pixmap == "":
+                StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Select an icon first"), style=0, IconType="Warning")
+                return
+            
+            # if present get the command
+            currentRow = self.form.MacroList.currentRow()
+            macroButton = ""
+            if self.form.MacroList.currentItem() != None:
+                macroButton = self.form.MacroList.currentItem().data(Qt.ItemDataRole.UserRole)
+            preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{macroButton}")
+            # if MenuText != preferences.GetString("Menu"):
+            if MacroFile != preferences.GetString("Script") or macroButton == "":
+                # Create a custom command with FreeCAD
+                macroButton = Gui.Command.createCustomCommand(
+                    macroFile=MacroFile,
+                    menuText=MenuText,
+                    toolTip=ToolTip,
+                    statusTip=StatusText,
+                    whatsThis=WhatIsThis,
+                    shortcut=ShortCut,
+                    pixmap=Pixmap
+                )
+                preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{macroButton}")
+                # Add the command to the listWidgets so that they can be added to the ribbon right away
+                self.AddMacroButtonToTable(MenuText, Pixmap, macroButton)
+            else:
+                self.UpdateMacroButtonTable(currentRow, MenuText, Pixmap, macroButton)
+                
+            # Store the custom command so that the command is usable and present in FreeCAD's customize menu            
+            preferences.SetString("Menu", MenuText)
+            preferences.SetString("Tooltip", ToolTip)
+            preferences.SetString("Statustip", StatusText)
+            preferences.SetString("WhatsThis", WhatIsThis)
+            preferences.SetString("Accel", ShortCut)
+            preferences.SetString("Pixmap", Pixmap)
+            preferences.SetBool("System", False)
+            preferences.SetString("Script", MacroFile)
+
+        return
+        
+    def AddMacroButtonToTable(self, Text, Pixmap, CommandName):
+        # Get the data from the parameters   
+        preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+        if CommandName in preferences.GetGroups():
+            preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")
+        else:
+            return
+        
+        # Create a listwidget item
+        ListWidgetItem = QListWidgetItem()
+        ListWidgetItem.setText(Text)
+        # Set the icon
+        icon = self.ReturnCommandIcon(Pixmap)
+        if icon is None or (icon is not None and icon.isNull()):
+            icon = QIcon()
+            icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
+        if icon is not None and icon.isNull() is False:
+            ListWidgetItem.setIcon(icon)
+        ListWidgetItem.setData(Qt.ItemDataRole.UserRole, CommandName)
+        ListWidgetItem.setToolTip(CommandName)
+        
+        # Add the listwidget item to the listwidgets
+        self.form.CommandsAvailable_NP.addItem(ListWidgetItem)
+        self.form.MacroList.addItem(ListWidgetItem.clone())
+        # Append a clone of the item to the listwidget item list
+        self.listWidgetItems_NP.append(ListWidgetItem.clone())        
+        command = Gui.Command.get(CommandName)
+        if command is not None and len(command.getAction()) == 1:
+            # Add clones of the listWidgetItem to the other listwidgets
+            self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())
+            # Append a clone of the item to the listwidget item list
+            self.listWidgetItems_DDB.append(ListWidgetItem.clone())        
+                
+        return
+    
+    def UpdateMacroButtonTable(self, row, Text, Pixmap, CommandName):
+        # Get the data from the parameters   
+        preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+        if CommandName in preferences.GetGroups():
+            preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")
+        else:
+            return
+        
+        # Get the listwidget item
+        ListWidgetItem: QListWidgetItem = self.form.MacroList.item(row)
+        ListWidgetItem.setText(Text)
+        # Set the icon
+        icon = self.ReturnCommandIcon(Pixmap)
+        if icon is None or (icon is not None and icon.isNull()):
+            icon = QIcon()
+            icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
+        if icon is not None and icon.isNull() is False:
+            ListWidgetItem.setIcon(icon)
+        ListWidgetItem.setData(Qt.ItemDataRole.UserRole, CommandName)
+        ListWidgetItem.setToolTip(CommandName)
+        
+        # Update the other listwidgets and their filter lists
+        for i in range(self.form.CommandsAvailable_NP.count()):
+            ListWidgetItem_NP: QListWidgetItem = self.form.CommandsAvailable_NP.item(i)
+            if ListWidgetItem_NP.data(Qt.ItemDataRole.UserRole) == CommandName:
+                ListWidgetItem_NP.setText(ListWidgetItem.text())
+                ListWidgetItem_NP.setIcon(ListWidgetItem.icon())
+                break
+        for j in range(len(self.listWidgetItems_NP)):
+            if self.listWidgetItems_NP[j].data(Qt.ItemDataRole.UserRole) == CommandName:
+                self.listWidgetItems_NP[j].setText(ListWidgetItem.text())
+                self.listWidgetItems_NP[j].setIcon(ListWidgetItem.icon())
+                break
+        for i in range(self.form.CommandsAvailable_DDB.count()):
+            ListWidgetItem_DDB: QListWidgetItem = self.form.CommandsAvailable_DDB.item(i)
+            if ListWidgetItem_DDB.data(Qt.ItemDataRole.UserRole) == CommandName:
+                self.form.CommandsAvailable_DDB.removeItemWidget(ListWidgetItem_DDB)
+                self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())
+                break
+        for j in range(len(self.listWidgetItems_DDB)):
+            if self.listWidgetItems_DDB[j].data(Qt.ItemDataRole.UserRole) == CommandName:
+                self.listWidgetItems_DDB[j].setText(ListWidgetItem.text())
+                self.listWidgetItems_DDB[j].setIcon(ListWidgetItem.icon())
+                break
+            
+        # Update any button in the ribbon
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
+        for category in RibbonBar.findChildren(RibbonCategory):
+            for panel in category.findChildren(RibbonPanel):
+                for button in panel.findChildren(CustomControls):
+                    if button.objectName() == CommandName:
+                        commandButton = button.findChild(QToolButton, "CommandButton")                        
+                        commandButton.setIcon(icon)
+                        label = button.findChild(QLabel)  
+                        label.setText(Text)
+        return
+    
+    def removeMacroButton(self):
+        if self.isLoaded:
+            currentRow = self.form.MacroList.currentRow()
+            macroButton = self.form.MacroList.currentItem().data(Qt.ItemDataRole.UserRole)
+            
+            # Remove the macrobutton from the parameters   
+            preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+            if macroButton in preferences.GetGroups():
+                preferences.RemGroup(macroButton)
+                App.saveParameter()
+            
+            # Update any button in the ribbon
+            RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
+            for category in RibbonBar.findChildren(RibbonCategory):
+                for panel in category.findChildren(RibbonPanel):
+                    for button in panel.findChildren(CustomControls):
+                        if button.objectName() == macroButton:
+                            button.close()
+            
+            # Remove the row frm the table
+            self.form.MacroList.setRowHidden(currentRow, True)
+            # Clear all fields
+            self.form.SelectMacro.setCurrentText("")
+            self.form.SetMenuText.clear()
+            self.form.SetToolTip.clear()
+            self.form.SetStatusText.clear()
+            self.form.SetWhatIsThis.clear()
+            self.form.SetShortcut.clear()
+            self.form.SelectIcon.setIcon(QIcon())
+        return
+    
+    def selectMacro(self):
+        macro = self.form.SelectMacro.currentText()
+        pixMap = ""
+        pixMapPath = ""
+        icon =None
+        MacroDirSystem = App.getUserMacroDir(True)        
+        for root, dirs, files in os.walk(MacroDirSystem):
+            for file in files:
+                listExtensions = [
+                    "png",
+                    "jpg",
+                    "jpeg",
+                    "svg"
+                ]
+                if file.split(".")[0].lower() in macro.lower() and file.endswith("manifest"):
+                    Lines = []
+                    with open(os.path.join(MacroDirSystem, file), "r") as textFile:
+                        Lines = json.load(textFile)
+                        for line in Lines:
+                            if line.rsplit(".", 1)[1].lower() in listExtensions:
+                                pixMap = QPixmap(line)
+                                pixMapPath = line
+                                icon = QIcon(pixMap)
+                if icon is None:
+                    if file.rsplit(".", 1)[0].lower() == macro.rsplit(".", 1)[0].lower() and file.rsplit(".", 1)[1].lower() in listExtensions:
+                        pixMap = QPixmap(os.path.join(MacroDirSystem ,file))
+                        pixMapPath = os.path.join(MacroDirSystem ,file)
+                        icon = QIcon(pixMap)
+        if icon is not None and icon.isNull() is False:
+            self.form.SelectIcon.setIcon(icon)
+            self.form.SelectIcon.setObjectName(pixMapPath)
+        return
+        
+    
+    def MacroListItem_clicked(self, e):
+        if type(e) == QListWidgetItem and self.isLoaded:         
+            # Get the data from the parameters   
+            preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+            if e.toolTip() in preferences.GetGroups():
+                preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{e.toolTip()}")
+            else:
+                return
+            
+            # Get the macro
+            macro = preferences.GetString("Script")
+            shortcut = preferences.GetString("Accel")
+            toolTip = preferences.GetString("Tooltip")
+            menuText = preferences.GetString("Menu")
+            pixMap = preferences.GetString("Pixmap")
+            statusTip = preferences.GetString("Statustip")
+            whatsThis = preferences.GetString("WhatsThis")              
+                        
+            # Fill in the fields
+            self.form.SelectMacro.setCurrentText(macro)
+            self.form.SetMenuText.setText(menuText)
+            self.form.SetToolTip.setText(toolTip)
+            self.form.SetStatusText.setText(statusTip)
+            self.form.SetWhatIsThis.setText(whatsThis)
+            self.form.SetShortcut.setText(shortcut)
+            # Set the icon
+            pixMap = ""
+            MacroDirSystem = App.getUserMacroDir(True)        
+            for root, dirs, files in os.walk(MacroDirSystem):
+                for file in files:
+                    listExtensions = [
+                            "png",
+                            "jpg",
+                            "jpeg",
+                            "svg"
+                        ]
+                    if file.rsplit(".", 1)[0].lower() == macro.rsplit(".")[0].lower() and file.rsplit(".", 1)[1] in listExtensions:
+                        pixMap = file                        
+            icon = self.ReturnCommandIcon(e.data(Qt.ItemDataRole.UserRole), pixmap=pixMap)
+            if icon is None or (icon is not None and icon.isNull()):
+                icon = QIcon()
+                pixMap = QPixmap(preferences.GetString("Pixmap"))
+                icon.addPixmap(pixMap)
+            if icon is not None and icon.isNull() is False:
+                self.form.SelectIcon.setIcon(icon)
+            # Get the tableWidget
+            TableWidget: QTableWidget = self.form.ListMacroButtons
+            self.form.SelectIcon.setIconSize(QSize(TableWidget.columnWidth(0), TableWidget.columnWidth(0)))
+        return
+    
+    def BrowseMacroIcon(self):
+        # Get the file with a dialog
+        File = StandardFunctions.GetFileDialog(
+            Filter="Pictures (*.png *.svg)",
+            parent=self.form,
+            DefaultPath=App.getUserMacroDir(True),
+            SaveAs=False,
+        )
+        if File is not None and File != "" and os.path.isfile(File):
+            icon = QIcon()
+            pixMap = QPixmap(File)
+            icon.addPixmap(pixMap)
+            self.form.SelectIcon.setIcon(icon)
+            TableWidget: QTableWidget = self.form.ListMacroButtons
+            self.form.SelectIcon.setIconSize(QSize(TableWidget.columnWidth(0), TableWidget.columnWidth(0)))
+            self.form.SelectIcon.setObjectName(File)
+        return
+    
     # endregion---------------------------------------------------------------------------------------
 
     # region - Ribbon design tab
