@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide6.QtGui import (
+from PySide.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -58,7 +58,7 @@ from PySide6.QtGui import (
     QStandardItem,
     QPalette,    
     )
-from PySide6.QtWidgets import (
+from PySide.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -107,7 +107,7 @@ from PySide6.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide6.QtCore import (
+from PySide.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -4024,12 +4024,12 @@ class ModernMenu(RibbonBar):
                     StandardFunctions.Print(f"Ribbon UI: {GroupName} deleted from tabgroups")
                 json.dump(Dict, outfile, indent=4)
              
-        if "tabGroups" in Dict:
-            counter = 0            
-            for GroupName in Dict["tabGroups"].keys():  # noqa: SIM118
-                counter = counter + 1
-            if counter == 0:                                
-                self.ComboBox.hide()
+        # if "tabGroups" in Dict:
+        #     counter = 0            
+        #     for GroupName in Dict["tabGroups"].keys():  # noqa: SIM118
+        #         counter = counter + 1
+        #     if counter == 1:                                
+        #         self.ComboBox.setDisabled(True)
         return Dict
     
     # Function to create an action for the tabs
@@ -5456,7 +5456,8 @@ class ModernMenu(RibbonBar):
         self.TabGroupDialog.setIcon(QPixmap(os.path.join(pathIcons, "TabGroupDialog.svg")))
         self.TabGroupDialog.setFixedWidth(self.RightToolBarButtonSize)
         self.TabGroupDialog.setContentsMargins(0,0,0,0)
-        self.setStyleSheet(
+        self.TabGroupDialog.setToolTip(translate("FreeCAD Ribbon", "Create or update tab groups"))
+        self.TabGroupDialog.setStyleSheet(
             "QToolTip {"
             + "background-color: #FFFFE1;"
             + "color: black;"
@@ -5469,11 +5470,11 @@ class ModernMenu(RibbonBar):
         )    
         self.TabGroupDialog.clicked.connect(self.loadTabGroupDialog) 
      
-        # Hide the self.ComboBox by default
-        self.ComboBox.setDisabled(True)
-        # If there are groups, show them again
-        if self.ComboBox.count() > 1:
-            self.ComboBox.setEnabled(True)
+        # # Hide the self.ComboBox by default
+        # self.ComboBox.setDisabled(True)
+        # # If there are groups, show them again
+        # if self.ComboBox.count() > 1:
+        #     self.ComboBox.setEnabled(True)
         # Create a spacer  
         spacer = QWidget()
         spacer.setFixedWidth(6)

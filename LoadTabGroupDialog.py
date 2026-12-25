@@ -23,8 +23,8 @@ import FreeCAD as App  # pyright: ignore[reportMissingModuleSource]
 import FreeCADGui as Gui  # pyright: ignore[reportMissingModuleSource]
 import os
 
-from PySide6.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop, QTimer, QMimeData
-from PySide6.QtWidgets import (
+from PySide.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop, QTimer, QMimeData
+from PySide.QtWidgets import (
     QTabWidget,
     QSlider,
     QSpinBox,
@@ -48,7 +48,7 @@ from PySide6.QtWidgets import (
     QAbstractScrollArea,
     QAbstractItemView,    
 )
-from PySide6.QtGui import QIcon, QPixmap, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QCursor, QKeyEvent, QKeySequence, QDrag
+from PySide.QtGui import QIcon, QPixmap, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QCursor, QKeyEvent, QKeySequence, QDrag
 
 import sys
 import json
@@ -327,10 +327,6 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         self.form.GroupSelector.setCurrentText( translate("FreeCAD Ribbon", "New"))
         self.form.WorkbenchList.clear()
         
-        # Disable the GroupBox if there are no groups
-        if RibbonBar.ComboBox.count() == 1:
-            RibbonBar.ComboBox.setDisabled(True)
-        
         return
     
     def on_Ok_clicked(self, ApplyOnly=False):
@@ -352,13 +348,16 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             json.dump(RibbonBar.ribbonStructure, outfile, indent=4)
             
         # Set the current group to "all" or update the currentGroup if still present 
-        if currentGroup != translate("FreeCAD Ribbon", "All"):
+        if currentGroup != translate("FreeCAD Ribbon", "All") and self.form.GroupSelector.count() > 1:
             RibbonBar.on_Group_Changed(translate("FreeCAD Ribbon", "All"))
             RibbonBar.ComboBox.setCurrentText(translate("FreeCAD Ribbon", "All"))
             for i in range(RibbonBar.ComboBox.count()):
                 if RibbonBar.ComboBox.itemText(i) == currentGroup:
                     RibbonBar.on_Group_Changed(currentGroup)
                     RibbonBar.ComboBox.setCurrentText(currentGroup)
+        if self.form.GroupSelector.count() <= 1:
+            RibbonBar.ComboBox.clear()
+            RibbonBar.ComboBox.addItem(translate("FreeCAD Ribbon", "All"), "All")
         
         if ApplyOnly is False:
             self.form.close()
