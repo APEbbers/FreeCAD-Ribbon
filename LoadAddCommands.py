@@ -2325,7 +2325,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                 if MenuNameTranslated != "":
                     if (
                         SearchbarText != ""
-                        and MenuNameTranslated.lower().startswith(SearchbarText)
+                        and SearchbarText in MenuNameTranslated.lower()
                     ) or SearchbarText == "":
                         if (
                             ListWidget_WorkBenches.currentData(Qt.ItemDataRole.UserRole)

@@ -42,6 +42,8 @@ from PySide.QtWidgets import (
     QApplication,
     QDockWidget,
     QMainWindow,
+    QAbstractScrollArea,
+    QAbstractItemView,   
 )
 from PySide.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop
 
@@ -139,7 +141,11 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
     
     # Create a list for all listwidget items. Used to switch filters to "All"
     listWidgetItems = []
+    listWidgetItems_QC = []
+    listWidgetItems_NP = []
     listWidgetItems_DDB = []
+    
+    isLoaded = False
 
     def __init__(self, IconList, ribbonStructure, parent=None):
 
@@ -958,6 +964,8 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         # Restore the cursor
         while QApplication.overrideCursor() is not None:
             QApplication.restoreOverrideCursor()
+            
+        self.isLoaded = True
         return
 
     def on_ReloadWB_clicked(self, RestartFreeCAD=False):
@@ -974,6 +982,8 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         
         # Restore the cursor
         QApplication.restoreOverrideCursor()
+        
+        self.isLoaded = True
         return
     
     # region - Control functions----------------------------------------------------------------------
@@ -2858,10 +2868,12 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         command = Gui.Command.get(CommandName)
         if command is not None and len(command.getAction()) == 1:
             # Add the ListWidgetItem to the several listWidgets
-            self.form.CommandsAvailable_QC.addItem(ListWidgetItem)
+            self.form.CommandsAvailable_QC.addItem(ListWidgetItem.clone())
+            self.listWidgetItems_QC.append(ListWidgetItem.clone())
             self.form.CommandsAvailable_NP.addItem(ListWidgetItem.clone())
+            self.listWidgetItems_NP.append(ListWidgetItem.clone())
             self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())    
-                
+            self.listWidgetItems_DDB.append(ListWidgetItem.clone())
         return
     
     def UpdateMacroButtonTable(self, row, Text, Pixmap, CommandName):
@@ -2886,6 +2898,17 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         ListWidgetItem.setToolTip(CommandName)
         
         # Update the other listwidgets and their filter lists
+        for i in range(self.form.CommandsAvailable_QC.count()):
+            ListWidgetItem_QC: QListWidgetItem = self.form.CommandsAvailable_QC.item(i)
+            if ListWidgetItem_QC.data(Qt.ItemDataRole.UserRole) == CommandName:
+                ListWidgetItem_QC.setText(ListWidgetItem.text())
+                ListWidgetItem_QC.setIcon(ListWidgetItem.icon())
+                break
+        for j in range(len(self.listWidgetItems_QC)):
+            if self.listWidgetItems_QC[j].data(Qt.ItemDataRole.UserRole) == CommandName:
+                self.listWidgetItems_QC[j].setText(ListWidgetItem.text())
+                self.listWidgetItems_QC[j].setIcon(ListWidgetItem.icon())
+                break
         for i in range(self.form.CommandsAvailable_NP.count()):
             ListWidgetItem_NP: QListWidgetItem = self.form.CommandsAvailable_NP.item(i)
             if ListWidgetItem_NP.data(Qt.ItemDataRole.UserRole) == CommandName:
@@ -2986,7 +3009,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         return
         
     def MacroListItem_clicked(self, e):
-        if type(e) == QListWidgetItem and self.isLoaded:         
+        if type(e) == QListWidgetItem and self.isLoaded:     
             # Get the data from the parameters   
             preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
             if e.toolTip() in preferences.GetGroups():
@@ -4414,6 +4437,8 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                             self.form.CommandsAvailable_NP.addItem(ListWidgetItem.clone())
                             # Append a clone of the item to the listwidget item list
                             self.listWidgetItems.append(ListWidgetItem.clone())
+                            self.listWidgetItems_QC.append(ListWidgetItem.clone())
+                            self.listWidgetItems_NP.append(ListWidgetItem.clone())
                             
                             command = Gui.Command.get(CommandName)
                             if command is not None and len(command.getAction()) == 1:
@@ -5403,9 +5428,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         self.on_WorkbenchList_RD__TextChanged()
         self.on_WorkbenchList_CP__activated(False)
 
-        # # load the commands in the table.
-        # self.on_PanelList_RD__TextChanged()
-
         # -- Excluded toolbars --
         self.ExcludedToolbars()
 
@@ -5414,6 +5436,11 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         # Add all toolbar to the listboxes for the panels
         self.LoadPanels()
+        
+        # Load all macro buttons
+        self.LoadMacroButtons()
+        self.LoadMacroLists()
+        self.LoadMacroIcons()
 
         # -- Form controls
         self.form.UpdateJson.setDisabled(True)
@@ -5471,9 +5498,11 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         """
         if CommandName is None or CommandName == "":
             return None
-        
+
         # Define an empty icon
         Icon = QIcon()
+        if os.path.exists(CommandName):
+            Icon.addPixmap(QPixmap(CommandName))
         # Try to get the icon from the icon list first. This list is created on load and is the fasted to read
         for item in self.List_CommandIcons:
             if item[0] is not None and CommandName in item[0]:
@@ -5649,7 +5678,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 if MenuNameTranslated != "":                
                     if (
                         SearchbarText != ""
-                        and MenuNameTranslated.lower().startswith(SearchbarText)
+                        and SearchbarText in MenuNameTranslated.lower()
                     ) or SearchbarText == "":
                         if CommandName not in ShadowList:
                             try:
@@ -5658,6 +5687,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                     and WorkBenchName != "General"
                                     and WorkBenchName != "Standard"
                                     and WorkBenchName != "All"
+                                    and WorkBenchName != "Macro"
                                     and WorkBenchName != ""
                                 ):
                                     WorkbenchTitle = Gui.getWorkbench(
@@ -5730,35 +5760,38 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                 continue           
                                      
         if (ListWidget_WorkBenches.currentData(Qt.ItemDataRole.UserRole) == "All") and SearchbarText == "":
-            # Go through the stored listwidget items and add them to the listwidget
-            for item in self.listWidgetItems:
+             # Go through the stored listwidget items and add them to the listwidget
+            for item in self.listWidgetItems_NP:
                 Allow = False
-                if SingleCommandsOnly is True:
-                    CommandName = item.data(Qt.ItemDataRole.UserRole)
+                CommandName = item.data(Qt.ItemDataRole.UserRole)
+                if SingleCommandsOnly is True:                    
                     command = Gui.Command.get(CommandName)
                     if command is not None and len(command.getAction()) == 1:
                         Allow = True
-                if SingleCommandsOnly is False or (SingleCommandsOnly is True and Allow is True):      
-                    try:
-                        ListWidget_Commands.addItem(item.clone())
+                if SingleCommandsOnly is False or (SingleCommandsOnly is True and Allow is True) or CommandName.startswith("Std_Macro"):   
+                    try:   
+                        ListWidget_Commands.addItem(item.clone()) 
                     except Exception:
                         pass
             
             # Create a new list with a clone of each of the items
-            listWidgetItems = []
+            listWidgetItems_NP = []
             listWidgetItems_DDB = []
-            for item in self.listWidgetItems:                            
-                try:                        
-                    listWidgetItems.append(item.clone())
-                    commandName = item.data(Qt.ItemDataRole.UserRole)
-                    command = Gui.Command.get(commandName)
-                    if command is not None and len(command.getAction()) == 1:
+            listWidgetItems_QC = []
+            for item in self.listWidgetItems_NP:     
+                try:                       
+                    listWidgetItems_NP.append(item.clone())
+                    CommandName = item.data(Qt.ItemDataRole.UserRole)
+                    command = Gui.Command.get(CommandName)
+                    if (command is not None and len(command.getAction()) == 1) or CommandName.startswith("Std_Macro"):
                         listWidgetItems_DDB.append(item.clone())
+                        listWidgetItems_QC.append(item.clone())
                 except Exception:
                     pass
             # replace the stored listwidget items with the new list                      
-            self.listWidgetItems = listWidgetItems
+            self.listWidgetItems_NP = listWidgetItems_NP
             self.listWidgetItems_DDB = listWidgetItems_DDB
+            self.listWidgetItems_QC = listWidgetItems_QC
             
         return
 
@@ -5824,6 +5857,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                 and WorkBenchName != "Global"
                                 and WorkBenchName != "General"
                                 and WorkBenchName != "Standard"
+                                and WorkBenchName != "Macro"
                                 and WorkBenchName != ""
                             ):
                                 try:
@@ -5930,6 +5964,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             # Create a new list with a clone of each of the items
             listWidgetItems = []
             listWidgetItems_DDB = []
+            listWidgetItems_QC = []
             for item in self.listWidgetItems:    
                 try:                        
                     listWidgetItems.append(item.clone())
@@ -5937,11 +5972,13 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     command = Gui.Command.get(commandName)
                     if command is not None and len(command.getAction()) == 1:
                         listWidgetItems_DDB.append(item.clone())
+                        listWidgetItems_QC.append(item.clone())
                 except Exception:
                     pass
             # replace the stored listwidget items with the new list                      
             self.listWidgetItems = listWidgetItems
             self.listWidgetItems_DDB = listWidgetItems_DDB
+            self.listWidgetItems_QC = listWidgetItems_QC
 
         return
 
