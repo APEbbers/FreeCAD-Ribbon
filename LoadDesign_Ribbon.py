@@ -54,6 +54,7 @@ from Standard_Functions_Ribbon import CommandInfoCorrections, QScopedCursorOverr
 import Parameters_Ribbon
 from Parameters_Ribbon import Parameters
 import Serialize_Ribbon
+from CustomWidgets import QuickAccessToolButton, CustomControls
 import webbrowser
 import StyleMapping_Ribbon
 import CacheFunctions
@@ -2620,8 +2621,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         return
 
     # endregion---------------------------------------------------------------------------------------
-
-    
+  
     # region Macro commands --------------------------------------------------------------------------
     def LoadMacroButtons(self):
         preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
@@ -2854,16 +2854,13 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         ListWidgetItem.setToolTip(CommandName)
         
         # Add the listwidget item to the listwidgets
-        self.form.CommandsAvailable_NP.addItem(ListWidgetItem)
-        self.form.MacroList.addItem(ListWidgetItem.clone())
-        # Append a clone of the item to the listwidget item list
-        self.listWidgetItems_NP.append(ListWidgetItem.clone())        
+        self.form.MacroList.addItem(ListWidgetItem.clone())      
         command = Gui.Command.get(CommandName)
         if command is not None and len(command.getAction()) == 1:
-            # Add clones of the listWidgetItem to the other listwidgets
-            self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())
-            # Append a clone of the item to the listwidget item list
-            self.listWidgetItems_DDB.append(ListWidgetItem.clone())        
+            # Add the ListWidgetItem to the several listWidgets
+            self.form.CommandsAvailable_QC.addItem(ListWidgetItem)
+            self.form.CommandsAvailable_NP.addItem(ListWidgetItem.clone())
+            self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())    
                 
         return
     
@@ -2988,7 +2985,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             self.form.SelectIcon.setObjectName(pixMapPath)
         return
         
-    
     def MacroListItem_clicked(self, e):
         if type(e) == QListWidgetItem and self.isLoaded:         
             # Get the data from the parameters   
