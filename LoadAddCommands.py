@@ -501,6 +501,19 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
 
         self.form.CustomToolbarSelector_CP.activated.connect(CommandList_CP)
 
+        # Set the deletebutton
+        self.form.RemovePanel_CP.setIcon(QPixmap(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons", "edit_Cancel.svg")))
+        self.form.RemovePanel_CP.setFixedSize(QSize(24,24))
+        self.form.RemovePanel_CP.setText("")
+        self.form.RemovePanel_CP.setStyleSheet(
+            "QPushButton { min-width: 24px;padding: 0px;margin: 0px;}"
+             + "QToolTip {"
+            + "background-color: #FFFFE1;"
+            + "color: black;"
+            + "border: black solid 1px;"
+            + "border-radius: 2px;}"
+        )    
+        self.form.RemovePanel_CP.setToolTip(translate("FreeCAD Ribbon", "Remove panel"))
         self.form.RemovePanel_CP.connect(
             self.form.RemovePanel_CP,
             SIGNAL("clicked()"),
@@ -526,7 +539,19 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
 
         self.form.CommandList_DDB.activated.connect(CommandList_DDB)
 
-        # Connect the remove dropdown button
+        # Set the deletebutton
+        self.form.RemoveControl_DDB.setIcon(QPixmap(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons", "edit_Cancel.svg")))
+        self.form.RemoveControl_DDB.setFixedSize(QSize(24,24))
+        self.form.RemoveControl_DDB.setText("")
+        self.form.RemoveControl_DDB.setStyleSheet(
+            "QPushButton { min-width: 24px;padding: 0px;margin: 0px;}"
+             + "QToolTip {"
+            + "background-color: #FFFFE1;"
+            + "color: black;"
+            + "border: black solid 1px;"
+            + "border-radius: 2px;}"
+        )    
+        self.form.RemoveControl_DDB.setToolTip(translate("FreeCAD Ribbon", "Remove dropdown button"))
         self.form.RemoveControl_DDB.connect(
             self.form.RemoveControl_DDB,
             SIGNAL("clicked()"),
