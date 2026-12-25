@@ -4481,15 +4481,19 @@ class ModernMenu(RibbonBar):
                                 # if the panel is a global panel, update it for all workbenches that are already loaded
                                 #
                                 # Update the workingdict first
-                                # if "newPanels" in self.workBenchDict and workbenchName in self.workBenchDict["newPanels"] and title in self.workBenchDict["newPanels"][workbenchName]:
-                                if "newPanels" in self.workBenchDict:
+                                if ("newPanels" in self.workBenchDict 
+                                    and "IsGlobal" in self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]
+                                    and self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["IsGlobal"] is False
+                                ):
                                     StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", workbenchName, title], default=[])
                                     cmdList = []
                                     cmdList.append([ExtraCommand, CommandWB])
                                     self.workBenchDict["newPanels"][workbenchName][title] = cmdList
                                                                 
-                                # if "newPanels" in self.workBenchDict and "Global" in self.workBenchDict["newPanels"] and title in self.workBenchDict["newPanels"]["Global"]:
-                                if "newPanels" in self.workBenchDict:
+                                if ("newPanels" in self.workBenchDict 
+                                    and "IsGlobal" in self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]
+                                    and self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]["IsGlobal"] is True
+                                ):
                                     StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", title], default=[])
                                     cmdList = []
                                     cmdList.append([ExtraCommand, CommandWB])
