@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'TabGroupswprrWW.ui'
+## Form generated from reading UI file 'TabGroupsjAMllt.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -16,8 +16,9 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
-    QLabel, QListWidget, QListWidgetItem, QPushButton,
-    QSizePolicy, QSpacerItem, QToolButton, QWidget)
+    QLabel, QLineEdit, QListWidget, QListWidgetItem,
+    QPushButton, QSizePolicy, QSpacerItem, QToolButton,
+    QWidget)
 
 class Ui_Form(object):
     def setupUi(self, Form):
@@ -74,9 +75,15 @@ class Ui_Form(object):
 
         self.gridLayout.addWidget(self.WorkbenchList, 3, 0, 1, 2)
 
-        self.horizontalSpacer_2 = QSpacerItem(40, 1, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.GroupName = QLineEdit(Form)
+        self.GroupName.setObjectName(u"GroupName")
 
-        self.gridLayout.addItem(self.horizontalSpacer_2, 2, 0, 1, 1)
+        self.gridLayout.addWidget(self.GroupName, 2, 0, 1, 2)
+
+        self.CreateGroup = QPushButton(Form)
+        self.CreateGroup.setObjectName(u"CreateGroup")
+
+        self.gridLayout.addWidget(self.CreateGroup, 4, 0, 1, 2)
 
 
         self.gridLayout_4.addLayout(self.gridLayout, 1, 2, 1, 1)
@@ -102,7 +109,12 @@ class Ui_Form(object):
         self.Ok = QPushButton(self.frame)
         self.Ok.setObjectName(u"Ok")
 
-        self.gridLayout_3.addWidget(self.Ok, 0, 1, 1, 1)
+        self.gridLayout_3.addWidget(self.Ok, 0, 2, 1, 1)
+
+        self.Cancel = QPushButton(self.frame)
+        self.Cancel.setObjectName(u"Cancel")
+
+        self.gridLayout_3.addWidget(self.Cancel, 0, 1, 1, 1)
 
 
         self.gridLayout_4.addWidget(self.frame, 2, 0, 1, 3)
@@ -118,11 +130,14 @@ class Ui_Form(object):
         self.AddWorkbench.setText(QCoreApplication.translate("Form", u"...", None))
         self.RemoveWorkbench.setText(QCoreApplication.translate("Form", u"...", None))
         self.GroupSelector.setPlaceholderText("")
-        self.DeleteGroup.setText("")
+        self.DeleteGroup.setText(QCoreApplication.translate("Form", u"Delete group", None))
+        self.GroupName.setPlaceholderText(QCoreApplication.translate("Form", u"Enter a name for the new group...", None))
+        self.CreateGroup.setText(QCoreApplication.translate("Form", u"Create/update tab group", None))
         self.label.setText(QCoreApplication.translate("Form", u"Select workbenches and add them to a tab group", None))
         self.Ok.setText(QCoreApplication.translate("Form", u"Ok", None))
+        self.Cancel.setText(QCoreApplication.translate("Form", u"Cancel", None))
 #if QT_CONFIG(shortcut)
-        self.Ok.setShortcut(QCoreApplication.translate("Form", u"Return", None))
+        self.Cancel.setShortcut(QCoreApplication.translate("Form", u"Esc", None))
 #endif // QT_CONFIG(shortcut)
     # retranslateUi
 

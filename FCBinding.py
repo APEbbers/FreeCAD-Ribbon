@@ -3941,26 +3941,19 @@ class ModernMenu(RibbonBar):
         Action.clearEditText()
         return
     
-    def on_AddToGroup_Clicked(self, workbenchName, GroupName = ""):
+    def on_AddToGroup_Clicked(self, workbenchName, GroupName = "", Dict = ribbonStructure):
         if GroupName == "" or GroupName is None:
-            return
+            return Dict
         
         # Create an entry in the dict if there isn't one
-        Standard_Functions_Ribbon.add_keys_nested_dict(self.ribbonStructure, ["tabGroups", GroupName])
+        Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["tabGroups", GroupName])
         
-        if "tabGroups" in self.ribbonStructure and GroupName in self.ribbonStructure["tabGroups"]:
-            if type(self.ribbonStructure["tabGroups"][GroupName]) is list and workbenchName not in self.ribbonStructure["tabGroups"][GroupName]:           
-                self.ribbonStructure["tabGroups"][GroupName].append(workbenchName)
-            if type(self.ribbonStructure["tabGroups"][GroupName]) is not list: 
-                self.ribbonStructure["tabGroups"][GroupName] = [workbenchName]
-            
-            # Writing to ribbonStructure.json
-            JsonFile = Parameters.RIBBON_STRUCTURE_JSON
-            with open(JsonFile, "w") as outfile:
-                if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI {workbenchName} added to tabgroup {GroupName}")
-                json.dump(self.ribbonStructure, outfile, indent=4)      
-        
+        if "tabGroups" in Dict and GroupName in Dict["tabGroups"]:
+            if type(Dict["tabGroups"][GroupName]) is list and workbenchName not in Dict["tabGroups"][GroupName]:           
+                Dict["tabGroups"][GroupName].append(workbenchName)
+            if type(Dict["tabGroups"][GroupName]) is not list: 
+                Dict["tabGroups"][GroupName] = [workbenchName]
+
         IsInList = False
         for i in range(self.ComboBox.count()):
             if self.ComboBox.itemText(i) == GroupName:
@@ -3969,29 +3962,22 @@ class ModernMenu(RibbonBar):
             self.ComboBox.addItem(GroupName)
         self.ComboBox.show()
         
-        return
+        # Hide the tab
+        self.on_Group_Changed(self.ComboBox.currentText())  
+        return Dict
     
-    def on_RemoveFromGroup_Clicked(self, workbenchName, GroupName):
+    def on_RemoveFromGroup_Clicked(self, workbenchName, GroupName, Dict = ribbonStructure):
         # Get the current group
         if GroupName == "All":
             return
         
-        if "tabGroups" in self.ribbonStructure and GroupName in self.ribbonStructure["tabGroups"]:  # noqa: SIM102            
-            if type(self.ribbonStructure["tabGroups"][GroupName]) is list and workbenchName in self.ribbonStructure["tabGroups"][GroupName]:
-                groupList: list = self.ribbonStructure["tabGroups"][GroupName]                
+        if "tabGroups" in Dict and GroupName in Dict["tabGroups"]:  # noqa: SIM102            
+            if type(Dict["tabGroups"][GroupName]) is list and workbenchName in Dict["tabGroups"][GroupName]:
+                groupList: list = Dict["tabGroups"][GroupName]                
                 groupList.remove(workbenchName)
-                self.ribbonStructure["tabGroups"][GroupName] = groupList
+                Dict["tabGroups"][GroupName] = groupList
 
-                # Writing to ribbonStructure.json
-                JsonFile = Parameters.RIBBON_STRUCTURE_JSON
-                with open(JsonFile, "w") as outfile:
-                    if Parameters.DEBUG_MODE:
-                        StandardFunctions.Print(f"Ribbon UI: {workbenchName} removed from tabgroup {GroupName}")
-                    json.dump(self.ribbonStructure, outfile, indent=4)
-                
-                # Hide the tab
-                self.on_Group_Changed(GroupName)                
-        return
+        return Dict
     
     def on_Group_Changed(self, GroupName):                
         # Check if the group is in the ribbonStructure
@@ -4026,35 +4012,35 @@ class ModernMenu(RibbonBar):
                 
         return
     
-    def on_Group_Delete_Clicked(self):
+    def on_Group_Delete_Clicked(self, Dict = ribbonStructure):
         # Get the current group
         DeleteButton: QToolButton = self._titleWidget.findChild(QToolButton, "DeleteGroupButton")
         ComboBox: QComboBox = self._titleWidget.findChild(QComboBox, "GroupBox")
         GroupName = ComboBox.currentText()
         
-        if "tabGroups" in self.ribbonStructure and GroupName in self.ribbonStructure["tabGroups"]:
-            ModifiedDict = StandardFunctions.remove_keys_with_values(self.ribbonStructure["tabGroups"], GroupName)
-            self.ribbonStructure["tabGroups"] = ModifiedDict
+        if "tabGroups" in Dict and GroupName in Dict["tabGroups"]:
+            ModifiedDict = StandardFunctions.remove_keys_with_values(Dict["tabGroups"], GroupName)
+            Dict["tabGroups"] = ModifiedDict
 
             # Writing to ribbonStructure.json
             JsonFile = Parameters.RIBBON_STRUCTURE_JSON
             with open(JsonFile, "w") as outfile:
                 if Parameters.DEBUG_MODE:
                     StandardFunctions.Print(f"Ribbon UI: {GroupName} deleted from tabgroups")
-                json.dump(self.ribbonStructure, outfile, indent=4)
+                json.dump(Dict, outfile, indent=4)
             
             # Remove the group from the combobox as welll
             ComboBox.removeItem(ComboBox.currentIndex())
             ComboBox.setCurrentText("All")
             self.AddToTabGroupAct.removeItem(ComboBox.currentIndex())
              
-        if "tabGroups" in self.ribbonStructure:
+        if "tabGroups" in Dict:
             counter = 0            
-            for GroupName in self.ribbonStructure["tabGroups"].keys():  # noqa: SIM118
+            for GroupName in Dict["tabGroups"].keys():  # noqa: SIM118
                 counter = counter + 1
             if counter == 0:                                
                 ComboBox.hide()
-                return
+        return Dict
     
     # Function to create an action for the tabs
     def createAction_Tabs(self, WorkbenchName, parent, Dict = ribbonStructure):
