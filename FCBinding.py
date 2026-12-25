@@ -5459,7 +5459,7 @@ class ModernMenu(RibbonBar):
             + "border-radius: 2px;}"
             + "QToolButton {"
             + "min-height: "
-            + str(self.RightToolBarButtonSize)
+            + str(self.RightToolBarButtonSize-1)
             + "px;padding: 0px;margin: 0px;}"
         )
         self.TabGroupDialog.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("toolbutton") + styleSheet)
