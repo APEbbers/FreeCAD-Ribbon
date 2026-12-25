@@ -733,7 +733,7 @@
                      <enum>Qt::DropAction::MoveAction</enum>
                     </property>
                     <property name="selectionMode">
-                     <enum>QAbstractItemView::SelectionMode::MultiSelection</enum>
+                     <enum>QAbstractItemView::SelectionMode::ExtendedSelection</enum>
                     </property>
                     <property name="movement">
                      <enum>QListView::Movement::Free</enum>

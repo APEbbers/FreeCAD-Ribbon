@@ -1276,8 +1276,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             self.List_QuickAccessCommands = Order
             
         # Enable the apply button
-        if self.CheckChanges() is True:
-            self.form.UpdateJson.setEnabled(True)
+        self.form.UpdateJson.setEnabled(True)
         return
 
     # endregion
@@ -2294,8 +2293,15 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             if self.CheckChanges() is True:
                 self.form.UpdateJson.setEnabled(True)
         else:
+            # Enable the apply button
+            if self.CheckChanges() is True:
+                self.form.UpdateJson.setEnabled(True)
+                
             return
-
+        # Enable the apply button
+        if self.CheckChanges() is True:
+            self.form.UpdateJson.setEnabled(True)
+                
         return
 
     def on_ListCategory_NP_TextChanged(self):
@@ -3594,8 +3600,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
         if DockWidget is not None:
             DockWidget.deleteLater()
-        # Emit a close signal
-        # self.closeSignal.emit()
+
         # Close the form
         self.form.close()
 

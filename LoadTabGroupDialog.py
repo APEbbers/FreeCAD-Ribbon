@@ -174,6 +174,7 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         # Set the form buttons
         self.form.Ok.clicked.connect(self.on_Ok_clicked)
         self.form.Apply.clicked.connect(lambda: self.on_Ok_clicked(True))
+        self.form.Apply.setDisabled(True)
         self.form.Cancel.clicked.connect(self.on_Cancel_clicked)
         
         # Order the listWidgets
@@ -276,6 +277,8 @@ class LoadDialog(TabGroups_ui.Ui_Form):
 
         # Order the listWidgets
         self.form.WorkbenchList.sortItems(Qt.SortOrder.AscendingOrder)
+        
+        self.form.Apply.setEnabled(True)
         return
 
     def on_RemoveWorkbench_clicked(self):
@@ -287,6 +290,8 @@ class LoadDialog(TabGroups_ui.Ui_Form):
 
         # Order the listWidgets
         self.form.WorkbenchList.sortItems(Qt.SortOrder.AscendingOrder)
+        
+        self.form.Apply.setEnabled(True)
         return
     
     def on_CreateGroup_clicked(self):
@@ -310,6 +315,9 @@ class LoadDialog(TabGroups_ui.Ui_Form):
                 0,
                 "Warning",
             )
+            return
+        
+        self.form.Apply.setEnabled(True)
         return
     
     def on_DeleteGroup_clicked(self):
@@ -327,6 +335,7 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         self.form.GroupSelector.setCurrentText( translate("FreeCAD Ribbon", "New"))
         self.form.WorkbenchList.clear()
         
+        self.form.Apply.setEnabled(True)
         return
     
     def on_Ok_clicked(self, ApplyOnly=False):
@@ -359,6 +368,8 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             RibbonBar.ComboBox.clear()
             RibbonBar.ComboBox.addItem(translate("FreeCAD Ribbon", "All"), "All")
         
+        if ApplyOnly:
+            self.form.Apply.setDisabled(True)
         if ApplyOnly is False:
             self.form.close()
         return
@@ -423,7 +434,8 @@ class LoadDialog(TabGroups_ui.Ui_Form):
                             Qt.ItemDataRole.UserRole
                         ) == DestinationItem.data(Qt.ItemDataRole.UserRole):
                             SourceWidget.takeItem(i)
-
+        
+        self.form.Apply.setEnabled(True)
         return Values
 
     # endregion
