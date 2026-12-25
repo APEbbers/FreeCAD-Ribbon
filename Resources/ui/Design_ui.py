@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'DesignqqVaVq.ui'
+## Form generated from reading UI file 'DesigncfQFkg.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -409,6 +409,7 @@ class Ui_Form(object):
         __qlistwidgetitem1.setCheckState(Qt.Checked)
         self.CommandsSelected_QC.setObjectName(u"CommandsSelected_QC")
         self.CommandsSelected_QC.setDefaultDropAction(Qt.DropAction.MoveAction)
+        self.CommandsSelected_QC.setSelectionMode(QAbstractItemView.SelectionMode.MultiSelection)
         self.CommandsSelected_QC.setMovement(QListView.Movement.Free)
         self.CommandsSelected_QC.setSortingEnabled(False)
 
@@ -1460,7 +1461,7 @@ class Ui_Form(object):
 
         self.retranslateUi(Form)
 
-        self.tabWidget.setCurrentIndex(3)
+        self.tabWidget.setCurrentIndex(1)
 
 
         QMetaObject.connectSlotsByName(Form)
