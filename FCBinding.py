@@ -4023,13 +4023,7 @@ class ModernMenu(RibbonBar):
                 if Parameters.DEBUG_MODE:
                     StandardFunctions.Print(f"Ribbon UI: {GroupName} deleted from tabgroups")
                 json.dump(Dict, outfile, indent=4)
-             
-        # if "tabGroups" in Dict:
-        #     counter = 0            
-        #     for GroupName in Dict["tabGroups"].keys():  # noqa: SIM118
-        #         counter = counter + 1
-        #     if counter == 1:                                
-        #         self.ComboBox.setDisabled(True)
+
         return Dict
     
     # Function to create an action for the tabs
