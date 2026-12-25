@@ -75,7 +75,7 @@
         </sizepolicy>
        </property>
        <property name="editable">
-        <bool>true</bool>
+        <bool>false</bool>
        </property>
        <property name="placeholderText">
         <string/>
@@ -121,6 +121,16 @@
    <item row="2" column="0" colspan="3">
     <widget class="QFrame" name="frame">
      <layout class="QGridLayout" name="gridLayout_3">
+      <item row="0" column="1">
+       <widget class="QPushButton" name="Cancel">
+        <property name="text">
+         <string>Cancel</string>
+        </property>
+        <property name="shortcut">
+         <string>Esc</string>
+        </property>
+       </widget>
+      </item>
       <item row="0" column="0">
        <spacer name="horizontalSpacer">
         <property name="orientation">
@@ -134,20 +144,17 @@
         </property>
        </spacer>
       </item>
-      <item row="0" column="2">
+      <item row="0" column="3">
        <widget class="QPushButton" name="Ok">
         <property name="text">
          <string>Ok</string>
         </property>
        </widget>
       </item>
-      <item row="0" column="1">
-       <widget class="QPushButton" name="Cancel">
+      <item row="0" column="2">
+       <widget class="QPushButton" name="Apply">
         <property name="text">
-         <string>Cancel</string>
-        </property>
-        <property name="shortcut">
-         <string>Esc</string>
+         <string>Apply</string>
         </property>
        </widget>
       </item>

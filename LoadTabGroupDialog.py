@@ -168,9 +168,12 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         # Set the add and remove controls
         self.form.AddWorkbench.clicked.connect(self.on_AddWorkbench_clicked)
         self.form.RemoveWorkbench.clicked.connect(self.on_RemoveWorkbench_clicked)
+        self.form.CreateGroup.clicked.connect(self.on_CreateGroup_clicked)
+        self.form.DeleteGroup.clicked.connect(self.on_DeleteGroup_clicked)
         
         # Set the form buttons
         self.form.Ok.clicked.connect(self.on_Ok_clicked)
+        self.form.Apply.clicked.connect(lambda: self.on_Ok_clicked(True))
         self.form.Cancel.clicked.connect(self.on_Cancel_clicked)
         
         # Order the listWidgets
@@ -201,13 +204,13 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             self.form.AvailableWorkbenches.addItem(ListWidgetItem_IW.clone())
             
         # load the combobox
-        for tabGroup in self.ribbonStructure.keys():
+        for tabGroup in self.ribbonStructure["tabGroups"].keys():
             if tabGroup != "All":
                 self.form.GroupSelector.addItem(tabGroup)
         self.form.GroupSelector.addItem(translate("FreeCAD Ribbon", "New"))
                 
         # Fill the workbench list based on the current selected group
-        for tabGroup, workbenchNames in self.ribbonStructure.items():
+        for tabGroup, workbenchNames in self.ribbonStructure["tabGroups"].items():
             if tabGroup == self.form.GroupSelector.currentText():
                 for workbenchName in workbenchNames:
                     workbench = Gui.getWorkbench(workbenchName)
@@ -225,17 +228,22 @@ class LoadDialog(TabGroups_ui.Ui_Form):
                     ListWidgetItem_IW.setIcon(icon)
                     
                     self.form.WorkbenchList.addItem(ListWidgetItem_IW.clone())
-                    
+        
+        # Set the currentText to "New"
+        self.form.GroupSelector.setCurrentText( translate("FreeCAD Ribbon", "New"))
+        self.form.WorkbenchList.clear()
         return
     
     def on_GroupSelector_currentTextChanged(self):
         self.form.WorkbenchList.clear()
         # If "New", is selected just clear the listwidget and return
         if self.form.GroupSelector.currentText() == translate("FreeCAD Ribbon", "New"):
+            self.form.GroupName.setText("")
             return
+        else: self.form.GroupName.setText(self.form.GroupSelector.currentText())
         
         # Fill the workbench list based on the current selected group
-        for tabGroup, workbenchNames in self.ribbonStructure.items():
+        for tabGroup, workbenchNames in self.ribbonStructure["tabGroups"].items():
             if tabGroup == self.form.GroupSelector.currentText():
                 for workbenchName in workbenchNames:
                     workbench = Gui.getWorkbench(workbenchName)
@@ -268,22 +276,25 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         self.AddItem(
             SourceWidget=self.form.WorkbenchList,
             DestinationWidget=self.form.AvailableWorkbenches,
+            CheckIfInList=False
         )
 
         return
     
     def on_CreateGroup_clicked(self):
-        selectedItems = self.form.WorkbenchList.items()
+        selectedItems = []
+        for i in range(self.form.WorkbenchList.count()):
+            selectedItems.append(self.form.WorkbenchList.item(i).data(Qt.ItemDataRole.UserRole))
         
         RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
         GroupName = self.form.GroupName.text()
         if GroupName != "":
+            self.ribbonStructure["tabGroups"][GroupName] = []
             for selectedItem in selectedItems:
-                workbenchName = selectedItem.data(Qt.ItemDataRole.UserRole)            
-                resultDict = RibbonBar.on_RemoveFromGroup_Clicked(workbenchName, GroupName, self.ribbonStructure)
-                
+                workbenchName = selectedItem      
+                resultDict = RibbonBar.on_AddToGroup_Clicked(workbenchName, GroupName, self.ribbonStructure)
                 if resultDict is not None:
-                    self.ribbonStructure["tabGroups"] = resultDict["tabGroups"]
+                    self.ribbonStructure["tabGroups"][GroupName] = resultDict["tabGroups"][GroupName]
         if GroupName == "":
             StandardFunctions.Mbox(
                 translate("FreeCAD Ribbon", "Enter a name for your panel first!"),
@@ -293,23 +304,51 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             )
         return
     
-    def on_Ok_clicked(self):
+    def on_DeleteGroup_clicked(self):
+        GroupName = self.form.GroupSelector.currentText()
+        
+        # Remove the group from the comboBox
+        self.form.GroupSelector.removeItem(self.form.GroupSelector.currentIndex())
+        
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        resultDict = RibbonBar.on_Group_Delete_Clicked(GroupName, self.ribbonStructure)
+        if resultDict is not None:
+            self.ribbonStructure["tabGroups"] = resultDict["tabGroups"]
+        
+        # Set the currentText to "New"
+        self.form.GroupSelector.setCurrentText( translate("FreeCAD Ribbon", "New"))
+        self.form.WorkbenchList.clear()
+        return
+    
+    def on_Ok_clicked(self, ApplyOnly=False):
         RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
         # Update the ribbonstructure for the ribbon
         RibbonBar.ribbonStructure["tabGroups"] = self.ribbonStructure["tabGroups"]
+        
+        # Get the currentGroup
+        currentGroup = RibbonBar.ComboBox.currentText()
+        
+        # Remove any group that was deleted
+        for i in range(RibbonBar.ComboBox.count()):
+            if RibbonBar.ComboBox.itemText(i) not in self.ribbonStructure["tabGroups"].keys():
+                RibbonBar.ComboBox.removeItem(i)
         
         # Writing to ribbonStructure.json
         JsonFile = Parameters.RIBBON_STRUCTURE_JSON
         with open(JsonFile, "w") as outfile:
             json.dump(RibbonBar.ribbonStructure, outfile, indent=4)
             
-        # Set the current group to "all" 
-        currentGroup = RibbonBar.ComboBox.currentText()
+        # Set the current group to "all" or update the currentGroup if still present 
         if currentGroup != "All":
             RibbonBar.on_Group_Changed("All")
-            RibbonBar.on_Group_Changed(currentGroup)
-            
-        self.form.close()
+            RibbonBar.ComboBox.setCurrentText("All")
+            for i in range(RibbonBar.ComboBox.count()):
+                if RibbonBar.ComboBox.itemText(i) == currentGroup:
+                    RibbonBar.on_Group_Changed(currentGroup)
+                    RibbonBar.ComboBox.setCurrentText(currentGroup)
+        
+        if ApplyOnly is False:
+            self.form.close()
         return
     
     def on_Cancel_clicked(self):
@@ -354,7 +393,12 @@ class LoadDialog(TabGroups_ui.Ui_Form):
 
             # Add the item to the list with current items
             if IsInList is False and IsExcluded is False:
-                DestinationWidget.addItem(DestinationItem.clone())
+                Skip = False
+                for i in range(DestinationWidget.count()):
+                    if DestinationWidget.item(i).data(Qt.ItemDataRole.UserRole) == DestinationItem.data(Qt.ItemDataRole.UserRole):
+                        Skip = True
+                if Skip is False:
+                    DestinationWidget.addItem(DestinationItem.clone())
 
                 # Go through the items on the list with items to add.
                 for i in range(SourceWidget.count()):
