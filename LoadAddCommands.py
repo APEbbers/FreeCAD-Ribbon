@@ -143,6 +143,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
     listWidgetItems_DDB = []
     
     isLoaded = False
+    okClicked = False
             
     def __init__(self, IconList, ribbonStructure, parent = None):
         super(LoadDialog, self).__init__()
@@ -2070,13 +2071,14 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         return
         
     def on_Ok_Clicked(self):
+        self.okClicked = True
         with QScopedCursorOverride():
             # Get the ribbon
             RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
             # Update the IconList
             RibbonBar.List_CommandIcons = self.List_CommandIcons
             RibbonBar.List_WorkBenchIcons = self.List_WorkBenchIcons
-            # Go throug the customized categories and rollback any changes 
+            # Go throug the customized categories and save any changes 
             RibbonBar.handleContextMenuAction("Start")
             # Clear the lists
             RibbonBar.CustomizedCategories.clear()
@@ -3215,13 +3217,13 @@ class EventInspector_Ribbon_2(QObject):
 
             # Handle the close funcion here. This works with all OS and wayland
             with QScopedCursorOverride():
-                # # Go throug the customized categories and rollback any changes  
+                # Go throug the customized categories and rollback any changes  
                 RibbonBar.handleContextMenuAction("Cancel")
-                # # Clear the lists
+                # Clear the lists
                 RibbonBar.CustomizedCategories.clear()
                 RibbonBar.CancelClicked.clear()
-                # Close the form
-            RibbonBar.AddCommandsDialog.close()
+                # # Close the form
+                # RibbonBar.AddCommandsDialog.close()
             return True
 
         return False

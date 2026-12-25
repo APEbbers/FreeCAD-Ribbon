@@ -1977,7 +1977,7 @@ class ModernMenu(RibbonBar):
                         widget = None
                         panel = None
                         self.CancelClicked.clear()
-                        self.OkClicked = False
+                        self.OkClicked.clear()
                         self.contextMenu = None
                         return
 
@@ -2011,7 +2011,7 @@ class ModernMenu(RibbonBar):
                 widget = None
                 panel = None
                 self.CancelClicked.clear()
-                self.OkClicked = False
+                self.OkClicked.clear()
                 self.contextMenu = None
                 return
                     
@@ -2031,7 +2031,7 @@ class ModernMenu(RibbonBar):
                     widget = None
                     panel = None
                     self.CancelClicked.clear()
-                    self.OkClicked = False
+                    self.OkClicked.clear()
                     self.contextMenu = None
                     return
                 
@@ -2064,7 +2064,7 @@ class ModernMenu(RibbonBar):
                     widget = None
                     panel = None
                     self.CancelClicked.clear()
-                    self.OkClicked = False
+                    self.OkClicked.clear()
                     self.contextMenu = None
                     return
                     
@@ -2089,7 +2089,7 @@ class ModernMenu(RibbonBar):
                     widget = None
                     panel = None
                     self.CancelClicked.clear()
-                    self.OkClicked = False
+                    self.OkClicked.clear()
                     self.contextMenu = None
                     return
                 
@@ -2177,7 +2177,7 @@ class ModernMenu(RibbonBar):
         widget = None
         panel = None
         self.CancelClicked.clear()
-        self.OkClicked = False
+        self.OkClicked.clear()
         self.contextMenu = None
         return
     
@@ -2518,7 +2518,7 @@ class ModernMenu(RibbonBar):
         self.contextMenu.close()
         return
     
-    OkClicked = False
+    OkClicked = []
     CancelClicked = []
     def handleContextMenuAction(self, action):         
         # Perfom the action depending on which button is clicked
@@ -2933,20 +2933,20 @@ class ModernMenu(RibbonBar):
     def on_ApplyClicked(self):
         # Run the ok function without closing the dialog
         self.on_Ok_Clicked(CloseDialog=False)
-        # Set OkClicked to false. otherwise the custom enviromemnt won't be closed properly
-        self.OkClicked = False
         return
     
+    
     def on_Ok_Clicked(self, workbenchName = "", CloseDialog = True):
-        # Make sure this is triggered only once. 
-        # If it is triggered again, the workbenchdict will result in empty values
-        if self.OkClicked is True:
-            return
-        self.OkClicked = True
-        
         # Get the name of the current workbench
         if workbenchName == "":
             workbenchName = self.currentCategory().objectName()
+            
+        # Check if the cancel action is already done for this workbench
+        if workbenchName in self.OkClicked:
+            return
+        # If the workbench is not yet in the cancel list, add it
+        if not workbenchName in self.OkClicked:
+            self.OkClicked.append(workbenchName)
 
         # Set stylesheets
         if CloseDialog is True:
@@ -2961,10 +2961,6 @@ class ModernMenu(RibbonBar):
                     if action.defaultWidget().objectName() == "GroupBox":
                         action.setVisible(True)
                         if action.defaultWidget().count() <= 1:
-                            action.setVisible(False)
-            for action in QToolBar.actions(self.rightToolBar()):
-                if action is not None and type(action) == QWidgetAction and action.defaultWidget() is not None:  # noqa: SIM102
-                        if action.defaultWidget().objectName() == "DeleteGroupButton":
                             action.setVisible(False)
             
             self.currentCategory().setStyleSheet(self.StyleSheet)
@@ -4459,7 +4455,7 @@ class ModernMenu(RibbonBar):
                             # Get the name from  current workbench
                             workbenchName = self.currentCategory().objectName()
                             # Create a new panel with the extra command
-                            newPanel = self.CreatePanel(workbenchName, panel.objectName(), addPanel=False, Dict=self.workBenchDict, UpdateDict=True, ignoreColumnLimit=True,showEnableControl=True, enableSeparator=True, ExtraCommand=ExtraCommand, ActivateButtons=True)
+                            newPanel = self.CreatePanel(workbenchName, panel.objectName(), addPanel=False, Dict=self.workBenchDict, UpdateDict=False, ignoreColumnLimit=True,showEnableControl=True, enableSeparator=True, ExtraCommand=ExtraCommand, ActivateButtons=True)
                                                                              
                             # Add the panel to the list with long panels
                             if newPanel is not None:
@@ -4485,8 +4481,17 @@ class ModernMenu(RibbonBar):
                                 # if the panel is a global panel, update it for all workbenches that are already loaded
                                 #
                                 # Update the workingdict first
-                                if "newPanels" in self.workBenchDict and  "Global" in self.workBenchDict["newPanels"] and title in self.workBenchDict["newPanels"]["Global"]:
-                                    cmdList = self.workBenchDict["newPanels"]["Global"][title]
+                                # if "newPanels" in self.workBenchDict and workbenchName in self.workBenchDict["newPanels"] and title in self.workBenchDict["newPanels"][workbenchName]:
+                                if "newPanels" in self.workBenchDict:
+                                    StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", workbenchName, title], default=[])
+                                    cmdList = []
+                                    cmdList.append([ExtraCommand, CommandWB])
+                                    self.workBenchDict["newPanels"][workbenchName][title] = cmdList
+                                                                
+                                # if "newPanels" in self.workBenchDict and "Global" in self.workBenchDict["newPanels"] and title in self.workBenchDict["newPanels"]["Global"]:
+                                if "newPanels" in self.workBenchDict:
+                                    StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", title], default=[])
+                                    cmdList = []
                                     cmdList.append([ExtraCommand, CommandWB])
                                     self.workBenchDict["newPanels"]["Global"][title] = cmdList
                                     # Add the command to the panel in the dict
@@ -4499,11 +4504,7 @@ class ModernMenu(RibbonBar):
                                         self.workBenchDict["workbenches"][workbenchName_2]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["size"] = Size
                                         self.workBenchDict["workbenches"][workbenchName_2]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["text"] = MenuText
                                         self.workBenchDict["workbenches"][workbenchName_2]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["icon"] = ""
-                                    
-                                if "newPanels" in self.workBenchDict and workbenchName in self.workBenchDict["newPanels"] and  title in self.workBenchDict["newPanels"][workbenchName]:
-                                    cmdList = self.workBenchDict["newPanels"][workbenchName][title]
-                                    cmdList.append([ExtraCommand, CommandWB])
-                                    self.workBenchDict["newPanels"][workbenchName][title] = cmdList
+            
                                 # Update the other tabs
                                 for CategoryName, Category in self.categories().items():
                                     if Category.objectName() in self.isWbLoaded and len(Category.panels().keys()) > 0 and title in Category.panels().keys() and Category.title() != self.currentCategory().title():
@@ -4521,7 +4522,8 @@ class ModernMenu(RibbonBar):
                                 # Clear the variables                                                                                                
                                 self.dropPanelName = ""
                                 if self.dropPanel is not None:
-                                    self.dropPanel.close()
+                                    self.dropPanel.close()        
+
                 except Exception as e:
                 # if Parameters.DEBUG_MODE:
                     StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
@@ -4581,7 +4583,7 @@ class ModernMenu(RibbonBar):
                 return
          
         # Reorder buttons on panel by Drag        
-        if type(widget) is not RibbonPanel and type(widget) is not QToolBar:
+        if type(widget) is not RibbonPanel and type(widget) is not QToolBar and type(widget) is not QListWidget:
             try:
                 # Get the panel
                 panel = RibbonPanel()
@@ -8300,7 +8302,8 @@ class ModernMenu(RibbonBar):
                         try:
                             buttonSize = Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][CommandName]["size"]
                         except Exception:
-                            print(traceback.format_exc())
+                            if Parameters.DEBUG_MODE is True:
+                                StandardFunctions.Print(f"Ribbon UI: an error occured with {workbenchName}:\n{traceback.format_exc()}")
                             pass
                                                 
                         # If a layout is set with a different default size, adjust the button size
@@ -8601,18 +8604,19 @@ class ModernMenu(RibbonBar):
                 self.AddedPanels.append(panel)
                 
                 # Add the new panel to the dict
-                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", self.currentCategory().objectName(), f"{title}_newPanel"], endEmpty=True)
+                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", self.currentCategory().objectName(), f"{title}_newPanel"], default=[])
                 self.workBenchDict["newPanels"][self.currentCategory().objectName()][f"{title}_newPanel"] = []
                 # Add a parameter in the workbench section
                 StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["workbenches", self.currentCategory().objectName(), "toolbars", f"{title}_newPanel", "commands"], endEmpty=True)
                 StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["workbenches", self.currentCategory().objectName(), "toolbars", f"{title}_newPanel", "IsGlobal"], endEmpty=True)
                 self.workBenchDict["workbenches"][self.currentCategory().objectName()]["toolbars"][f"{title}_newPanel"]["IsGlobal"] = False
-                
+
                 # Close any panel that is removed
                 for panel in self.RemovedPanels:
                     if panel.objectName() == f"{title}_newPanel":
                         self.RemovedPanels.remove(panel)
                         panel.deleteLater()
+                return
             # If it is a panel ment for all tabs, go here
             if addGlobal:
                 # Go through all tabs
@@ -8641,7 +8645,7 @@ class ModernMenu(RibbonBar):
                         Category.panels()[panel.objectName()] = panel
                 
                 # Add the new panel to the dict
-                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", f"{title}_newPanel"], endEmpty=True)
+                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", f"{title}_newPanel"], default=[])
                 self.workBenchDict["newPanels"]["Global"][f"{title}_newPanel"] = []
                 # Add a parameter in the workbench section
                 for WorkbenchName_Key in self.workBenchDict["workbenches"].keys():
