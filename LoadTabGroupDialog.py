@@ -189,6 +189,8 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         # Load all available workbenches
         for workbenchName, workbench in Gui.listWorkbenches().items():
             WorkbenchTitle = workbench.MenuText
+            if workbenchName == "NoneWorkbench":
+                continue
             
             ListWidgetItem_IW = QListWidgetItem()
             ListWidgetItem_IW.setText(WorkbenchTitle)
@@ -205,7 +207,7 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             
         # load the combobox
         for tabGroup in self.ribbonStructure["tabGroups"].keys():
-            if tabGroup != "All":
+            if tabGroup != translate("FreeCAD Ribbon", "All"):
                 self.form.GroupSelector.addItem(tabGroup)
         self.form.GroupSelector.addItem(translate("FreeCAD Ribbon", "New"))
                 
@@ -230,7 +232,7 @@ class LoadDialog(TabGroups_ui.Ui_Form):
                     self.form.WorkbenchList.addItem(ListWidgetItem_IW.clone())
         
         # Set the currentText to "New"
-        self.form.GroupSelector.setCurrentText( translate("FreeCAD Ribbon", "New"))
+        self.form.GroupSelector.setCurrentText(translate("FreeCAD Ribbon", "New"))
         self.form.WorkbenchList.clear()
         return
     
@@ -261,7 +263,9 @@ class LoadDialog(TabGroups_ui.Ui_Form):
                     ListWidgetItem_IW.setIcon(icon)
                     
                     self.form.WorkbenchList.addItem(ListWidgetItem_IW.clone())
-                    
+        
+        # Order the listWidgets
+        self.form.WorkbenchList.sortItems(Qt.SortOrder.AscendingOrder)           
         return
     
     def on_AddWorkbench_clicked(self):
@@ -270,6 +274,8 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             DestinationWidget=self.form.WorkbenchList,
         )
 
+        # Order the listWidgets
+        self.form.WorkbenchList.sortItems(Qt.SortOrder.AscendingOrder)
         return
 
     def on_RemoveWorkbench_clicked(self):
@@ -279,6 +285,8 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             CheckIfInList=False
         )
 
+        # Order the listWidgets
+        self.form.WorkbenchList.sortItems(Qt.SortOrder.AscendingOrder)
         return
     
     def on_CreateGroup_clicked(self):
@@ -318,6 +326,11 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         # Set the currentText to "New"
         self.form.GroupSelector.setCurrentText( translate("FreeCAD Ribbon", "New"))
         self.form.WorkbenchList.clear()
+        
+        # Disable the GroupBox if there are no groups
+        if RibbonBar.ComboBox.count() == 1:
+            RibbonBar.ComboBox.setDisabled(True)
+        
         return
     
     def on_Ok_clicked(self, ApplyOnly=False):
@@ -339,9 +352,9 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             json.dump(RibbonBar.ribbonStructure, outfile, indent=4)
             
         # Set the current group to "all" or update the currentGroup if still present 
-        if currentGroup != "All":
-            RibbonBar.on_Group_Changed("All")
-            RibbonBar.ComboBox.setCurrentText("All")
+        if currentGroup != translate("FreeCAD Ribbon", "All"):
+            RibbonBar.on_Group_Changed(translate("FreeCAD Ribbon", "All"))
+            RibbonBar.ComboBox.setCurrentText(translate("FreeCAD Ribbon", "All"))
             for i in range(RibbonBar.ComboBox.count()):
                 if RibbonBar.ComboBox.itemText(i) == currentGroup:
                     RibbonBar.on_Group_Changed(currentGroup)

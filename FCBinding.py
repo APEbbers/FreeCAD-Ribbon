@@ -3968,7 +3968,7 @@ class ModernMenu(RibbonBar):
     
     def on_RemoveFromGroup_Clicked(self, workbenchName, GroupName, Dict = ribbonStructure):
         # Get the current group
-        if GroupName == "All":
+        if GroupName == translate("FreeCAD Ribbon", "All"):
             return
         
         if "tabGroups" in Dict and GroupName in Dict["tabGroups"]:  # noqa: SIM102            
@@ -4012,10 +4012,7 @@ class ModernMenu(RibbonBar):
                 
         return
     
-    def on_Group_Delete_Clicked(self, GroupName, Dict = ribbonStructure):
-        # # Get the current group
-        # GroupName = self.ComboBox.currentText()
-        
+    def on_Group_Delete_Clicked(self, GroupName, Dict = ribbonStructure):        
         if "tabGroups" in Dict and GroupName in Dict["tabGroups"]:
             ModifiedDict = StandardFunctions.remove_keys_with_values(Dict["tabGroups"], GroupName)
             Dict["tabGroups"] = ModifiedDict
@@ -4026,11 +4023,6 @@ class ModernMenu(RibbonBar):
                 if Parameters.DEBUG_MODE:
                     StandardFunctions.Print(f"Ribbon UI: {GroupName} deleted from tabgroups")
                 json.dump(Dict, outfile, indent=4)
-            
-            # # Remove the group from the combobox as welll
-            # self.ComboBox.removeItem(self.ComboBox.currentIndex())
-            # self.ComboBox.setCurrentText("All")
-            # self.AddToTabGroupAct.removeItem(self.ComboBox.currentIndex())
              
         if "tabGroups" in Dict:
             counter = 0            
@@ -5478,10 +5470,10 @@ class ModernMenu(RibbonBar):
         self.TabGroupDialog.clicked.connect(self.loadTabGroupDialog) 
      
         # Hide the self.ComboBox by default
-        self.ComboBox.hide()
+        self.ComboBox.setDisabled(True)
         # If there are groups, show them again
         if self.ComboBox.count() > 1:
-            self.ComboBox.show()
+            self.ComboBox.setEnabled(True)
         # Create a spacer  
         spacer = QWidget()
         spacer.setFixedWidth(6)
