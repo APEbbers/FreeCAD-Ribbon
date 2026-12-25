@@ -142,6 +142,10 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         
         # Load the icons for the commands
         self.List_CommandIcons = IconList
+        # self.List_QuickAccessCommands = ribbonStructure["quickAccessCommands"]
+        # self.List_IgnoredToolbars = ribbonStructure["ignoredToolbars"]
+        # self.List_IconOnly_Toolbars = ribbonStructure["iconOnlyToolbars"]
+        # self.List_IgnoredWorkbenches = ribbonStructure["ignoredWorkbenches"]
 
         # Set the wait cursor
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -1277,6 +1281,8 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             
         # Enable the apply button
         self.form.UpdateJson.setEnabled(True)
+        
+        self.CheckChanges()
         return
 
     # endregion
@@ -3605,7 +3611,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         self.form.close()
 
         # show the restart dialog
-        if self.IsChanged is True:
+        if self.CheckChanges():
             result = StandardFunctions.RestartDialog(includeIcons=True)
         return
     
@@ -4205,13 +4211,16 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         data = {}
         try:
             if JsonFile != "":
-                JsonFile = open(JsonFile)
-                data = json.load(JsonFile)
+                with open(JsonFile, "r") as file:
+                    file = open(JsonFile)
+                    data = json.load(file)
             else:
                 data = self.Dict_RibbonCommandPanel
         except Exception:
             JsonFile = open(Parameters.RIBBON_STRUCTURE_JSON)
-            data = json.load(JsonFile)
+            with open(JsonFile, "r") as file:
+                file = open(JsonFile)
+                data = json.load(file)
                 
         # Get all the ignored toolbars
         if Section == "ignoredToolbars" or Section == "All":
@@ -4261,8 +4270,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 self.Dict_RibbonCommandPanel["workbenches"] = data["workbenches"]
             except Exception:
                 pass
-
-        # JsonFile.close()
         return
 
     def WriteJson(self):
@@ -4817,26 +4824,25 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         return Toolbars
 
     def CheckChanges(self):
-        # Open the JsonFile and load the data
-        JsonFile = open(os.path.join(ConfigDirectory, "RibbonStructure.json"))
-        data = json.load(JsonFile)
+        # # Open the JsonFile and load the data
+        # JsonFile = open(os.path.join(ConfigDirectory, "RibbonStructure.json"))
+        # data = json.load(JsonFile)
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        data = RibbonBar.ribbonStructure
 
         IsChanged = False
         if "ignoredToolbars" in data:
             if data["ignoredToolbars"] != self.List_IgnoredToolbars:
                 IsChanged = True
-                print("ignoredToolbars")
         if "iconOnlyToolbars" in data:
             if data["iconOnlyToolbars"] != self.List_IconOnly_Toolbars:
                 IsChanged = True
-                print("iconOnlyToolbars")
         if "quickAccessCommands" in data:
             if (
                 data["quickAccessCommands"]
                 != self.List_QuickAccessCommands
             ):
                 IsChanged = True
-                print("quickAccessCommands")
         if "ignoredWorkbenches" in data:
             if data["ignoredWorkbenches"] != self.List_IgnoredWorkbenches:
                 IsChanged = True
@@ -4870,7 +4876,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         if OrderString != Parameters.TAB_ORDER or OrderString != WorkbenchOrderParam:
             self.IsChanged = True
 
-        JsonFile.close()
+        # JsonFile.close()
         self.IsChanged = IsChanged
         return IsChanged
 

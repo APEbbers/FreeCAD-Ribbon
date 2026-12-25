@@ -5451,7 +5451,7 @@ class ModernMenu(RibbonBar):
         self.TabGroupDialog.setFixedWidth(self.RightToolBarButtonSize)
         self.TabGroupDialog.setContentsMargins(0,0,0,0)
         self.TabGroupDialog.setToolTip(translate("FreeCAD Ribbon", "Create or update tab groups"))
-        self.TabGroupDialog.setStyleSheet(
+        styleSheet = (
             "QToolTip {"
             + "background-color: #FFFFE1;"
             + "color: black;"
@@ -5461,7 +5461,8 @@ class ModernMenu(RibbonBar):
             + "min-height: "
             + str(self.RightToolBarButtonSize)
             + "px;padding: 0px;margin: 0px;}"
-        )    
+        )
+        self.TabGroupDialog.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("toolbutton") + styleSheet)
         self.TabGroupDialog.clicked.connect(self.loadTabGroupDialog) 
      
         # # Hide the self.ComboBox by default
