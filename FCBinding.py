@@ -8789,11 +8789,6 @@ class ModernMenu(RibbonBar):
                     for CategoryName, Category in self.categories().items():
                         if Category.objectName() in self.isWbLoaded and len(Category.panels().keys()) > 0 and panel.objectName() in Category.panels().keys() and Category.objectName() != self.currentCategory().objectName():
                             objPanel = Category.panel(panel.objectName())
-                            # Create a new panel with the extra command
-                            newPanel = self.CreatePanel(Category.objectName(), panel.objectName(), addPanel=False, Dict=self.workBenchDict, UpdateDict=False, ignoreColumnLimit=True,showEnableControl=True, enableSeparator=True, ActivateButtons=True)                              
-                            # Replace the old panel with the new panel
-                            Category.replacePanel(objPanel, newPanel)
-                            Category.panels()[panel.objectName()] = newPanel
                             # Close the old panel
                             objPanel.close()
                             # Print a message
