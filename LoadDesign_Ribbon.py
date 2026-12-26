@@ -3124,25 +3124,33 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         )
         for Newpanel in NewPanels:
             if Newpanel[1] == WorkBenchTitle:
-                wbToolbars.append(Newpanel[0])
+                if (
+                    (Newpanel[0].lower() == str("Views - Ribbon_newPanel").lower()
+                    or Newpanel[0].lower() == str("Individual views").lower()
+                    or Newpanel[0] == "Views - Ribbon"
+                    or Newpanel[0] == "Views") 
+                    and Parameters.PREFERRED_VIEW != 3
+                ):
+                    wbToolbars.append(Newpanel[0])
         # Get the new panels
         NewPanels = self.List_AddNewPanel(
             self.Dict_NewPanels, WorkBenchName="Global", PanelDict="newPanels"
         )
-        for Newpanel in NewPanels:
-            if Newpanel[1] == "Global":
-                if Newpanel[0] != "Views - Ribbon_newPanel" or Newpanel[0] != "Individual views" or Newpanel[0] != "Views":
-                    wbToolbars.append(Newpanel[0])
-                PreferredToolbar = Parameters_Ribbon.Settings.GetIntSetting("Preferred_view")
-                if PreferredToolbar == 0:
-                    if Newpanel[0] == "Individual views":
+        if Parameters.PREFERRED_VIEW != 3:
+            for Newpanel in NewPanels:
+                if Newpanel[1] == "Global":
+                    if Newpanel[0] != "Views - Ribbon_newPanel" or Newpanel[0] != "Individual views" or Newpanel[0] != "Views":
                         wbToolbars.append(Newpanel[0])
-                if PreferredToolbar == 1:
-                    if Newpanel[0] == "View":
-                        wbToolbars.append(Newpanel[0])
-                if PreferredToolbar == 2:
-                    if Newpanel[0] == "Views - Ribbon":
-                        wbToolbars.append(Newpanel[0])
+                    PreferredToolbar = Parameters_Ribbon.Settings.GetIntSetting("Preferred_view")
+                    if PreferredToolbar == 0:
+                        if Newpanel[0] == "Individual views":
+                            wbToolbars.append(Newpanel[0])
+                    if PreferredToolbar == 1:
+                        if Newpanel[0] == "View":
+                            wbToolbars.append(Newpanel[0])
+                    if PreferredToolbar == 2:
+                        if Newpanel[0] == "Views - Ribbon":
+                            wbToolbars.append(Newpanel[0])
 
         # Get the order from the json file
         wbToolbars = self.SortedPanelList(wbToolbars, WorkBenchName)
@@ -3153,7 +3161,21 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         # Go through the toolbars and check if they must be ignored.
         shadowList = []
+        counter = 0 # Store a counter for toolbars that are skipped
         for Toolbar in wbToolbars:
+            # If the view panels are disabled, skip it
+            if (
+                (Toolbar.lower() == str("Views - Ribbon_newPanel").lower()
+                or Toolbar.lower() == str("Individual views").lower()
+                or Toolbar == "Views - Ribbon"
+                or Toolbar == "Views") 
+                and Parameters.PREFERRED_VIEW == 3
+            ):
+                shadowList.append(Toolbar)
+                shadowList.append("Views")
+                counter = 1
+                continue
+            
             IsIgnored = False
             for IgnoredToolbar in self.List_IgnoredToolbars:
                 if Toolbar == IgnoredToolbar:
@@ -3202,7 +3224,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
             # If the are not to be ignored, add them to the listwidget
             if IsIgnored is False:
-
                 if Toolbar != "" and not Toolbar in shadowList:
                     self.form.PanelList_RD.addItem(
                         ToolbarTransLated,
@@ -3217,7 +3238,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         # Update the combobox PanelList_RD
         self.form.PanelOrder_RD.item(0).setSelected(True)
-        self.on_PanelList_RD__TextChanged(wbToolbars[0])
+        self.on_PanelList_RD__TextChanged(wbToolbars[counter]) # Use the counter to load the correct toolbar
         return
 
     def on_PanelList_RD__TextChanged(self, Toolbar = ""):
@@ -3276,12 +3297,20 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             )[0]
 
             # Get the toolbar name
-            # Toolbar = self.form.PanelList_RD.currentData(Qt.ItemDataRole.UserRole)
             if Toolbar == "":
                 if self.form.PanelOrder_RD.currentItem() is not None:
                     Toolbar = self.form.PanelOrder_RD.currentItem().data(Qt.ItemDataRole.UserRole)
                 else:
                     return
+                
+            if (Parameters.PREFERRED_VIEW == 3 and 
+                (Toolbar == "Views - Ribbon_newPanel"
+                or Toolbar == "Individual views"
+                or Toolbar == "Views - Ribbon"
+                or Toolbar == "Views")
+            ):
+                return
+            
             # Copy the workbench Toolbars
             ToolbarItems = self.returnToolbarCommands(WorkBenchName)
             # Get the custom toolbars from each installed workbench
@@ -3536,7 +3565,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                         checked_large = Qt.CheckState.Unchecked
                                         Enabled = Qt.CheckState.Unchecked
                                 except Exception:
-                                    print(traceback.format_exc())
                                     continue
 
                         MenuNameTabelWidgetItem = ""
@@ -5278,6 +5306,14 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             if WorkBenchName != "NoneWorkbench":
                 try:
                     for NewPanel in DictPanels[PanelDict][WorkBenchName]:
+                        if ((NewPanel.lower() == str("Views - Ribbon_newPanel").lower()
+                                or NewPanel.lower() == str("Individual views").lower()
+                                or NewPanel == "Views - Ribbon"
+                                or NewPanel == "Views") 
+                                and Parameters.PREFERRED_VIEW == 3
+                        ):
+                            continue
+                        
                         ListCommands = DictPanels[PanelDict][WorkBenchName][NewPanel]
                         if WorkBenchName == "Global":
                             WorkbenchTitle = WorkBenchName
