@@ -3057,12 +3057,20 @@ class ModernMenu(RibbonBar):
                     continue
                 
                 if longPanel.objectName() == objPanel.objectName() and longPanel.objectName() != "" and objPanel.objectName() != "":
+                    # Skip disabled panels
                     if (
                         longPanel.objectName() in self.workBenchDict["workbenches"][workbenchName]["toolbars"] 
                         and "Enabled" in self.workBenchDict["workbenches"][workbenchName]["toolbars"][longPanel.objectName()]
                         and self.workBenchDict["workbenches"][workbenchName]["toolbars"][longPanel.objectName()]["Enabled"] is False
                         ):
-                        continue                               
+                        continue      
+                    # Skip empty panels
+                    if (
+                        longPanel.objectName() in self.workBenchDict["workbenches"][workbenchName]["toolbars"] 
+                        and "commands" not in self.workBenchDict["workbenches"][workbenchName]["toolbars"][longPanel.objectName()]
+                        ):
+                        longPanel.close()
+                        continue                         
                     
                     # Create a panel and replace the long panel with this one
                     if CloseDialog is True:
@@ -9771,6 +9779,8 @@ class ModernMenu(RibbonBar):
                                 "commands" in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar].keys() 
                             and len(Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"])  == 0
                             ):
+                                continue
+                            if ("commands" not in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar].keys()):
                                 continue
                             # Filter the orderlist for commands
                             if item == "order":
