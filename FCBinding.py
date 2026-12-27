@@ -2780,9 +2780,10 @@ class ModernMenu(RibbonBar):
             skip = False
             if workbenchName in self.workBenchDict["customToolbars"]:
                 for toolbar in self.workBenchDict["customToolbars"][workbenchName].keys():
-                    for toolbar in self.workBenchDict["customToolbars"][workbenchName][toolbar]["commands"].values():
-                        if toolbar == objPanel.objectName():
-                            skip = True
+                    if "commands" in self.workBenchDict["customToolbars"][workbenchName][toolbar]:
+                        for toolbar in self.workBenchDict["customToolbars"][workbenchName][toolbar]["commands"].values():
+                            if toolbar == objPanel.objectName():
+                                skip = True
             for panel in self.RemovedPanels:
                 try:
                     if panel.objectName() == objPanel.objectName():
@@ -7769,9 +7770,10 @@ class ModernMenu(RibbonBar):
         # If the panel is replaced by a custom panel, just return
         if CheckCustomPanels is True and "customToolbars" in Dict and workbenchName in Dict["customToolbars"]:
             for CustomPanel in Dict["customToolbars"][workbenchName]:
-                for command in Dict["customToolbars"][workbenchName][CustomPanel]["commands"]:
-                    if Dict["customToolbars"][workbenchName][CustomPanel]["commands"][command] == panelName:                        
-                        return
+                if "commands" in Dict["customToolbars"][workbenchName][CustomPanel]:
+                    for command in Dict["customToolbars"][workbenchName][CustomPanel]["commands"]:
+                        if Dict["customToolbars"][workbenchName][CustomPanel]["commands"][command] == panelName:                        
+                            return
                     
         # Make sure that a old newPanel is not added
         if "newPanels" in Dict and "_newPanel" in panelName:
@@ -8811,9 +8813,10 @@ class ModernMenu(RibbonBar):
                     orderList: list = self.workBenchDict["workbenches"][WorkBenchName]["toolbars"]["order"]
                     
                     ListPanels = []
-                    for command, toolbar in self.workBenchDict["customToolbars"][WorkBenchName][panel.objectName()]["commands"].items():
-                        if toolbar not in ListPanels:
-                            ListPanels.append(toolbar)
+                    if "commands" in self.workBenchDict["customToolbars"][WorkBenchName][panel.objectName()]:
+                        for command, toolbar in self.workBenchDict["customToolbars"][WorkBenchName][panel.objectName()]["commands"].items():
+                            if toolbar not in ListPanels:
+                                ListPanels.append(toolbar)
 
                     # Add the original panels
                     for toolbar in ListPanels:
