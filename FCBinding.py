@@ -517,8 +517,8 @@ class ModernMenu(RibbonBar):
         StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["newPanels"], default={})
         StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["customToolbars"], default={})
         StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["dropdownButtons"], default={})
-        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["ToolBarStates"], default={})
-        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["PanelStates"], default={})
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["ToolBarStates"], endEmpty=True)
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["PanelStates"], endEmpty=True)
         StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["tabGroups"], default={})
         #
         # read ribbon structure from JSON file
@@ -1696,8 +1696,9 @@ class ModernMenu(RibbonBar):
             userLayouts = []
             if os.path.exists(UserLayoutDir) is True:
                 for root, dirs, files in os.walk(UserLayoutDir):
-                    for dir in dirs:
-                        userLayouts.append(dir)
+                    for Dir in dirs:
+                        if len(dir(Dir)) > 0:
+                            userLayouts.append(Dir)
             if len(userLayouts) > 0:
                 # Add a label to indicate the user layout section
                 self.SetLayoutsMenu.addSeparator().setVisible(False)
@@ -2391,10 +2392,7 @@ class ModernMenu(RibbonBar):
             
             # Make sure that there that the structure is correct
             self.CleanRibbonStructure(skipIdCheck=True)
-            
-            # Restart FreeCAD
-            StandardFunctions.RestartDialog(includeIcons=True)
-            
+                        
             # get the path for the Json file
             JsonFile = Parameters.RIBBON_STRUCTURE_JSON
             # Writing to sample.json
@@ -2402,6 +2400,9 @@ class ModernMenu(RibbonBar):
                 if Parameters.DEBUG_MODE:
                     StandardFunctions.Print(f"Layout {LayoutName} is applied")
                 json.dump(self.ribbonStructure, outfile, indent=4)
+        
+        # Restart FreeCAD
+        StandardFunctions.RestartDialog(includeIcons=True)
                                         
         return
     
@@ -2447,6 +2448,9 @@ class ModernMenu(RibbonBar):
                 if "customToolbars" in Dict and workbench in Dict["customToolbars"]:
                     Standard_Functions_Ribbon.add_keys_nested_dict(workbenchDict, ["customToolbars", workbench], endEmpty=True)
                     workbenchDict["customToolbars"][workbench].update(Dict["customToolbars"][workbench])
+                if "newPanels" in Dict and workbench in Dict["newPanels"]:
+                    Standard_Functions_Ribbon.add_keys_nested_dict(workbenchDict, ["newPanels", workbench], endEmpty=True)
+                    workbenchDict["newPanels"][workbench].update(Dict["newPanels"][workbench])
                 # Define a file
                 workbenchFile = os.path.join(UserLayoutDir, answer, f"{workbench}.json")
                 # Writing to file
@@ -2458,24 +2462,31 @@ class ModernMenu(RibbonBar):
             # Write the general file
             generalDict = {}
             # Add the list with ignored toolbars
+            if "ignoredWorkbenches" in Dict:
+                Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["ignoredWorkbenches"], endEmpty=True)
+                generalDict["ignoredWorkbenches"] = Dict["ignoredWorkbenches"]
             if "ignoredToolbars" in Dict:
-                Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["ignoredToolbars"], default=[])
+                Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["ignoredToolbars"], endEmpty=True)
                 generalDict["ignoredToolbars"] = Dict["ignoredToolbars"]
             # Add the list with icon only toolbars
             if "iconOnlyToolbars" in Dict:
-                Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["iconOnlyToolbars"], default=[])
+                Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["iconOnlyToolbars"], endEmpty=True)
                 generalDict["iconOnlyToolbars"] = Dict["iconOnlyToolbars"]
             # Add the list with the quickaccess commands
             if "quickAccessCommands" in Dict:
-                Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["quickAccessCommands"], default=[])
+                Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["quickAccessCommands"], endEmpty=True)
                 generalDict["quickAccessCommands"] = Dict["quickAccessCommands"]
             if "tabGroups" in Dict:
                 # Add the dict with the tabgroups
                 Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["tabGroups"], endEmpty=True)
                 generalDict["tabGroups"] = Dict["tabGroups"]
-            if "customToolbars" in Dict and "Global" in Dict["customToolbars"]:
-                    Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["customToolbars", "Global"], endEmpty=True)
-                    generalDict["customToolbars"]["Global"].update(Dict["customToolbars"]["Global"])
+            if "dropdownButtons" in Dict:
+                Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["dropdownButtons"], endEmpty=True)
+                generalDict["dropdownButtons"].update(Dict["dropdownButtons"])
+            if "newPanels" in Dict and "Global" in Dict["newPanels"]:
+                Standard_Functions_Ribbon.add_keys_nested_dict(generalDict, ["newPanels", "Global"], endEmpty=True)
+                generalDict["newPanels"]["Global"].update(Dict["newPanels"]["Global"])
+            
             # Define a file
             GeneralFile = os.path.join(UserLayoutDir, answer, "General.json")
             # Writing to file

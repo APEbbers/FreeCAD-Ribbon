@@ -130,7 +130,7 @@ def restoreRibbonStructure(LayoutName = "Default"):
                                 StandardFunctions.add_keys_nested_dict(Dict, ["customToolbars", WorkBenchName], endEmpty=True)
                                 Dict["customToolbars"][WorkBenchName].update(loadedDict["customToolbars"][WorkBenchName])
                             if "newPanels" in loadedDict and WorkBenchName in loadedDict["newPanels"]:
-                                StandardFunctions.add_keys_nested_dict(Dict, ["newPanels"], default={})
+                                StandardFunctions.add_keys_nested_dict(Dict, ["newPanels"], endEmpty=True)
                                 Dict["newPanels"].update(loadedDict["newPanels"])
                             if "dropdownButtons" in loadedDict:
                                 StandardFunctions.add_keys_nested_dict(Dict, ["dropdownButtons"], endEmpty=True)
@@ -160,15 +160,14 @@ def restoreRibbonStructure(LayoutName = "Default"):
                                 StandardFunctions.add_keys_nested_dict(Dict, ["tabGroups"], endEmpty=True)
                                 Dict["tabGroups"] = loadedDict["tabGroups"]
                     except:
-                        # if Parameters.DEBUG_MODE is True: 
-                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
+                        if Parameters.DEBUG_MODE is True: 
+                            StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
 
     # get the path for the Json file
     JsonFile = Parameters.RIBBON_STRUCTURE_JSON
     # Writing to sample.json
     with open(JsonFile, "w") as outfile:
-        if Parameters.DEBUG_MODE:
-            StandardFunctions.Print(f"Layout {LayoutName} is applied")
+        StandardFunctions.Print(f"Ribbon UI: The ribbon layout was corrupted or deleted and is restored with last used layout named '{LayoutName}'", "Warning")
         json.dump(Dict, outfile, indent=4)
     return True
 
@@ -269,7 +268,10 @@ if fileExists is True:
             shutil.copy(logFile, logFileCopy)
 
         # Create a new json file
-        restoreRibbonStructure()
+        layout = Parameters_Ribbon.Settings.GetStringSetting("Layout")
+        if layout == "":
+            layout = "Default"
+        restoreRibbonStructure(layout)
         
         # Print a message that the ribbon structure has ben reverted to default
         StandardFunctions.Print(translate("FreeCAD Ribbon", 
@@ -279,7 +281,10 @@ if fileExists is True:
 
 # if there is no ribbonStructure.json, copy and rename
 if fileExists is False:
-    result = restoreRibbonStructure()
+    layout = Parameters_Ribbon.Settings.GetStringSetting("Layout")
+    if layout == "":
+        layout = "Default"
+    restoreRibbonStructure(layout)
     
 # Make sure that the parameter for the ribbon structure is correct
 if os.path.exists(Settings.GetStringSetting("RibbonStructure")) is False:
