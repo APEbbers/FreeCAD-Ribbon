@@ -1702,6 +1702,9 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
                                 if IsInList is False:
                                     self.form.PanelSelected_CP.addItem(ListWidgetItem)
+        
+        # Update the panel lists
+        self.LoadPanels                         
 
         # Enable the apply button
         if self.CheckChanges() is True:
@@ -2061,14 +2064,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         if len(ListCommands) > 0:
             # Create or modify the dict that will be entered
-            StandardFunctions.add_keys_nested_dict(
-                self.Dict_NewPanels,
-                [
-                    "newPanels",
-                    WorkBenchName,
-                    NewPanelTitle + Suffix,
-                ],
-            )
+            StandardFunctions.add_keys_nested_dict(self.Dict_NewPanels, ["newPanels", WorkBenchName, NewPanelTitle + Suffix,],endEmpty=True)
 
             # Update the dict
             self.Dict_NewPanels["newPanels"][WorkBenchName][
@@ -2078,7 +2074,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             # Check if the custom panel is selected in the Json file
             IsInList = False
             for j in range(self.form.CustomToolbarSelector_NP.count()):
-                NewPanel = self.form.CustomToolbarSelector_NP.itemText(i)
+                NewPanel = self.form.CustomToolbarSelector_NP.itemText(j)
                 if NewPanel == f"{NewPanelTitle}, {WorkBenchTitle}":
                     IsInList = True
 
@@ -2087,6 +2083,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 self.form.CustomToolbarSelector_NP.addItem(
                     f"{NewPanelTitle}, {WorkBenchTitle}"
                 )
+                
             # Set the Custom panel as current text for the QComboBox
             self.form.CustomToolbarSelector_NP.setCurrentText(
                 f"{NewPanelTitle}, {WorkBenchTitle}"
@@ -2095,6 +2092,9 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             # Enable the apply button
             if self.CheckChanges() is True:
                 self.form.UpdateJson.setEnabled(True)
+                
+            # Update the panel lists
+            self.LoadPanels()  
         return
 
     def on_RemovePanel_NP_clicked(self):
@@ -3124,33 +3124,27 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         )
         for Newpanel in NewPanels:
             if Newpanel[1] == WorkBenchTitle:
-                if (
-                    (Newpanel[0].lower() == str("Views - Ribbon_newPanel").lower()
-                    or Newpanel[0].lower() == str("Individual views").lower()
-                    or Newpanel[0] == "Views - Ribbon"
-                    or Newpanel[0] == "Views") 
-                    and Parameters.PREFERRED_VIEW != 3
-                ):
-                    wbToolbars.append(Newpanel[0])
+                wbToolbars.append(Newpanel[0])
+
         # Get the new panels
         NewPanels = self.List_AddNewPanel(
             self.Dict_NewPanels, WorkBenchName="Global", PanelDict="newPanels"
-        )
+        )        
         if Parameters.PREFERRED_VIEW != 3:
             for Newpanel in NewPanels:
                 if Newpanel[1] == "Global":
-                    if Newpanel[0] != "Views - Ribbon_newPanel" or Newpanel[0] != "Individual views" or Newpanel[0] != "Views":
-                        wbToolbars.append(Newpanel[0])
                     PreferredToolbar = Parameters_Ribbon.Settings.GetIntSetting("Preferred_view")
                     if PreferredToolbar == 0:
                         if Newpanel[0] == "Individual views":
                             wbToolbars.append(Newpanel[0])
-                    if PreferredToolbar == 1:
+                    elif PreferredToolbar == 1:
                         if Newpanel[0] == "View":
                             wbToolbars.append(Newpanel[0])
-                    if PreferredToolbar == 2:
+                    elif PreferredToolbar == 2:
                         if Newpanel[0] == "Views - Ribbon":
                             wbToolbars.append(Newpanel[0])
+                    else:
+                        wbToolbars.append(Newpanel[0])
 
         # Get the order from the json file
         wbToolbars = self.SortedPanelList(wbToolbars, WorkBenchName)
@@ -3161,7 +3155,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         # Go through the toolbars and check if they must be ignored.
         shadowList = []
-        counter = 0 # Store a counter for toolbars that are skipped
         for Toolbar in wbToolbars:
             # If the view panels are disabled, skip it
             if (
@@ -3173,7 +3166,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             ):
                 shadowList.append(Toolbar)
                 shadowList.append("Views")
-                counter = 1
                 continue
             
             IsIgnored = False
@@ -3221,7 +3213,13 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                         title = title.replace(Name, "")
                     if title[:1] == " ":
                         title = title[1:]
-
+            if (
+                "_custom" in title
+                or "_global" in title
+                or "_newPanel" in title
+            ):
+                title = title.split("_")[0]
+                
             # If the are not to be ignored, add them to the listwidget
             if IsIgnored is False:
                 if Toolbar != "" and not Toolbar in shadowList:
@@ -3498,9 +3496,8 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                         f"{CommandName}, {WorkBenchName}" not in ShadowList
                         and CommandName is not None
                     ):
-                        MenuName = StandardFunctions.CommandInfoCorrections(
-                            CommandName
-                        )["menuText"]
+                        MenuName = StandardFunctions.CommandInfoCorrections(CommandName)["menuText"]
+
                         if CommandName.endswith("_ddb"):
                             MenuName = CommandName
                         if MenuName == "":
@@ -3576,9 +3573,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                     continue
 
                         MenuNameTabelWidgetItem = ""
-                        if MenuNameJson != CommandInfoCorrections(ToolbarCommand)[
-                            "menuText"
-                        ].replace("&", ""):
+                        if MenuNameJson != CommandInfoCorrections(ToolbarCommand)["menuText"].replace("&", "") and ToolbarCommand != "Std_About":
                             MenuNameTabelWidgetItem = MenuNameJson
                         elif MenuName.endswith("_ddb"):
                             MenuNameTabelWidgetItem = MenuName.replace("_ddb", "")
@@ -4540,6 +4535,9 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                         self.form.CustomToolbarSelector_CP.addItem(
                             f'{CustomPanelTitle.replace("_custom", "")}, {WorkBenchTitle}'
                         )
+                        self.form.PanelsToExclude_EP.addItem(
+                            f'{CustomPanelTitle.replace("_custom", "")}, {WorkBenchTitle}'
+                        )
         except Exception as e:
             if Parameters.DEBUG_MODE is True:
                 StandardFunctions.Print(f"Ribbon UI: {traceback.format_exc()}", 'Warning')
@@ -4563,7 +4561,13 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     )
                     # Set the Custom panel as current text for the QComboBox
                     self.form.CustomToolbarSelector_NP.setCurrentText(
-                        f"{NewPanelTitle}, {WorkBenchTitle}"
+                        f"{NewPanelTitle}"
+                    )
+                    self.form.PanelsToExclude_EP.addItem(
+                        f"{NewPanelTitle}"
+                    )
+                    self.form.Panels_IS.addItem(
+                        f"{NewPanelTitle}"
                     )
             self.on_CustomToolbarSelector_NP_activated()
         except Exception as e:
@@ -5313,25 +5317,27 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         if WorkBenchName != "" or WorkBenchName is not None:
             if WorkBenchName != "NoneWorkbench":
                 try:
-                    for NewPanel in DictPanels[PanelDict][WorkBenchName]:
-                        if ((NewPanel.lower() == str("Views - Ribbon_newPanel").lower()
-                                or NewPanel.lower() == str("Individual views").lower()
-                                or NewPanel == "Views - Ribbon"
-                                or NewPanel == "Views") 
-                                and Parameters.PREFERRED_VIEW == 3
-                        ):
-                            continue
-                        
-                        ListCommands = DictPanels[PanelDict][WorkBenchName][NewPanel]
-                        if WorkBenchName == "Global":
-                            WorkbenchTitle = WorkBenchName
-                        else:
-                            WorkbenchTitle = Gui.getWorkbench(WorkBenchName).MenuText
+                    if WorkBenchName in DictPanels[PanelDict]:
+                        for NewPanel in DictPanels[PanelDict][WorkBenchName]:
+                            if ((NewPanel.lower() == str("Views - Ribbon_newPanel").lower()
+                                    or NewPanel.lower() == str("Individual views").lower()
+                                    or NewPanel == "Views - Ribbon"
+                                    or NewPanel == "Views") 
+                                    and Parameters.PREFERRED_VIEW == 3
+                            ):
+                                continue
+                            
+                            ListCommands = DictPanels[PanelDict][WorkBenchName][NewPanel]
+                            if WorkBenchName == "Global":
+                                WorkbenchTitle = WorkBenchName
+                            else:
+                                WorkbenchTitle = Gui.getWorkbench(WorkBenchName).MenuText
 
-                        Toolbars.append(
-                            [NewPanel, WorkbenchTitle, ListCommands, NewPanel]
-                        )
+                            Toolbars.append(
+                                [NewPanel, WorkbenchTitle, ListCommands, NewPanel]
+                            )
                 except Exception:
+                    print(traceback.format_exc())
                     pass
         return Toolbars
 
@@ -5393,6 +5399,13 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         return IsChanged
 
     def SortedPanelList(self, PanelList_RD: list, WorkBenchName):
+        try:
+            Gui.getWorkbench(WorkBenchName)
+        except Exception:
+            for item in self.List_Workbenches:
+                if item[2] == WorkBenchName:
+                    WorkBenchName = item[0]
+        
         JsonOrderList = []
         try:
             if (
@@ -5408,6 +5421,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 ]["toolbars"]["order"]
         except Exception:
             JsonOrderList = PanelList_RD
+        JsonOrderList = PanelList_RD
 
         def SortList(toolbar):
             if toolbar == "":

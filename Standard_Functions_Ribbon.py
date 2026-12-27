@@ -832,7 +832,11 @@ def CommandInfoCorrections(CommandName):
         Command = Gui.Command.get(CommandName)
         if Command is not None:
             CommandInfo = Command.getInfo()
-
+            
+            # About FreeCAD
+            if CommandName == "Std_About":
+                CommandInfo["menuText"] = CommandInfo["menuText"].replace("%1", "FreeCAD").replace("&", "")
+                                
             # Part Design
             if CommandName == "PartDesign_CompSketches":
                 CommandInfo["menuText"] = "Create sketch..."
@@ -861,6 +865,8 @@ def CommandInfoCorrections(CommandName):
             
             if CommandName == "Std_RecentFiles":
                 CommandInfo["ActionText"] = CommandInfo["menuText"]
+            if CommandName == "Std_About":
+                    CommandInfo["ActionText"] = CommandInfo["menuText"]
 
             ChildCommands = returnDropDownCommands(Command)
             if len(ChildCommands) > 1:
