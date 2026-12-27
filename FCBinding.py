@@ -2198,7 +2198,6 @@ class ModernMenu(RibbonBar):
                 # Write the layout to the parameters
                 Parameters_Ribbon.Settings.SetStringSetting("Layout", "Default")
                 # Get the directory with the files for the default layout
-                # LayoutDir = os.path.join(ConfigDirectory, "Layouts", "Default")
                 LayoutDir = os.path.join(pathLayouts, "Default")
                 # Set the values for the icon sizes
                 DefaultSize = "small"
@@ -2217,7 +2216,6 @@ class ModernMenu(RibbonBar):
                 # Write the layout to the parameters
                 Parameters_Ribbon.Settings.SetStringSetting("Layout", "LargeAndMedium")
                 # Get the directory with the files for the default layout
-                # LayoutDir = os.path.join(ConfigDirectory, "Layouts", "LargeAndMedium")
                 LayoutDir = os.path.join(pathLayouts, "LargeAndMedium")
                 # Set the values for the icon sizes
                 DefaultSize = "medium"
@@ -2284,7 +2282,6 @@ class ModernMenu(RibbonBar):
                             if type(value) is bool:
                                 Parameters_Ribbon.Settings.SetBoolSetting(key, value)
 
-
             # Go through the directory     
             for root, dirs, files in os.walk(LayoutDir):
                 for filename in files:
@@ -2298,7 +2295,7 @@ class ModernMenu(RibbonBar):
                                 # Get the workbench name and add it to the Workbench dict
                                 WorkBenchName = filename.replace(".json", "")                            
                                 if "workbenches" in loadedDict and WorkBenchName in loadedDict["workbenches"]:
-                                        WorkbenchDict["workbenches"][WorkBenchName] = loadedDict["workbenches"][WorkBenchName]
+                                    WorkbenchDict["workbenches"][WorkBenchName] = loadedDict["workbenches"][WorkBenchName]
                                 if "customToolbars" in loadedDict:
                                     StandardFunctions.add_keys_nested_dict(WorkbenchDict, ["customToolbars", WorkBenchName], endEmpty=True)
                                     WorkbenchDict["customToolbars"][WorkBenchName].update(loadedDict["customToolbars"][WorkBenchName])

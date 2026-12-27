@@ -32,7 +32,6 @@ import sys
 from datetime import datetime
 import json
 import traceback
-import LoadLayoutIntroDialog
 
 from PySide.QtCore import Qt, QTimer, QSize, QSettings
 from PySide.QtGui import QGuiApplication
@@ -54,7 +53,125 @@ def QT_TRANSLATE_NOOP(context, text):
     return text
 
 
-global pathIcons
+def restoreRibbonStructure(LayoutName = "Default"):
+    import Standard_Functions_Ribbon as StandardFunctions
+    import Parameters_Ribbon
+    from Parameters_Ribbon import Parameters
+    import json
+
+    ConfigDirectory = Parameters.CONFIG_DIR
+    pathLayouts = os.path.join(os.path.dirname(Parameters_Ribbon.__file__), "Resources", "Layouts")
+    
+    # Define a dict to temporaly store the new layout
+    Dict = {}
+
+    # Set the layout
+    #
+    # Write the layout to the parameters
+    Parameters_Ribbon.Settings.SetStringSetting("Layout", LayoutName)
+    # Get the directory with the files for the default layout
+    LayoutDir = os.path.join(pathLayouts, LayoutName)
+    if os.path.exists(LayoutDir) is False:
+        LayoutDir = os.path.join(ConfigDirectory, "UserLayouts", LayoutName)
+    if os.path.exists(LayoutDir) is False:
+        if Parameters.DEBUG_MODE is True: 
+            StandardFunctions.Print(f"Ribbon UI: Layout {LayoutName} does not exists!", 'Warning')
+        return  
+    
+    SettingsFile = {}
+    with open(os.path.join(LayoutDir, "Preferences.json"), "r") as file:
+        SettingsFile = json.load(file)
+        for key, value in SettingsFile.items():
+            if key == "Link_IconSizes":
+                Parameters.LINK_ICON_SIZES = value
+            if key == "IconSize_Small":
+                Parameters.ICON_SIZE_SMALL = value
+            if key == "IconSize_Medium":
+                Parameters.ICON_SIZE_MEDIUM = value
+            if key == "IconSize_Large":
+                Parameters.ICON_SIZE_LARGE = value
+            if key == "ShowIconText_Small":
+                Parameters.SHOW_ICON_TEXT_SMALL = value
+            if key == "ShowIconText_Medium":
+                Parameters.SHOW_ICON_TEXT_MEDIUM = value
+            if key == "ShowIconText_Large":
+                Parameters.SHOW_ICON_TEXT_LARGE = value
+            if key == "FontSize_Menus":
+                Parameters.FONTSIZE_MENUS = value
+            if key == "FontSize_Buttons":
+                Parameters.FONTSIZE_BUTTONS = value
+            if key == "FontSize_Tabs":
+                Parameters.FONTSIZE_TABS = value
+            if key == "FontSize_Panels":
+                Parameters.ICON_SIZE_LARGE = value
+
+            if type(value) is int:
+                Parameters_Ribbon.Settings.SetIntSetting(key, value)
+            if type(value) is bool:
+                Parameters_Ribbon.Settings.SetBoolSetting(key, value)
+
+    # Go through the directory         
+    for root, dirs, files in os.walk(LayoutDir):
+        for filename in files:            
+            if filename != "Preferences.json":
+                loadedDict = {}
+                # Open the file and store its contents in the dict
+                with open(os.path.join(LayoutDir, filename), "r") as file:
+                    try:            
+                        loadedDict = json.load(file)
+                        
+                        if "general" not in filename.lower():
+                            # Get the workbench name and add it to the Workbench dict
+                            WorkBenchName = filename.replace(".json", "")                            
+                            if "workbenches" in loadedDict and WorkBenchName in loadedDict["workbenches"]:
+                                StandardFunctions.add_keys_nested_dict(Dict, ["workbenches", WorkBenchName], endEmpty=True)
+                                Dict["workbenches"][WorkBenchName] = loadedDict["workbenches"][WorkBenchName]
+                            if "customToolbars" in loadedDict:
+                                StandardFunctions.add_keys_nested_dict(Dict, ["customToolbars", WorkBenchName], endEmpty=True)
+                                Dict["customToolbars"][WorkBenchName].update(loadedDict["customToolbars"][WorkBenchName])
+                            if "newPanels" in loadedDict and WorkBenchName in loadedDict["newPanels"]:
+                                StandardFunctions.add_keys_nested_dict(Dict, ["newPanels"], default={})
+                                Dict["newPanels"].update(loadedDict["newPanels"])
+                            if "dropdownButtons" in loadedDict:
+                                StandardFunctions.add_keys_nested_dict(Dict, ["dropdownButtons"], endEmpty=True)
+                                Dict["dropdownButtons"].update(loadedDict["dropdownButtons"])
+                        if "general" in filename.lower():      
+                            # Add the list with ignored toolbars
+                            if "ignoredToolbars" in loadedDict:
+                                StandardFunctions.add_keys_nested_dict(Dict, ["ignoredToolbars"], endEmpty=True)
+                                Dict["ignoredToolbars"] = loadedDict["ignoredToolbars"]
+                            # Add the list with icon only toolbars
+                            if "iconOnlyToolbars" in loadedDict:
+                                StandardFunctions.add_keys_nested_dict(Dict, ["iconOnlyToolbars"], endEmpty=True)
+                                Dict["iconOnlyToolbars"] = loadedDict["iconOnlyToolbars"]
+                            # Add the list with ignoredToolbars
+                            if "ignoredWorkbenches" in loadedDict:
+                                StandardFunctions.add_keys_nested_dict(Dict, ["ignoredWorkbenches"], endEmpty=True)
+                                Dict["ignoredWorkbenches"] = loadedDict["ignoredWorkbenches"]
+                            # Add the list with the quickaccess commands
+                            if "quickAccessCommands" in loadedDict:
+                                StandardFunctions.add_keys_nested_dict(Dict, ["quickAccessCommands"], endEmpty=True)
+                                Dict["quickAccessCommands"] = loadedDict["quickAccessCommands"]
+                            if "newPanels" in loadedDict:
+                                StandardFunctions.add_keys_nested_dict(Dict, ["newPanels"], endEmpty=True)
+                                Dict["newPanels"].update(loadedDict["newPanels"])
+                            # Add the dict with the tabgroups
+                            if "tabGroups" in loadedDict:                                
+                                StandardFunctions.add_keys_nested_dict(Dict, ["tabGroups"], endEmpty=True)
+                                Dict["tabGroups"] = loadedDict["tabGroups"]
+                    except:
+                        # if Parameters.DEBUG_MODE is True: 
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
+
+    # get the path for the Json file
+    JsonFile = Parameters.RIBBON_STRUCTURE_JSON
+    # Writing to sample.json
+    with open(JsonFile, "w") as outfile:
+        if Parameters.DEBUG_MODE:
+            StandardFunctions.Print(f"Layout {LayoutName} is applied")
+        json.dump(Dict, outfile, indent=4)
+    return True
+
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
@@ -63,12 +180,14 @@ pathStylSheets = Parameters.STYLESHEET_LOCATION
 pathUI = Parameters.UI_LOCATION
 pathScripts = os.path.join(ConfigDirectory, "Scripts")
 pathPackages = os.path.join(os.path.dirname(FCBinding.__file__), "Resources", "packages")
+pathLayouts = os.path.join(os.path.dirname(FCBinding.__file__), "Resources", "Layouts")
 pathBackup = Parameters.BACKUP_LOCATION
 sys.path.append(ConfigDirectory)
 sys.path.append(pathIcons)
 sys.path.append(pathStylSheets)
 sys.path.append(pathUI)
 sys.path.append(pathPackages)
+sys.path.append(pathLayouts)
 sys.path.append(pathBackup)
 
 translate = App.Qt.translate
@@ -148,11 +267,9 @@ if fileExists is True:
         logFileCopy = os.path.join(Path, f"FreeCAD_{Suffix}.log")
         if os.path.exists(logFile):
             shutil.copy(logFile, logFileCopy)
-        
+
         # Create a new json file
-        newFile = file
-        source_default = os.path.join(os.path.dirname(FCBinding.__file__), "CreateStructure.txt")
-        shutil.copy(source_default, newFile)
+        restoreRibbonStructure()
         
         # Print a message that the ribbon structure has ben reverted to default
         StandardFunctions.Print(translate("FreeCAD Ribbon", 
@@ -162,14 +279,7 @@ if fileExists is True:
 
 # if there is no ribbonStructure.json, copy and rename
 if fileExists is False:
-    shutil.copy(source, file)
-
-# check if file exits
-fileExists = os.path.isfile(file_default)
-# if not, copy and rename
-if fileExists is False or NewDefaultNeeded is True:
-    shutil.copy(source_default, file_default)
-    Parameters_Ribbon.Settings.SetIntSetting("RibbonStructureVersion", CurrentStructureVersion)
+    result = restoreRibbonStructure()
     
 # Make sure that the parameter for the ribbon structure is correct
 if os.path.exists(Settings.GetStringSetting("RibbonStructure")) is False:
@@ -273,5 +383,3 @@ except:
 
 Gui.addLanguagePath(os.path.join(os.path.dirname(FCBinding.__file__), "translations"))
 Gui.updateLocale()
-
-
