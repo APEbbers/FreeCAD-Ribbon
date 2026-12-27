@@ -3238,7 +3238,15 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         # Update the combobox PanelList_RD
         self.form.PanelOrder_RD.item(0).setSelected(True)
-        self.on_PanelList_RD__TextChanged(wbToolbars[counter]) # Use the counter to load the correct toolbar
+        # Get the toolbar name
+        Toolbar = ""
+        if Toolbar == "":
+            if self.form.PanelOrder_RD.currentIndex().row() <= 0:
+                i = self.form.PanelOrder_RD.currentIndex().row()
+                if  i < 0 or self.form.PanelOrder_RD.currentIndex() is None:
+                    self.form.PanelOrder_RD.setCurrentRow(0)
+                    Toolbar = self.form.PanelOrder_RD.currentItem().data(Qt.ItemDataRole.UserRole) 
+        self.on_PanelList_RD__TextChanged(Toolbar) # Use the counter to load the correct toolbar
         return
 
     def on_PanelList_RD__TextChanged(self, Toolbar = ""):
