@@ -114,10 +114,24 @@ List_WorkBenchIcons = []
 newDDBList = []
 
 def CreateCache(RestartFreeCAD=False):
+    ribbonStructure = {}
     # Get the main window and the ribbon
     mw = Gui.getMainWindow()
     RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
-    ribbonStructure = RibbonBar.ribbonStructure
+    if RibbonBar is not None:
+        ribbonStructure = RibbonBar.ribbonStructure
+    else:
+        # read ribbon structure from JSON file
+        if os.path.exists(Parameters.RIBBON_STRUCTURE_JSON) is False:
+            #Create the new folder for the data
+            if not os.path.exists(ConfigDirectory):
+                os.makedirs(ConfigDirectory)
+            Parameters.RIBBON_STRUCTURE_JSON = os.path.join(ConfigDirectory, "RibbonStructure.json")        
+        with open(Parameters.RIBBON_STRUCTURE_JSON, "r") as file:
+            ribbonStructure.update(json.load(file))
+    if bool(ribbonStructure) is False:
+        StandardFunctions.Print(translate("FreeCAD Ribbon", "No file named ribbonStructur.json present.\nNo cache is created!"), "Warning")
+        return
     
     # Create a progressbar
     progressBar = QProgressBar(minimum=0, value=0)
@@ -576,7 +590,8 @@ def CreateCache(RestartFreeCAD=False):
     Parameters_Ribbon.Settings.SetStringSetting("ReloadTimeStamp", TimeStamp)
 
     if RestartFreeCAD is True:
-        StandardFunctions.RestartDialog(includeIcons=True)
+        # StandardFunctions.RestartDialog(includeIcons=True)
+        StandardFunctions.restart_freecad(True)
     # show the dialog
     progressBar.close()
     return True
@@ -904,7 +919,7 @@ def DownLoadIcons():
 
         
 def CheckDataFileVersion():
-    DataFileIsUpToDate = False
+    DataFileIsUpToDate = True
     
     # Check if there is a datafile. if not, ask the user to create one.
     DataFile = os.path.join(ConfigDirectory, "RibbonDataFile.dat")
@@ -916,10 +931,9 @@ def CheckDataFileVersion():
         )
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
-            CreateCache(RestartFreeCAD=True)
-            return
+            DataFileIsUpToDate = CreateCache(RestartFreeCAD=True)
         else:
-            return
+            return DataFileIsUpToDate
 
     # region - Load data------------------------------------------------------------------
     #
@@ -947,8 +961,9 @@ def CheckDataFileVersion():
 
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
-            CreateCache(RestartFreeCAD=True)
-            return
+            DataFileIsUpToDate = CreateCache(RestartFreeCAD=True)
+    if DataUpdateNeeded is False:
+        return True
 
     # get the system language
     FreeCAD_preferences = App.ParamGet("User parameter:BaseApp/Preferences/General")
@@ -971,8 +986,10 @@ def CheckDataFileVersion():
                 Question, "FreeCAD Ribbon", 1, "Question"
             )
             if Answer == "yes":
-                CreateCache(RestartFreeCAD=True)
-                return                 
+                DataFileIsUpToDate = CreateCache(RestartFreeCAD=True)
+        else:
+            return True
+                 
     except Exception:
         pass
 
@@ -993,5 +1010,8 @@ def CheckDataFileVersion():
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
             DataFileIsUpToDate = CreateCache()
+            return True
+    else:
+        return True
     
     return DataFileIsUpToDate
