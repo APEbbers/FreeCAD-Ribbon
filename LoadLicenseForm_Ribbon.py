@@ -75,6 +75,7 @@ class LoadDialog(LicenseForm_ui.Ui_Dialog):
 
         # # this will create a Qt widget from our ui file
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "LicenseForm.ui"))
+        self.form.setObjectName("LicenseForm")
 
         # Make sure that the dialog stays on top
         session_id = ""

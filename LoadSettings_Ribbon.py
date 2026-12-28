@@ -233,6 +233,7 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
 
         # # this will create a Qt widget from our ui file
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "Settings.ui"))
+        self.form.setObjectName("SettingsDialog")
 
         # Getthe main window
         mw = Gui.getMainWindow()

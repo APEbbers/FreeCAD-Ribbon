@@ -103,6 +103,7 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         # Set its title
         self.form.setWindowTitle(translate("FreeCAD Ribbon", "Create or modify tab groups"))
         self.form.setAcceptDrops(True)
+        self.form.setObjectName("TabGroupDialog")
         
         # Make sure that the dialog stays on top
         session_id = ""

@@ -23,6 +23,8 @@
 
   <url type="readme">https://github.com/APEbbers/FreeCAD-Ribbon/blob/main/README.md</url>
 
+  <icon>Resources/icons/FreecadNew.svg</icon>
+
   <content>
     <workbench>
       <freecadmin>0.21.0</freecadmin>

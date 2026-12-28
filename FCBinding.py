@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide6.QtGui import (
+from PySide.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -58,7 +58,7 @@ from PySide6.QtGui import (
     QStandardItem,
     QPalette,    
     )
-from PySide6.QtWidgets import (
+from PySide.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -107,7 +107,7 @@ from PySide6.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide6.QtCore import (
+from PySide.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -407,6 +407,9 @@ class ModernMenu(RibbonBar):
     
     # Set the parameter for locking toolbars
     toolbarsLocked = True
+    
+    # Set a placeholder for the tabgroup dialog
+    TabGroupDialog = None
     # endregion
 
     def __init__(self):
@@ -5510,11 +5513,6 @@ class ModernMenu(RibbonBar):
         self.TabGroupDialog.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("toolbutton") + styleSheet)
         self.TabGroupDialog.clicked.connect(self.loadTabGroupDialog) 
      
-        # # Hide the self.ComboBox by default
-        # self.ComboBox.setDisabled(True)
-        # # If there are groups, show them again
-        # if self.ComboBox.count() > 1:
-        #     self.ComboBox.setEnabled(True)
         # Create a spacer  
         spacer = QWidget()
         spacer.setFixedWidth(6)
@@ -6423,6 +6421,8 @@ class ModernMenu(RibbonBar):
         # If there is already a form, return
         if mw.findChild(QDockWidget, "RibbonSettings") is not None:
             return
+        if len(mw.findChildren(object, "SettingsDialog")) > 0:
+            return
 
         with QScopedCursorOverride():   
             # Get the form
@@ -6449,23 +6449,22 @@ class ModernMenu(RibbonBar):
     
     # Function for loading the settings menu
     def loadTabGroupDialog(self):
-        # If there is already a form, return
-        if mw.findChild(QDockWidget, "TabGroupDialog") is not None:
+        if len(mw.findChildren(object, "TabGroupDialog")) > 0:
             return
-
+        
         with QScopedCursorOverride():   
             # Get the form
-            Dialog = LoadTabGroupDialog.LoadDialog(mw)
+            self.TabGroupDialog = LoadTabGroupDialog.LoadDialog(mw)      
             if Parameters.DOCKED_DIALOGS is False:
                 # Show the form
-                Dialog.form.show()
+                self.TabGroupDialog.form.show()
             else:
                 RibbonLayoutDock = QDockWidget(mw)
                 # set the name of the object and the window title
                 RibbonLayoutDock.setObjectName("TabGroupDialog")
                 RibbonLayoutDock.setWindowTitle("Create or update TabGroups")
                 RibbonLayoutDock.setContentsMargins(0, 0, 0, 0)
-                RibbonLayoutDock.setWidget(Dialog.form)
+                RibbonLayoutDock.setWidget(self.TabGroupDialog.form)
                 # Set the allowed areas to dock
                 RibbonLayoutDock.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea|Qt.DockWidgetArea.RightDockWidgetArea)
                 # Add the custom context menu for dockwidgets
@@ -6754,6 +6753,9 @@ class ModernMenu(RibbonBar):
 
     # region - Control functions
     def on_AboutButton_clicked(self):
+        if len(mw.findChildren(object, "LicenseForm")) > 0:
+            return
+        
         Dialog = LoadLicenseForm_Ribbon.LoadDialog(mw)
         Dialog.form.show()
         return
