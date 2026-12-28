@@ -553,6 +553,14 @@
             "SurfaceWorkbench",
             "AssemblyWorkbench",
             "FemWorkbench"
+        ],
+        "Manufacturing": [
+            "PartWorkbench",
+            "PartDesignWorkbench",
+            "RobotWorkbench",
+            "SMWorkbench",
+            "SketcherWorkbench",
+            "TechDrawWorkbench"
         ]
     }
 }
