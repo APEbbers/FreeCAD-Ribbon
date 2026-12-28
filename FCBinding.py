@@ -429,14 +429,7 @@ class ModernMenu(RibbonBar):
 
         # connect the signals
         self.connectSignals()
-        
-        # Set allowed areas for toolbars
-        toolBars = mw.findChildren(QToolBar)
-        for toolBar in toolBars:
-            toolBar.setAllowedAreas(Qt.ToolBarArea.LeftToolBarArea|Qt.ToolBarArea.RightToolBarArea|Qt.ToolBarArea.BottomToolBarArea)
-        # Hide the toolbars at the top of the window
-        self.hideClassicToolbars()
-        
+                
         # Set the default button style
         if Parameters_Ribbon.Settings.GetStringSetting("Layout") == "LargeAndMedium" or Parameters_Ribbon.Settings.GetStringSetting("Layout") == "AllMedium":
             self.DefaultButtonStyle = "medium"
@@ -533,6 +526,13 @@ class ModernMenu(RibbonBar):
                 
         # Check the ribbon structure and correct it if needed
         self.CleanRibbonStructure()
+        
+        # Set allowed areas for toolbars
+        toolBars = mw.findChildren(QToolBar)
+        for toolBar in toolBars:
+            toolBar.setAllowedAreas(Qt.ToolBarArea.LeftToolBarArea|Qt.ToolBarArea.RightToolBarArea|Qt.ToolBarArea.BottomToolBarArea)
+        # Hide the toolbars at the top of the window
+        self.hideClassicToolbars()
         
         # Add disabled workbenches to the ignoredWorkbenches list
         StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["ignoredWorkbenches"], default=[])
@@ -1323,11 +1323,6 @@ class ModernMenu(RibbonBar):
         #
         # Install an event filter to catch events from the main window and act on it.
         mw.installEventFilter(EventInspector_RibbonUI_1(mw))
-        
-        # # Set isLoaded to True, to show that the loading is finished
-        # self.isLoaded = True
-        # # Fold the ribbon if unpinned
-        # self.FoldRibbon()
         
         # Activate some WB's first to ensure proper loading of the panels
         for Wb in self.WBtoLoadFirst:
@@ -10289,6 +10284,8 @@ class EventInspector_RibbonUI_1(QObject):
                             Location = "Right"
                         # Update the ribbon structure
                         Dict["ToolBarStates"][toolbarName] = [toolbar.isVisible(), Location]
+                        if toolbarName == "NxtMenuToolbar":
+                            Dict["ToolBarStates"][toolbarName] = [False, Location]
                 
                 # Store the state of the statusbar
                 # If not present, add a dict for the toolbar states to the ribbonstructure.json
