@@ -557,11 +557,11 @@ class ModernMenu(RibbonBar):
                         self.ribbonStructure["ignoredWorkbenches"].append(workbench.MenuText.replace("&", ""))
         
         # Read a lighter version of the datafile used with the dialogs for icons
-        DataFile2 = os.path.join(ConfigDirectory, "RibbonDataFile.dat")
-        if os.path.exists(DataFile2) is True:
+        DataFile = os.path.join(ConfigDirectory, "RibbonDataFile.dat")
+        if os.path.exists(DataFile) is True:
             Data = {}
             # read ribbon structure from JSON file
-            with open(DataFile2, "r") as file:
+            with open(DataFile, "r") as file:
                 Data.update(json.load(file))
             file.close()
             try:
@@ -1324,10 +1324,10 @@ class ModernMenu(RibbonBar):
         # Install an event filter to catch events from the main window and act on it.
         mw.installEventFilter(EventInspector_RibbonUI_1(mw))
         
-        # Set isLoaded to True, to show that the loading is finished
-        self.isLoaded = True
-        # Fold the ribbon if unpinned
-        self.FoldRibbon()
+        # # Set isLoaded to True, to show that the loading is finished
+        # self.isLoaded = True
+        # # Fold the ribbon if unpinned
+        # self.FoldRibbon()
         
         # Activate some WB's first to ensure proper loading of the panels
         for Wb in self.WBtoLoadFirst:
@@ -1412,8 +1412,11 @@ class ModernMenu(RibbonBar):
         if Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") is True or Parameters_Ribbon.Settings.GetBoolSetting("LayoutIntro") == None:
             Dialog = LoadLayoutIntroDialog.LoadDialog(mw).form
             Dialog.show()
-            self.BetaFunctionsEnabled = True
-
+        else:
+            # Set isLoaded to True, to show that the loading is finished
+            self.isLoaded = True
+            # Fold the ribbon if unpinned
+            self.FoldRibbon()
         return
 
     # region - Custom functions for FreeCAD

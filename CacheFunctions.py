@@ -917,6 +917,7 @@ def CheckDataFileVersion():
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
             CreateCache(RestartFreeCAD=True)
+            return
         else:
             return
 
@@ -947,6 +948,7 @@ def CheckDataFileVersion():
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
             CreateCache(RestartFreeCAD=True)
+            return
 
     # get the system language
     FreeCAD_preferences = App.ParamGet("User parameter:BaseApp/Preferences/General")
@@ -969,7 +971,8 @@ def CheckDataFileVersion():
                 Question, "FreeCAD Ribbon", 1, "Question"
             )
             if Answer == "yes":
-                CreateCache(RestartFreeCAD=True)                    
+                CreateCache(RestartFreeCAD=True)
+                return                 
     except Exception:
         pass
 
