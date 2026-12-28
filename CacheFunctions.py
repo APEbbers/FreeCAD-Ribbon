@@ -571,17 +571,6 @@ def CreateCache(RestartFreeCAD=False):
         json.dump(Data, outfile, indent=4)
     outfile.close()
 
-    # Write a second data file with the list of commands, Language and data version only
-    Data2 = {}
-    Data2["dataVersion"] = DataFileVersion
-    Data2["Language"] = FCLanguage
-    Data2["List_Commands"] = List_Commands
-    # Write to the data file
-    DataFile2 = os.path.join(ConfigDirectory, "RibbonDataFile2.dat")
-    with open(DataFile2, "w") as outfile:
-        json.dump(Data2, outfile, indent=4)
-    outfile.close()
-
     # Write a time stamp to preferences
     TimeStamp = datetime.now().strftime("%m-%d-%Y, %H:%M:%S")
     Parameters_Ribbon.Settings.SetStringSetting("ReloadTimeStamp", TimeStamp)

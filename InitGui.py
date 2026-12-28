@@ -62,6 +62,10 @@ def restoreRibbonStructure(LayoutName = "Default"):
     ConfigDirectory = Parameters.CONFIG_DIR
     pathLayouts = os.path.join(os.path.dirname(Parameters_Ribbon.__file__), "Resources", "Layouts")
     
+    # Clear the disabled workbenches
+    preferences = App.ParamGet("User parameter:BaseApp/Preferences/Workbenches/")
+    preferences.SetString("Disabled", "")
+    
     # Define a dict to temporaly store the new layout
     Dict = {}
 

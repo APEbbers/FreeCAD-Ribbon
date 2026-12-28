@@ -290,8 +290,9 @@ class ModernMenu(RibbonBar):
     dropdownButtons = {}
     newPanels = {}
 
-    # Create the list for the commands
+    # Create the list for the commands and workbenches
     List_Commands = []
+    List_Workbenches = []
 
     # Create the lists for the deserialized icons
     List_CommandIcons = []
@@ -556,7 +557,7 @@ class ModernMenu(RibbonBar):
                         self.ribbonStructure["ignoredWorkbenches"].append(workbench.MenuText.replace("&", ""))
         
         # Read a lighter version of the datafile used with the dialogs for icons
-        DataFile2 = os.path.join(ConfigDirectory, "RibbonDataFile2.dat")
+        DataFile2 = os.path.join(ConfigDirectory, "RibbonDataFile.dat")
         if os.path.exists(DataFile2) is True:
             Data = {}
             # read ribbon structure from JSON file
@@ -566,6 +567,7 @@ class ModernMenu(RibbonBar):
             try:
                 # Load the list of commands
                 self.List_Commands = Data["List_Commands"]
+                self.List_Workbenches = Data["List_Workbenches"]
             except:  # noqa: E722
                 if Parameters.DEBUG_MODE:
                     StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
@@ -2294,19 +2296,23 @@ class ModernMenu(RibbonBar):
                             
                             if "general" not in filename.lower():
                                 # Get the workbench name and add it to the Workbench dict
-                                WorkBenchName = filename.replace(".json", "")                            
-                                if "workbenches" in loadedDict and WorkBenchName in loadedDict["workbenches"]:
-                                    WorkbenchDict["workbenches"][WorkBenchName] = loadedDict["workbenches"][WorkBenchName]
+                                WorkBenchTitle = filename.replace(".json", "")                            
+                                if "workbenches" in loadedDict and WorkBenchTitle in loadedDict["workbenches"]:
+                                    WorkbenchDict["workbenches"][WorkBenchTitle] = loadedDict["workbenches"][WorkBenchTitle]
                                 if "customToolbars" in loadedDict:
-                                    StandardFunctions.add_keys_nested_dict(WorkbenchDict, ["customToolbars", WorkBenchName], endEmpty=True)
-                                    WorkbenchDict["customToolbars"][WorkBenchName].update(loadedDict["customToolbars"][WorkBenchName])
+                                    StandardFunctions.add_keys_nested_dict(WorkbenchDict, ["customToolbars", WorkBenchTitle], endEmpty=True)
+                                    WorkbenchDict["customToolbars"][WorkBenchTitle].update(loadedDict["customToolbars"][WorkBenchTitle])
                                 if "newPanels" in loadedDict:
-                                    StandardFunctions.add_keys_nested_dict(WorkbenchDict, ["newPanels", WorkBenchName], endEmpty=True)
-                                    WorkbenchDict["newPanels"][WorkBenchName].update(loadedDict["newPanels"][WorkBenchName])
+                                    StandardFunctions.add_keys_nested_dict(WorkbenchDict, ["newPanels", WorkBenchTitle], endEmpty=True)
+                                    WorkbenchDict["newPanels"][WorkBenchTitle].update(loadedDict["newPanels"][WorkBenchTitle])
                                 if "dropdownButtons" in loadedDict:
                                     StandardFunctions.add_keys_nested_dict(WorkbenchDict, ["dropdownButtons"], endEmpty=True)
                                     WorkbenchDict["dropdownButtons"].update(loadedDict["dropdownButtons"])
-                            if "general" in filename.lower():      
+                            if "general" in filename.lower(): 
+                                # Add the list with ignored toolbars
+                                if "ignoredWorkbenches" in loadedDict:
+                                    Standard_Functions_Ribbon.add_keys_nested_dict(GeneralDict, ["ignoredWorkbenches"], default=[])
+                                    GeneralDict["ignoredWorkbenches"] = loadedDict["ignoredWorkbenches"]    
                                 # Add the list with ignored toolbars
                                 if "ignoredToolbars" in loadedDict:
                                     Standard_Functions_Ribbon.add_keys_nested_dict(GeneralDict, ["ignoredToolbars"], default=[])
@@ -2331,15 +2337,15 @@ class ModernMenu(RibbonBar):
                                 StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
             
             # Go through all the installed workbenches
-            for WorkBenchName, Workbench in Gui.listWorkbenches().items():
-                if WorkBenchName == "NoneWorkbench":
+            for WorkBenchTitle, Workbench in Gui.listWorkbenches().items():
+                if WorkBenchTitle == "NoneWorkbench":
                     continue
                 for root, dirs, files in os.walk(LayoutDir):
                     # If the workbench is not in the layout directory, recreate its dict 
                     # with every first command of a toolbar to set to large
-                    if WorkBenchName + ".json" not in files:  # noqa: SIM102
+                    if WorkBenchTitle + ".json" not in files:  # noqa: SIM102
                         # Activate the workbench
-                        Gui.activateWorkbench(WorkBenchName)
+                        Gui.activateWorkbench(WorkBenchTitle)
                         # Get the toolbar with its command
                         ToolBarItems: dict = Workbench.getToolbarItems()
                         # Define a list for the toolbar order
@@ -2351,8 +2357,8 @@ class ModernMenu(RibbonBar):
                                 continue
                             
                             # Create the workbench dict for the order key and set the order bast on the toolbar items
-                            StandardFunctions.add_keys_nested_dict(WorkbenchDict,["workbenches",WorkBenchName, "toolbars", toolbar, "order"], endEmpty=True)
-                            WorkbenchDict["workbenches"][WorkBenchName]["toolbars"][toolbar]["order"] = commands
+                            StandardFunctions.add_keys_nested_dict(WorkbenchDict,["workbenches",WorkBenchTitle, "toolbars", toolbar, "order"], endEmpty=True)
+                            WorkbenchDict["workbenches"][WorkBenchTitle]["toolbars"][toolbar]["order"] = commands
                                                     
                             # Go through the commands
                             for command in commands:
@@ -2361,12 +2367,12 @@ class ModernMenu(RibbonBar):
                                 if command == commands[0] and toolbar != "Structure":
                                     size = FirstCommandSize
                                 # Create the workbench dict for the command and set the order bast on the toolbar items
-                                StandardFunctions.add_keys_nested_dict(WorkbenchDict, ["workbenches", WorkBenchName, "toolbars", toolbar, "commands", command, "size"], endEmpty=True)
-                                WorkbenchDict["workbenches"][WorkBenchName]["toolbars"][toolbar]["commands"][command]["size"] = size
+                                StandardFunctions.add_keys_nested_dict(WorkbenchDict, ["workbenches", WorkBenchTitle, "toolbars", toolbar, "commands", command, "size"], endEmpty=True)
+                                WorkbenchDict["workbenches"][WorkBenchTitle]["toolbars"][toolbar]["commands"][command]["size"] = size
                             # Add the toolbar to the toolbar order list
                             ToolBarOrder.append(toolbar)
                         # Write the toolbar order to the workbench dict
-                        WorkbenchDict["workbenches"][WorkBenchName]["toolbars"]["order"] = ToolBarOrder
+                        WorkbenchDict["workbenches"][WorkBenchTitle]["toolbars"]["order"] = ToolBarOrder
             
             # Update the ribbonStructure dict with the temporary WorkbenchDict
             if "workbenches" in self.ribbonStructure and "workbenches" in WorkbenchDict:
@@ -2379,6 +2385,8 @@ class ModernMenu(RibbonBar):
                 self.ribbonStructure["dropdownButtons"] = WorkbenchDict["dropdownButtons"]
             
             # Update the ribbonStructure dict with the temporary GeneralDict
+            if "ignoredWorkbenches" in self.ribbonStructure and "ignoredWorkbenches" in GeneralDict:
+                self.ribbonStructure["ignoredWorkbenches"] = GeneralDict["ignoredWorkbenches"]
             if "ignoredToolbars" in self.ribbonStructure and "ignoredToolbars" in GeneralDict:
                 self.ribbonStructure["ignoredToolbars"] = GeneralDict["ignoredToolbars"]
             if "iconOnlyToolbars" in self.ribbonStructure and "iconOnlyToolbars" in GeneralDict:
@@ -2387,6 +2395,26 @@ class ModernMenu(RibbonBar):
                 self.ribbonStructure["quickAccessCommands"] = GeneralDict["quickAccessCommands"]
             if "tabGroups" in self.ribbonStructure and "tabGroups" in GeneralDict:
                 self.ribbonStructure["tabGroups"] = GeneralDict["tabGroups"]
+                
+            # Enable or disable workbenches according to the ribbonStructure
+            #
+            # Read the preferences
+            preferences = App.ParamGet("User parameter:BaseApp/Preferences/Workbenches/")
+            disabledWB_String = ""
+            # Create a string for the preferences
+            disabledWB_List = []
+            for WorkBenchItem in self.List_Workbenches:
+                WorkBenchName = WorkBenchItem[0]
+                WorkBenchTitle = WorkBenchItem[2]
+                if WorkBenchTitle in GeneralDict["ignoredWorkbenches"]:
+                    disabledWB_List.append(WorkBenchName)
+            for WorkBenchName in disabledWB_List:
+                disabledWB_String = disabledWB_String + WorkBenchName + ","
+            if disabledWB_String.endswith(","): 
+                disabledWB_String = disabledWB_String[:-1]
+            # Update the preference
+            preferences.SetString("Disabled", disabledWB_String)
+            App.saveParameter()
             
             self.DefaultButtonStyle = DefaultSize
             
@@ -3806,11 +3834,7 @@ class ModernMenu(RibbonBar):
             if CommandName in OrderList:
                 index = OrderList.index(CommandName)
             else:
-                StandardFunctions.Mbox(
-                    translate("FreeCAD Ribbon", "The command is not present in the Ribbon Layout.\n Close the customize enviroment to update the layout file and try again."),
-                "",
-                'Warning',
-                )
+                StandardFunctions.Mbox(translate("FreeCAD Ribbon", "The command is not present in the Ribbon Layout.\n Close the customize enviroment to update the layout file and try again."), "",'Warning',)
             
             # Add the separator either let or right
             if index is not None:                
