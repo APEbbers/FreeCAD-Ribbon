@@ -6776,7 +6776,7 @@ class ModernMenu(RibbonBar):
             if not self.HelpAdress.endswith("/"):
                 self.HelpAdress = self.HelpAdress + "/"
 
-            Adress = self.HelpAdress + """06-%E2%80%90-Change-log"""
+            Adress = self.HelpAdress + """06-‐-What-is-new%3F"""
             webbrowser.open(Adress, new=2, autoraise=True)
         return
 
