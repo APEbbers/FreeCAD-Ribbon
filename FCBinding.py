@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide.QtGui import (
+from PySide6.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -58,7 +58,7 @@ from PySide.QtGui import (
     QStandardItem,
     QPalette,    
     )
-from PySide.QtWidgets import (
+from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -107,7 +107,7 @@ from PySide.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide.QtCore import (
+from PySide6.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -5482,7 +5482,10 @@ class ModernMenu(RibbonBar):
         self.ComboBox.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.ComboBox.currentTextChanged.connect(lambda: self.on_Group_Changed(self.ComboBox.currentText( )))
         if "tabGroups" in self.ribbonStructure:
-            for group in self.ribbonStructure["tabGroups"].keys():
+            List = []
+            for key in self.ribbonStructure["tabGroups"].keys(): List.append(key)
+            List.sort()
+            for group in List:
                 index = self.ComboBox.findText(group)
                 if index == -1:
                     self.ComboBox.addItem(group)

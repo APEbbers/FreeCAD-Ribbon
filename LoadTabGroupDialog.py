@@ -207,7 +207,10 @@ class LoadDialog(TabGroups_ui.Ui_Form):
             self.form.AvailableWorkbenches.addItem(ListWidgetItem_IW.clone())
             
         # load the combobox
-        for tabGroup in self.ribbonStructure["tabGroups"].keys():
+        List = []
+        for key in self.ribbonStructure["tabGroups"].keys(): List.append(key)
+        List.sort()
+        for tabGroup in List:
             if tabGroup != translate("FreeCAD Ribbon", "All"):
                 self.form.GroupSelector.addItem(tabGroup)
         self.form.GroupSelector.addItem(translate("FreeCAD Ribbon", "New"))
@@ -295,11 +298,15 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         return
     
     def on_CreateGroup_clicked(self):
+        # Get the selected workbenches and sort them ascending
         selectedItems = []
         for i in range(self.form.WorkbenchList.count()):
             selectedItems.append(self.form.WorkbenchList.item(i).data(Qt.ItemDataRole.UserRole))
+        selectedItems.sort()
         
+        # Get the ribbon
         RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        # Add the new group if there is an title
         GroupName = self.form.GroupName.text()
         if GroupName != "":
             self.ribbonStructure["tabGroups"][GroupName] = []
@@ -308,6 +315,21 @@ class LoadDialog(TabGroups_ui.Ui_Form):
                 resultDict = RibbonBar.on_AddToGroup_Clicked(workbenchName, GroupName, self.ribbonStructure)
                 if resultDict is not None:
                     self.ribbonStructure["tabGroups"][GroupName] = resultDict["tabGroups"][GroupName]
+            
+            # Update the group selector
+            Groups = []
+            for i in range(self.form.GroupSelector.count()):
+                if self.form.GroupSelector.itemText(i) != translate("FreeCAD Ribbon", "New"):
+                    Groups.append(self.form.GroupSelector.itemText(i))
+            Groups.append(GroupName)
+            Groups.sort()
+            self.form.GroupSelector.clear()
+            for Group in Groups:
+                self.form.GroupSelector.addItem(Group)
+            self.form.GroupSelector.addItem(translate("FreeCAD Ribbon", "New"))
+            self.form.GroupSelector.setCurrentText(translate("FreeCAD Ribbon", "New"))
+        
+        # if the title is forgotten, send a message
         if GroupName == "":
             StandardFunctions.Mbox(
                 translate("FreeCAD Ribbon", "Enter a name for your panel first!"),
