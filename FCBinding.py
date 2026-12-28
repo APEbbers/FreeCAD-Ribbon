@@ -9671,8 +9671,8 @@ class ModernMenu(RibbonBar):
     def CheckDataFile(self):
         Data = {}
         if self.isLoaded:
-            DataFile2 = os.path.join(ConfigDirectory, "RibbonDataFile2.dat")
-            if os.path.exists(DataFile2) is False:
+            DataFile = os.path.join(ConfigDirectory, "RibbonDataFile.dat")
+            if os.path.exists(DataFile) is False:
                 Question = translate(
                     "FreeCAD Ribbon",
                     "The first time, a data file must be generated!\n"
@@ -9681,9 +9681,9 @@ class ModernMenu(RibbonBar):
                 )
                 StandardFunctions.Mbox(text=Question, title="FreeCAD Ribbon", style=30)
                 return
-            if os.path.exists(DataFile2) is True:
+            if os.path.exists(DataFile) is True:
                 # read ribbon structure from JSON file
-                with open(DataFile2, "r") as file:
+                with open(DataFile, "r") as file:
                     Data.update(json.load(file))
                 file.close()
 
