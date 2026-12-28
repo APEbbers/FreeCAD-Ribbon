@@ -1396,16 +1396,6 @@ class ModernMenu(RibbonBar):
             toolbar.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
             toolbar.customContextMenuRequested.connect(lambda pos: self.contextMenu_Panels_ToolBars(pos))        
         
-        # Update the Gui, to show all panels        
-        Gui.updateGui()
-        # Make sure that the tooltip has the correct color settings
-        styleSheet = self.tabBar().styleSheet()
-        self.tabBar().setStyleSheet(styleSheet + """\nQToolTip {
-                    background-color: #FFFFE1;
-                    color: black;
-                    border: black solid 1px;
-                    border-radius: 2px;
-                    }""")
         # ------------------------------------------------------------------------------------------------------------------    
         
         # Load the introduction dialog the first time only           
@@ -1417,6 +1407,15 @@ class ModernMenu(RibbonBar):
             self.isLoaded = True
             # Fold the ribbon if unpinned
             self.FoldRibbon()
+        
+        # Make sure that the tooltip has the correct color settings
+        styleSheet = self.tabBar().styleSheet()
+        self.tabBar().setStyleSheet(styleSheet + """\nQToolTip {
+                    background-color: #FFFFE1;
+                    color: black;
+                    border: black solid 1px;
+                    border-radius: 2px;
+                    }""")
         return
 
     # region - Custom functions for FreeCAD
@@ -10246,90 +10245,93 @@ class EventInspector_RibbonUI_1(QObject):
                             StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
 
         if event.type() == QEvent.Type.Close:
-            # Get the main window and the ribbon
-            mw = Gui.getMainWindow()
-            RibbonBar: ModernMenu = mw.findChild(ModernMenu, "Ribbon")
-            
-            # Save that last tab
-            preferences = App.ParamGet("User parameter:BaseApp/Preferences/General")
-            preferences.SetString("LastModule", RibbonBar.currentCategory().objectName())
-                        
-            # Save the overlay state
-            OverlayParam_Top = App.ParamGet("User parameter:BaseApp/MainWindow/DockWindows/OverlayTop")
-            String = OverlayParam_Top.GetString("Widgets")
-            Parameters_Ribbon.Settings.SetStringSetting("StoredOverlayState", String)
-            App.saveParameter()  
-            App.saveParameter("System parameter")  
-            
-            # Set a timer 
-            Timer.setSingleShot(True)
-            Timer.start(1000)
-
-            # Store the states of the toolbars and panels
-            #
-            Dict = {}
-            with open(Parameters.RIBBON_STRUCTURE_JSON, "r") as file:
-                Dict.update(json.load(file))
-            
-            # Store the state of the toolbars
-            for toolbar in mw.findChildren(QToolBar):
-                toolbarName = toolbar.objectName()
-                if toolbarName == "":
-                    toolbarName = toolbar.windowTitle()
+            try:
+                # Get the main window and the ribbon
+                mw = Gui.getMainWindow()
+                RibbonBar: ModernMenu = mw.findChild(ModernMenu, "Ribbon")
                 
-                if toolbarName != "":
-                    # If not present, add a dict for the toolbar states to the ribbonstructure.json
-                    Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["ToolBarStates", toolbarName], endEmpty=True)
+                # Save that last tab
+                preferences = App.ParamGet("User parameter:BaseApp/Preferences/General")
+                preferences.SetString("LastModule", RibbonBar.currentCategory().objectName())
+                            
+                # Save the overlay state
+                OverlayParam_Top = App.ParamGet("User parameter:BaseApp/MainWindow/DockWindows/OverlayTop")
+                String = OverlayParam_Top.GetString("Widgets")
+                Parameters_Ribbon.Settings.SetStringSetting("StoredOverlayState", String)
+                App.saveParameter()  
+                App.saveParameter("System parameter")  
+                
+                # Set a timer 
+                Timer.setSingleShot(True)
+                Timer.start(1000)
+
+                # Store the states of the toolbars and panels
+                #
+                Dict = {}
+                with open(Parameters.RIBBON_STRUCTURE_JSON, "r") as file:
+                    Dict.update(json.load(file))
+                
+                # Store the state of the toolbars
+                for toolbar in mw.findChildren(QToolBar):
+                    toolbarName = toolbar.objectName()
+                    if toolbarName == "":
+                        toolbarName = toolbar.windowTitle()
                     
-                    # Get the location area of the toolbar
-                    Location = "Bottom"
-                    if mw.toolBarArea(toolbar) == Qt.ToolBarArea.LeftToolBarArea:
-                        Location = "Left"
-                    if mw.toolBarArea(toolbar) == Qt.ToolBarArea.RightToolBarArea:
-                        Location = "Right"
-                    # Update the ribbon structure
-                    Dict["ToolBarStates"][toolbarName] = [toolbar.isVisible(), Location]
-            
-            # Store the state of the statusbar
-            # If not present, add a dict for the toolbar states to the ribbonstructure.json
-            statusBar = mw.statusBar()            
-            Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["ToolBarStates", statusBar.objectName()], endEmpty=True)
-            Dict["ToolBarStates"][statusBar.objectName()] = [statusBar.isVisible(), "-"]
-            
-            # Store the state of the dockwidgets    
-            for dockWidget in mw.findChildren(QDockWidget):                                    
-                dockWidget_Name = dockWidget.objectName()
-                dockWidget_Area = mw.dockWidgetArea(dockWidget)
-                tabifiedDockWidgets = []
-                tabifiedList = []
+                    if toolbarName != "":
+                        # If not present, add a dict for the toolbar states to the ribbonstructure.json
+                        Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["ToolBarStates", toolbarName], endEmpty=True)
+                        
+                        # Get the location area of the toolbar
+                        Location = "Bottom"
+                        if mw.toolBarArea(toolbar) == Qt.ToolBarArea.LeftToolBarArea:
+                            Location = "Left"
+                        if mw.toolBarArea(toolbar) == Qt.ToolBarArea.RightToolBarArea:
+                            Location = "Right"
+                        # Update the ribbon structure
+                        Dict["ToolBarStates"][toolbarName] = [toolbar.isVisible(), Location]
                 
+                # Store the state of the statusbar
                 # If not present, add a dict for the toolbar states to the ribbonstructure.json
-                Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["PanelStates", dockWidget_Name], endEmpty=True)
+                statusBar = mw.statusBar()            
+                Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["ToolBarStates", statusBar.objectName()], endEmpty=True)
+                Dict["ToolBarStates"][statusBar.objectName()] = [statusBar.isVisible(), "-"]
                 
-                tabifiedDockWidgets = mw.tabifiedDockWidgets(dockWidget)
-                
-                for tabifiedDockWidget in tabifiedDockWidgets:
-                    tabifiedList.append(tabifiedDockWidget.objectName())
-                
-                if dockWidget_Area == Qt.DockWidgetArea.LeftDockWidgetArea:
-                    Dict["PanelStates"][dockWidget_Name] = [dockWidget.isVisible(), "Left", tabifiedList]
-                if dockWidget_Area == Qt.DockWidgetArea.RightDockWidgetArea:
-                    Dict["PanelStates"][dockWidget_Name] = [dockWidget.isVisible(), "Right", tabifiedList]
-                if dockWidget_Area == Qt.DockWidgetArea.BottomDockWidgetArea:
-                    Dict["PanelStates"][dockWidget_Name] = [dockWidget.isVisible(), "Bottom", tabifiedList]
-                if dockWidget_Area == Qt.DockWidgetArea.TopDockWidgetArea:
-                    Dict["PanelStates"][dockWidget_Name] = [dockWidget.isVisible(), "Top", tabifiedList]
+                # Store the state of the dockwidgets    
+                for dockWidget in mw.findChildren(QDockWidget):                                    
+                    dockWidget_Name = dockWidget.objectName()
+                    dockWidget_Area = mw.dockWidgetArea(dockWidget)
+                    tabifiedDockWidgets = []
+                    tabifiedList = []
+                    
+                    # If not present, add a dict for the toolbar states to the ribbonstructure.json
+                    Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["PanelStates", dockWidget_Name], endEmpty=True)
+                    
+                    tabifiedDockWidgets = mw.tabifiedDockWidgets(dockWidget)
+                    
+                    for tabifiedDockWidget in tabifiedDockWidgets:
+                        tabifiedList.append(tabifiedDockWidget.objectName())
+                    
+                    if dockWidget_Area == Qt.DockWidgetArea.LeftDockWidgetArea:
+                        Dict["PanelStates"][dockWidget_Name] = [dockWidget.isVisible(), "Left", tabifiedList]
+                    if dockWidget_Area == Qt.DockWidgetArea.RightDockWidgetArea:
+                        Dict["PanelStates"][dockWidget_Name] = [dockWidget.isVisible(), "Right", tabifiedList]
+                    if dockWidget_Area == Qt.DockWidgetArea.BottomDockWidgetArea:
+                        Dict["PanelStates"][dockWidget_Name] = [dockWidget.isVisible(), "Bottom", tabifiedList]
+                    if dockWidget_Area == Qt.DockWidgetArea.TopDockWidgetArea:
+                        Dict["PanelStates"][dockWidget_Name] = [dockWidget.isVisible(), "Top", tabifiedList]
 
-            # Store the state of the mainwindow
-            if mw.isMaximized():
-                Parameters_Ribbon.Settings.SetStringSetting("MainWindow", "Maximized")
-            else:
-                Parameters_Ribbon.Settings.SetStringSetting("MainWindow", "Normal")
-            
-            # Writing to ribbonStructure.json
-            JsonFile = Parameters.RIBBON_STRUCTURE_JSON
-            with open(JsonFile, "w") as outfile:
-                json.dump(Dict, outfile, indent=4)                
+                # Store the state of the mainwindow
+                if mw.isMaximized():
+                    Parameters_Ribbon.Settings.SetStringSetting("MainWindow", "Maximized")
+                else:
+                    Parameters_Ribbon.Settings.SetStringSetting("MainWindow", "Normal")
+                
+                # Writing to ribbonStructure.json
+                JsonFile = Parameters.RIBBON_STRUCTURE_JSON
+                with open(JsonFile, "w") as outfile:
+                    json.dump(Dict, outfile, indent=4)       
+            except Exception:
+                pass         
           
         if event.type() == QEvent.Type.ApplicationActivated:
             mw = Gui.getMainWindow()

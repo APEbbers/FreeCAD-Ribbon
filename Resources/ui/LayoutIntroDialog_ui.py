@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'LayoutIntroDialogupQpMP.ui'
+## Form generated from reading UI file 'LayoutIntroDialogQlJYnG.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -105,8 +105,8 @@ class Ui_Form(object):
     def retranslateUi(self, Form):
         Form.setWindowTitle(QCoreApplication.translate("Form", u"Form", None))
         self.Message.setText(QCoreApplication.translate("Form", u"With this update, new predefined layouts are introduced. \n"
-"Select one of the 4 layouts below or keep your current layout. \n"
-"Your current layout will also be saved  as a user layout named \"User layout #1\".", None))
+"Select one of the four layouts below or keep your current layout. \n"
+"Your current layout will also be saved  as a user layout named \"User Layout #1\".", None))
         self.Layout_1.setText(QCoreApplication.translate("Form", u"Default", None))
         self.Layout_2.setText(QCoreApplication.translate("Form", u"Large and medium buttons", None))
         self.Layout_3.setText(QCoreApplication.translate("Form", u"Only small buttons", None))

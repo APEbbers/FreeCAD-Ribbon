@@ -43,6 +43,7 @@ import subprocess
 import Standard_Functions_Ribbon as StandardFunctions
 from Parameters_Ribbon import Parameters, Settings
 import FCBinding
+import CacheFunctions
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
@@ -87,6 +88,9 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
         else:
             self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
         self.form.setFocus(Qt.FocusReason.PopupFocusReason)
+        
+        # Set the window title
+        self.form.setWindowTitle(translate("FreeCAD Ribbon", "Choose a layout"))
 
         # Get the style from the main window and use it for this form
         palette = mw.palette()
@@ -186,22 +190,26 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
         mw = Gui.getMainWindow()
         RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
         
+        # Write a setting to disable this log for the next time
+        Settings.SetBoolSetting("LayoutIntro", False)
+        
         # Save the currentLayout
         if self.form.CurrentLayout.isChecked() is False:
             RibbonBar.AddUserLayout(translate("FreeCAD Ribbon", "User Layout #1"))
         
         if self.form.Layout_1.isChecked():
+            CacheFunctions.CheckDataFileVersion(False)
             RibbonBar.handleLayoutMenuAction("Default")
         if self.form.Layout_2.isChecked():
+            CacheFunctions.CheckDataFileVersion(False)
             RibbonBar.handleLayoutMenuAction("LargeAndMedium")
         if self.form.Layout_2.isChecked():
+            CacheFunctions.CheckDataFileVersion(False)
             RibbonBar.handleLayoutMenuAction("AllSmall")
         if self.form.Layout_2.isChecked():
+            CacheFunctions.CheckDataFileVersion(False)
             RibbonBar.handleLayoutMenuAction("AllMedium")
-        
-        # Write a setting to disable this log for the next time
-        Settings.SetBoolSetting("LayoutIntro", False)
-        
+                
         self.form.close()
         return
 

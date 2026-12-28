@@ -42,8 +42,8 @@
      </property>
      <property name="text">
       <string>With this update, new predefined layouts are introduced. 
-Select one of the 4 layouts below or keep your current layout. 
-Your current layout will also be saved  as a user layout named &quot;User layout #1&quot;.</string>
+Select one of the four layouts below or keep your current layout. 
+Your current layout will also be saved  as a user layout named &quot;User Layout #1&quot;.</string>
      </property>
      <property name="wordWrap">
       <bool>true</bool>

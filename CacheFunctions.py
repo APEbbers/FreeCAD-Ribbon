@@ -918,7 +918,7 @@ def DownLoadIcons():
         file.write(file_content)
 
         
-def CheckDataFileVersion():
+def CheckDataFileVersion(Restart = True):
     DataFileIsUpToDate = True
     
     # Check if there is a datafile. if not, ask the user to create one.
@@ -931,7 +931,8 @@ def CheckDataFileVersion():
         )
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
-            DataFileIsUpToDate = CreateCache(RestartFreeCAD=True)
+            DataFileIsUpToDate = CreateCache(RestartFreeCAD=Restart)
+            return True
         else:
             return DataFileIsUpToDate
 
@@ -961,7 +962,8 @@ def CheckDataFileVersion():
 
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
-            DataFileIsUpToDate = CreateCache(RestartFreeCAD=True)
+            DataFileIsUpToDate = CreateCache(RestartFreeCAD=Restart)
+            return False
     if DataUpdateNeeded is False:
         return True
 
@@ -986,7 +988,8 @@ def CheckDataFileVersion():
                 Question, "FreeCAD Ribbon", 1, "Question"
             )
             if Answer == "yes":
-                DataFileIsUpToDate = CreateCache(RestartFreeCAD=True)
+                DataFileIsUpToDate = CreateCache(RestartFreeCAD=Restart)
+                return False
         else:
             return True
                  
@@ -1009,8 +1012,8 @@ def CheckDataFileVersion():
         )
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
-            DataFileIsUpToDate = CreateCache()
-            return True
+            DataFileIsUpToDate = CreateCache(RestartFreeCAD=Restart)
+            return False
     else:
         return True
     
