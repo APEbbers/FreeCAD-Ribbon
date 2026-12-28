@@ -84,7 +84,7 @@ ReproAdress: str = ""
 IsChanged = False
 
 # Set the data file version. Triggeres an question if an update is needed
-DataFileVersion = "1.5"
+DataFileVersion = "1.6"
 
 ribbonStructure = {}
 

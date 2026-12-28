@@ -171,7 +171,6 @@ def restoreRibbonStructure(LayoutName = "Default"):
         json.dump(Dict, outfile, indent=4)
     return True
 
-
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
 pathIcons = Parameters.ICON_LOCATION
