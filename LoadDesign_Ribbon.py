@@ -5132,20 +5132,10 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         
         JsonOrderList = []
         try:
-            if (
-                len(
-                    self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName][
-                        "toolbars"
-                    ]["order"]
-                )
-                > 0
-            ):
-                JsonOrderList = self.Dict_RibbonCommandPanel["workbenches"][
-                    WorkBenchName
-                ]["toolbars"]["order"]
+            if (len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]["order"])> 0):
+                JsonOrderList = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]["order"]
         except Exception:
             JsonOrderList = PanelList_RD
-        JsonOrderList = PanelList_RD
 
         def SortList(toolbar):
             if toolbar == "":
