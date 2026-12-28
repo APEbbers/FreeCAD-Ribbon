@@ -2406,7 +2406,7 @@ class ModernMenu(RibbonBar):
             for WorkBenchItem in self.List_Workbenches:
                 WorkBenchName = WorkBenchItem[0]
                 WorkBenchTitle = WorkBenchItem[2]
-                if WorkBenchTitle in GeneralDict["ignoredWorkbenches"]:
+                if WorkBenchTitle in GeneralDict["ignoredWorkbenches"] or WorkBenchName in GeneralDict["ignoredWorkbenches"]:
                     disabledWB_List.append(WorkBenchName)
             for WorkBenchName in disabledWB_List:
                 disabledWB_String = disabledWB_String + WorkBenchName + ","
