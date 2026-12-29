@@ -6427,15 +6427,17 @@ class ModernMenu(RibbonBar):
         # If there is already a form, return
         if mw.findChild(QDockWidget, "RibbonSettings") is not None:
             return
-        if len(mw.findChildren(object, "SettingsDialog")) > 0:
-            return
 
         with QScopedCursorOverride():   
             # Get the form
-            Dialog = LoadSettings_Ribbon.LoadDialog(mw)
+            Dialog = None
+            if len(mw.findChildren(object, "SettingsDialog")) == 0:
+                Dialog = LoadSettings_Ribbon.LoadDialog(mw).form
+            if len(mw.findChildren(object, "SettingsDialog")) > 0:
+                Dialog = mw.findChildren(object, "SettingsDialog")[0]
             if Parameters.DOCKED_DIALOGS is False:
                 # Show the form
-                Dialog.form.show()
+                Dialog.show()
             else:
                 RibbonLayoutDock = QDockWidget(mw)
                 # set the name of the object and the window title
@@ -6454,16 +6456,16 @@ class ModernMenu(RibbonBar):
         return
     
     # Function for loading the settings menu
-    def loadTabGroupDialog(self):
-        if len(mw.findChildren(object, "TabGroupDialog")) > 0:
-            return
-        
+    def loadTabGroupDialog(self):        
         with QScopedCursorOverride():   
             # Get the form
-            self.TabGroupDialog = LoadTabGroupDialog.LoadDialog(mw)      
+            if len(mw.findChildren(object, "TabGroupDialog")) == 0:
+                self.TabGroupDialog = LoadTabGroupDialog.LoadDialog(mw).form
+            if len(mw.findChildren(object, "TabGroupDialog")) > 0:
+                self.TabGroupDialog = mw.findChildren(object, "TabGroupDialog")[0]
             if Parameters.DOCKED_DIALOGS is False:
                 # Show the form
-                self.TabGroupDialog.form.show()
+                self.TabGroupDialog.show()
             else:
                 RibbonLayoutDock = QDockWidget(mw)
                 # set the name of the object and the window title
@@ -6759,11 +6761,12 @@ class ModernMenu(RibbonBar):
 
     # region - Control functions
     def on_AboutButton_clicked(self):
+        if len(mw.findChildren(object, "LicenseForm")) == 0:
+            Dialog = LoadLicenseForm_Ribbon.LoadDialog(mw)
+            Dialog.form.show()
         if len(mw.findChildren(object, "LicenseForm")) > 0:
-            return
-        
-        Dialog = LoadLicenseForm_Ribbon.LoadDialog(mw)
-        Dialog.form.show()
+            Dialog = mw.findChildren(object, "LicenseForm")[0]
+            Dialog.show()
         return
 
     def on_Help_clicked(self):
