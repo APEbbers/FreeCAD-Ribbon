@@ -42,6 +42,7 @@ Please note that the road map is a live document that can change over time.
   * [Create a dropdown button](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/Develop/Resources/Videos/Create%20dropdown%20button%20-%201.webm)
   * [Re-order tabs](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/Develop/Resources/Videos/Re-order%20tabs%20-1.webm)
   * [Tab groups](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/Develop/Resources/Videos/TabGroups%20-%201.webm)
+  * [Macro buttons](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/Develop/Resources/Videos/Macro%20button%20-%201.webm)
 
 ## Installation
 
