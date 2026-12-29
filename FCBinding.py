@@ -168,6 +168,7 @@ import platform
 from datetime import datetime
 import shutil
 import time
+from matplotlib.colors import to_rgba, to_rgb
 
 # import Ribbon. This contains the ribbon commands for FreeCAD
 import RibbonUI
@@ -4177,6 +4178,10 @@ class ModernMenu(RibbonBar):
         if self.CustomizeEnabled is True:
             if self.dragIndicator_QuickAccess is None:
                 self.dragIndicator_QuickAccess = DragTargetIndicator(orientation="right")
+                
+            color = tuple(int(StyleMapping_Ribbon.ReturnStyleItem("FontColor").replace("#", "")[i:i+2], 16)  for i in (0, 2, 4))
+            for i in range(self.tabBar().count()):
+                self.tabBar().setTabTextColor(i, QColor.fromRgb(color[0], color[1], color[2]))
             
             # Get the widget from the source
             widget = event.source()                          
@@ -4249,9 +4254,13 @@ class ModernMenu(RibbonBar):
                     # If the cursor is between the left x coordinate and right x coordinate of the tab,
                     # Move the tab to the new index
                     if point.x() > TL.x() and point.x() < TR.x():
-                        self.tabBar().moveTab(self._currentTabIndex, index)
-                        self.tabBar().setTabTextColor(index, StyleMapping_Ribbon.ReturnStyleItem("FontColor"))
+                        self.tabBar().moveTab(self._currentTabIndex, index)                        
                         break
+                self.tabBar().setStyleSheet(
+                    "QTabBar::tab {color: "
+                    + StyleMapping_Ribbon.ReturnStyleItem("FontColor")
+                    + ";}"
+                )
                 
              # If you drag and drop a new command, you actually dragging the complete QListWidget
             if type(widget) is QListWidget:
@@ -4408,6 +4417,9 @@ class ModernMenu(RibbonBar):
         if type(widget) is RibbonNormalCategory:
             self.SuspendBuildPanels = False
             self.buildPanels(self.workBenchDict)
+            color = tuple(int(StyleMapping_Ribbon.ReturnStyleItem("FontColor").replace("#", "")[i:i+2], 16)  for i in (0, 2, 4))
+            for i in range(self.tabBar().count()):
+                self.tabBar().setTabTextColor(i, QColor.fromRgb(color[0], color[1], color[2]))
             return
         
         # Define a parent
@@ -10144,6 +10156,12 @@ class EventInspector_Patch_1(QObject):
                     
                     if RibbonBar.dropPanelName != "":
                         RibbonBar.dropEvent(widget=self.widget)
+                    RibbonBar.tabBar().setStyleSheet(
+                        "QTabBar::tab {color: "
+                        + StyleMapping_Ribbon.ReturnStyleItem("FontColor")
+                        + ";}"
+                    )
+                    
                     self.widget = None
                     self.pos = None
                     return QObject.eventFilter(self, obj, event)
@@ -10151,13 +10169,19 @@ class EventInspector_Patch_1(QObject):
                 # Store the dragged widget
                 if event.type() == QEvent.Type.DragEnter:
                     if self.dragEntered is False and self.widget is None:
-                            if Parameters.DEBUG_MODE:
-                                StandardFunctions.Print("Wayland patch: drag entered", "Log")
-                            self.dragEntered = True
-                            self.widget = event.source()
-                            # self.widget = self.widget.parent()
-                            self.pos= event.source().pos()
-                            event.accept()                        
+                        if Parameters.DEBUG_MODE:
+                            StandardFunctions.Print("Wayland patch: drag entered", "Log")
+                        self.dragEntered = True
+                        self.widget = event.source()
+                        # self.widget = self.widget.parent()
+                        self.pos= event.source().pos()
+                        RibbonBar.tabBar().setStyleSheet(
+                            "QTabBar::tab {color: "
+                            + StyleMapping_Ribbon.ReturnStyleItem("FontColor")
+                            + ";}"
+                        )
+
+                        event.accept()                        
                     return QObject.eventFilter(self, obj, event)
         except Exception:  # noqa: BLE001
             if Parameters.DEBUG_MODE:

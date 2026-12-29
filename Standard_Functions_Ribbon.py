@@ -392,6 +392,14 @@ def ColorConvertor(ColorRGB: [], Alpha: float = 1, Hex=False, KeepHexAlpha=True)
 
     return result
 
+def hex_to_rgb(hexa):
+    if hexa.startswith("#"): hexa = hexa.replace("#", "")
+    
+    return tuple(int(hexa[i:i+2], 16)  for i in (0, 2, 4))
+
+def rgb_to_hex(rgb):
+    return '%02x%02x%02x' % rgb
+
 
 def OpenFile(FileName: str):
     """
