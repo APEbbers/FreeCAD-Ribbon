@@ -3080,16 +3080,17 @@ class ModernMenu(RibbonBar):
                             if CommandItem[0] == control.objectName():
                                 CommandWB = CommandItem[3]
                         
-                        if self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]["IsGlobal"] is False:
-                            StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", workbenchName, title], default=[])
-                            cmdList = []
-                            cmdList.append([control.objectName(), CommandWB])
-                            self.workBenchDict["newPanels"][workbenchName][title] = cmdList
-                        if self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]["IsGlobal"] is True:
-                            StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", title], default=[])
-                            cmdList = []
-                            cmdList.append([control.objectName(), CommandWB])
-                            self.workBenchDict["newPanels"]["Global"][title] = cmdList
+                        if objPanel.objectName() in self.workBenchDict["workbenches"][workbenchName]["toolbars"]:
+                            if self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]["IsGlobal"] is False:
+                                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", workbenchName, title], default=[])
+                                cmdList = []
+                                cmdList.append([control.objectName(), CommandWB])
+                                self.workBenchDict["newPanels"][workbenchName][title] = cmdList
+                            if self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]["IsGlobal"] is True:
+                                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", title], default=[])
+                                cmdList = []
+                                cmdList.append([control.objectName(), CommandWB])
+                                self.workBenchDict["newPanels"]["Global"][title] = cmdList
   
             # hide the enable checkboxes and hide the panel if it is unchecked
             titleLayout: QHBoxLayout = objPanel._titleLayout
