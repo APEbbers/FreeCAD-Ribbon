@@ -40,6 +40,8 @@ Please note that the road map is a live document that can change over time.
   * [Customize the quick access toolbar](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/Develop/Resources/Videos/Customise%20quick%20toolbar%20-%201.webm)
   * [Combine panels](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/Develop/Resources/Videos/Combine%20panels%20-%201.webm)
   * [Create a dropdown button](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/Develop/Resources/Videos/Create%20dropdown%20button%20-%201.webm)
+  * [Re-order tabs](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/Develop/Resources/Videos/Re-order%20tabs%20-1.webm)
+  * [Tab groups](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/Develop/Resources/Videos/TabGroups%20-%201.webm)
 
 ## Installation
 
