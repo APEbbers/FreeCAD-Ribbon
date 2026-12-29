@@ -555,6 +555,7 @@
             "FemWorkbench"
         ],
         "Manufacturing": [
+            "CAMWorkbench",
             "PartWorkbench",
             "PartDesignWorkbench",
             "RobotWorkbench",
