@@ -3065,6 +3065,31 @@ class ModernMenu(RibbonBar):
                     if Parameters.DEBUG_MODE:
                         e = traceback.format_exc()
                         StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
+            
+            # If it is a newPanel make sure it is stored in the workbenchDict. 
+            # It should already present, but for some reason the dict can be reset before Ok is clicked
+            if objPanel.objectName().endswith("_newPanel"):
+                # Get the panel name and the gridlayout
+                panelName = objPanel.objectName()
+                gridLayout: QGridLayout = objPanel._actionsLayout
+                for n in range(gridLayout.count()):
+                    control = gridLayout.itemAt(n).widget().findChild(CustomControls)
+                    if control is not None:
+                        CommandWB = ""
+                        for CommandItem in self.List_Commands:
+                            if CommandItem[0] == control.objectName():
+                                CommandWB = CommandItem[3]
+                        
+                        if self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]["IsGlobal"] is False:
+                            StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", workbenchName, title], default=[])
+                            cmdList = []
+                            cmdList.append([control.objectName(), CommandWB])
+                            self.workBenchDict["newPanels"][workbenchName][title] = cmdList
+                        if self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]["IsGlobal"] is True:
+                            StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", title], default=[])
+                            cmdList = []
+                            cmdList.append([control.objectName(), CommandWB])
+                            self.workBenchDict["newPanels"]["Global"][title] = cmdList
   
             # hide the enable checkboxes and hide the panel if it is unchecked
             titleLayout: QHBoxLayout = objPanel._titleLayout
@@ -3139,6 +3164,7 @@ class ModernMenu(RibbonBar):
             # If it is not a new panel, add the current panel to temporary panel dict
             if IsNewPanel is False:
                 dictPanels[title] = objPanel
+                                            
         self.currentCategory().panels().update(dictPanels)
         
         # Set the buttonstate back as it was
@@ -4496,7 +4522,7 @@ class ModernMenu(RibbonBar):
                             workbenchName = self.currentCategory().objectName()
                             
                             # Get the order list, if there isn't one, create it
-                            StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "toolbars", panel.objectName(), ], endEmpty=True)
+                            StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["workbenches", workbenchName, "toolbars", panel.objectName()], endEmpty=True)
                             OrderList = []            
                             if panel.objectName() in self.workBenchDict["workbenches"][workbenchName]["toolbars"]:
                                 if "order" in self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()]:
@@ -4575,7 +4601,7 @@ class ModernMenu(RibbonBar):
                                         self.workBenchDict["workbenches"][workbenchName_2]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["size"] = Size
                                         self.workBenchDict["workbenches"][workbenchName_2]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["text"] = MenuText
                                         self.workBenchDict["workbenches"][workbenchName_2]["toolbars"][panel.objectName()]["commands"][ExtraCommand]["icon"] = ""
-            
+
                                 # Update the other tabs
                                 for CategoryName, Category in self.categories().items():
                                     if Category.objectName() in self.isWbLoaded and len(Category.panels().keys()) > 0 and title in Category.panels().keys() and Category.title() != self.currentCategory().title():
@@ -4593,12 +4619,13 @@ class ModernMenu(RibbonBar):
                                 # Clear the variables                                                                                                
                                 self.dropPanelName = ""
                                 if self.dropPanel is not None:
-                                    self.dropPanel.close()        
+                                    self.dropPanel.close()              
+                                return     
 
-                except Exception as e:
-                # if Parameters.DEBUG_MODE:
-                    StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
-                    return
+                except Exception:
+                    if Parameters.DEBUG_MODE:
+                        StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
+                        return
             
             # Add buttons to the quickaccess toolbar
             if self .quickAccessToolBar().underMouse() is True:
@@ -4923,7 +4950,7 @@ class ModernMenu(RibbonBar):
                 if Parameters.DEBUG_MODE:
                     StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                     return
-                           
+                                           
         if event is not None:
             event.accept()
         return True
@@ -5153,7 +5180,7 @@ class ModernMenu(RibbonBar):
         # hide normal toolbars
         self.hideClassicToolbars()
         
-        # Update any toolbar name
+        # # Update any toolbar name
         self.UpdateToolBar_Keys(workbenchName)
         
         if self.CustomizeEnabled and self.SuspendBuildPanels is False:
@@ -8378,7 +8405,7 @@ class ModernMenu(RibbonBar):
                             buttonSize = Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][CommandName]["size"]
                         except Exception:
                             if Parameters.DEBUG_MODE is True:
-                                StandardFunctions.Print(f"Ribbon UI: an error occured with {workbenchName}:\n{traceback.format_exc()}")
+                                StandardFunctions.Print(f"Ribbon UI: an error occured with {workbenchName}:\n{traceback.format_exc()}", "Warning")
                             pass
                                                 
                         # If a layout is set with a different default size, adjust the button size
@@ -9782,7 +9809,7 @@ class ModernMenu(RibbonBar):
                                 tempList.append(item)
                                 
             StandardFunctions.add_keys_nested_dict(tempDict, ["workbenches", WorkBenchName, "Enabled"], endEmpty=True)
-            if "Enabled" in Dict["workbenches"][WorkBenchName]:
+            if WorkBenchName in Dict["workbenches"] and "Enabled" in Dict["workbenches"][WorkBenchName]:
                 tempDict["workbenches"][WorkBenchName]["Enabled"] = Dict["workbenches"][WorkBenchName]["Enabled"]
             else:
                 tempDict["workbenches"][WorkBenchName]["Enabled"] = True
