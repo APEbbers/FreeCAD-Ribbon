@@ -2940,7 +2940,7 @@ class ModernMenu(RibbonBar):
                 # Set the checkbox enabled
                 if tabData in self.ribbonStructure["workbenches"]:  # noqa: SIM102
                     # If enabled is present, set the checkbox accordingly
-                    if "Enabled" in self.ribbonStructure["workbenches"][tabData]:  # noqa: SIM102
+                    if "Enabled" in self.ribbonStructure["workbenches"][tabData] and type(self.ribbonStructure["workbenches"][tabData]["Enabled"]) is bool:  # noqa: SIM102
                         self.tabBar().setTabEnabled(i, self.ribbonStructure["workbenches"][tabData]["Enabled"])
                         if not self.tabBar().isTabEnabled(i):
                             # Change the text color
@@ -4075,24 +4075,20 @@ class ModernMenu(RibbonBar):
         Action.setCheckable(True)
         Action.setChecked(True)
         Action.setObjectName("Show_" + workbenchText + "_tab")
-        
-        # Set the checkstate
-        for i in range(self.tabBar().count()):
-            tabData = self.tabBar().tabData(i)
-                        
-            # Set the checkbox enabled based on the entry in workbenches
-            if "workbenches" in Dict and tabData in Dict["workbenches"] and tabData == WorkbenchName:  # noqa: SIM102
-                # If enabled is present, set the checkbox accordingly
-                if "Enabled" in Dict["workbenches"][tabData]:  # noqa: SIM102
-                    # if type(Dict["workbenches"][tabData]["Enabled"]) is bool:
-                    Action.setChecked(bool(Dict["workbenches"][tabData]["Enabled"]))
-                # If enabled is not present, set the checkbox checked by default
-                if "Enabled" not in Dict["workbenches"][tabData]:  # noqa: SIM102
-                    # Add the command if they don't exist
-                    Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["workbenches", WorkbenchName, "Enabled"], True)
-                    # Write the state to the dict
-                    Dict["workbenches"][tabData]["Enabled"] = True
-                    Action.setChecked(True)
+
+        # Set the checkbox enabled based on the entry in workbenches
+        if "workbenches" in Dict and WorkbenchName in Dict["workbenches"]:  # noqa: SIM102
+            # If enabled is present, set the checkbox accordingly
+            if "Enabled" in Dict["workbenches"][WorkbenchName]:  # noqa: SIM102
+                # if type(Dict["workbenches"][tabData]["Enabled"]) is bool:
+                Action.setChecked(bool(Dict["workbenches"][WorkbenchName]["Enabled"]))
+            # If enabled is not present, set the checkbox checked by default
+            if "Enabled" not in Dict["workbenches"][WorkbenchName]:  # noqa: SIM102
+                # Add the command if they don't exist
+                Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["workbenches", WorkbenchName, "Enabled"], True)
+                # Write the state to the dict
+                Dict["workbenches"][WorkbenchName]["Enabled"] = True
+                Action.setChecked(True)
                      
         # # Connect the action
         Action.toggled.connect(lambda e: self.HandleTab(WorkbenchName, e))   
@@ -4116,12 +4112,11 @@ class ModernMenu(RibbonBar):
                 if not self.tabBar().isTabEnabled(i):
                     # Change the text color
                     self.tabBar().setStyleSheet(
-                        """QTabBar::tab:disabled {color: """
+                        "QTabBar::tab:disabled {color: "
                         + mw.palette().color(mw.palette().ColorGroup.Disabled, mw.palette().ColorRole.Text).name()
-                        + """;}"""
-                        """QTabBar::tab:enabled {color: """
+                        + ";}QTabBar::tab:enabled {color: "
                         + StyleMapping_Ribbon.ReturnStyleItem("FontColor")
-                        + """;}"""
+                        + ";}"
                     )
                     if not self.CustomizeEnabled:
                         # Make sure to set the tab hidden
