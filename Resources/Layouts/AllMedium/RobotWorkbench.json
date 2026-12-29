@@ -67,7 +67,8 @@
                             "size": "medium",
                             "text": ""
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Structure": {
                     "commands": {
@@ -98,7 +99,8 @@
                         "Std_Group",
                         "Std_LinkActions",
                         "Std_VarSet"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -134,7 +136,8 @@
                         "Std_BoxElementSelection",
                         "Std_BoxSelection",
                         "Std_WhatsThis"
-                    ]
+                    ],
+                    "IsGlobal": true
                 }
             },
             "Enabled": true

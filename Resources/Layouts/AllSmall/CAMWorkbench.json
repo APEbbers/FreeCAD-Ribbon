@@ -31,7 +31,8 @@
                             "size": "small"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Tool Commands": {
                     "order": [
@@ -77,7 +78,8 @@
                             "text": ""
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "New Operations": {
                     "order": [
@@ -139,7 +141,8 @@
                             "text": ""
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Path Modification": {
                     "order": [
@@ -169,7 +172,8 @@
                             "text": ""
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Individual Views": {
                     "order": [
@@ -217,7 +221,8 @@
                             "text": "",
                             "icon": "view-left"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Structure": {
                     "commands": {
@@ -249,7 +254,8 @@
                         "Std_LinkActions",
                         "Std_VarSet"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -286,7 +292,8 @@
                         "Std_BoxSelection",
                         "Std_WhatsThis"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": true
                 },
                 "order": [
                     "Structure",

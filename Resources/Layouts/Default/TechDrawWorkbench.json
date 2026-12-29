@@ -37,7 +37,8 @@
                             "icon": "actions/TechDraw_PrintAll"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "TechDraw Views": {
                     "order": [
@@ -90,7 +91,8 @@
                             "size": "small"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "TechDraw Stacking": {
                     "order": [
@@ -103,7 +105,8 @@
                             "icon": ""
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "TechDraw Dimensions": {
                     "order": [
@@ -116,7 +119,8 @@
                             "text": "",
                             "icon": ""
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "TechDraw Attributes": {
                     "order": [
@@ -159,7 +163,8 @@
                             "icon": "TechDraw_ExtensionCustomizeFormat"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "TechDraw Centerlines": {
                     "order": [
@@ -201,7 +206,8 @@
                             "icon": ""
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "TechDraw Extend Dimensions": {
                     "order": [
@@ -213,7 +219,8 @@
                             "text": "",
                             "icon": ""
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "TechDraw File Access": {
                     "order": [
@@ -234,7 +241,8 @@
                         }
                     },
                     "title": "Export",
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "TechDraw Decoration": {
                     "order": [
@@ -260,7 +268,8 @@
                         }
                     },
                     "Enabled": true,
-                    "title": "Hatch"
+                    "title": "Hatch",
+                    "IsGlobal": false
                 },
                 "TechDraw Annotation": {
                     "order": [
@@ -322,7 +331,8 @@
                             "text": ""
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Individual Views": {
                     "order": [
@@ -370,7 +380,8 @@
                             "text": "",
                             "icon": "view-left"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Structure": {
                     "commands": {
@@ -402,7 +413,8 @@
                         "Std_LinkActions",
                         "Std_VarSet"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -439,7 +451,8 @@
                         "Std_BoxSelection",
                         "Std_WhatsThis"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": true
                 },
                 "Dimensions_custom": {
                     "commands": {
@@ -487,7 +500,8 @@
                         "TechDraw_AxoLengthDimension",
                         "TechDraw_ExtensionIncreaseDecreaseGroup"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Views_custom": {
                     "commands": {
@@ -548,7 +562,8 @@
                         "TechDraw_ClipGroup",
                         "TechDraw_StackGroup"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "order": [
                     "Structure",

@@ -104,7 +104,8 @@
                         "Working Planes_ddb",
                         "Draft_ToggleGrid"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Draft Snap": {
                     "commands": {
@@ -191,7 +192,8 @@
                         "Draft_Snap_Dimensions",
                         "Draft_ToggleGrid"
                     ],
-                    "Enabled": false
+                    "Enabled": false,
+                    "IsGlobal": false
                 },
                 "3D/BIM Tools": {
                     "commands": {
@@ -322,7 +324,8 @@
                         "Arch_Equipment"
                     ],
                     "Enabled": true,
-                    "title": "Building Tools"
+                    "title": "Building Tools",
+                    "IsGlobal": false
                 },
                 "Annotation Tools": {
                     "commands": {
@@ -409,7 +412,8 @@
                         "BIM_TDPage"
                     ],
                     "title": "Annotation Tools",
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "General Tools": {
                     "commands": {
@@ -461,7 +465,8 @@
                         "BIM_CloneTools"
                     ],
                     "title": "General Tools",
-                    "Enabled": false
+                    "Enabled": false,
+                    "IsGlobal": false
                 },
                 "2D Tools": {
                     "commands": {
@@ -517,7 +522,8 @@
                         "Draft_Edit",
                         "BIM_Trimex"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Object Tools": {
                     "commands": {
@@ -544,7 +550,8 @@
                         "Arch_Add",
                         "Arch_Remove"
                     ],
-                    "Enabled": false
+                    "Enabled": false,
+                    "IsGlobal": false
                 },
                 "3D Tools": {
                     "commands": {
@@ -606,7 +613,8 @@
                         "BIM_ArrayTools",
                         "BIM_ExtrudeTools"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Manage Tools": {
                     "commands": {
@@ -682,7 +690,8 @@
                         "BIM_ReportTools",
                         "Draft_AnnotationStyleEditor"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Individual Views": {
                     "order": [
@@ -730,7 +739,8 @@
                             "text": "",
                             "icon": "view-left"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Structure": {
                     "order": [
@@ -766,7 +776,8 @@
                             "text": ""
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -803,7 +814,8 @@
                         "Std_BoxSelection",
                         "Std_WhatsThis"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": true
                 },
                 "Object Tools_custom": {
                     "commands": {
@@ -884,7 +896,8 @@
                         "Draft_Upgrade",
                         "Draft_Downgrade"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "order": [
                     "Structure",

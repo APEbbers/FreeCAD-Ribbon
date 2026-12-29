@@ -3072,6 +3072,7 @@ class ModernMenu(RibbonBar):
                 # Get the panel name and the gridlayout
                 panelName = objPanel.objectName()
                 gridLayout: QGridLayout = objPanel._actionsLayout
+                cmdList = []                
                 for n in range(gridLayout.count()):
                     control = gridLayout.itemAt(n).widget().findChild(CustomControls)
                     if control is not None:
@@ -3079,18 +3080,17 @@ class ModernMenu(RibbonBar):
                         for CommandItem in self.List_Commands:
                             if CommandItem[0] == control.objectName():
                                 CommandWB = CommandItem[3]
-                        
-                        if objPanel.objectName() in self.workBenchDict["workbenches"][workbenchName]["toolbars"]:
-                            if self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]["IsGlobal"] is False:
-                                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", workbenchName, title], default=[])
-                                cmdList = []
                                 cmdList.append([control.objectName(), CommandWB])
-                                self.workBenchDict["newPanels"][workbenchName][title] = cmdList
-                            if self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]["IsGlobal"] is True:
-                                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", title], default=[])
-                                cmdList = []
-                                cmdList.append([control.objectName(), CommandWB])
-                                self.workBenchDict["newPanels"]["Global"][title] = cmdList
+
+                if ("IsGlobal" not in self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]
+                    or ("IsGlobal" in self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()] 
+                    and self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]["IsGlobal"] is False)
+                ):
+                    StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", workbenchName, objPanel.objectName()], default=[])
+                    self.workBenchDict["newPanels"][workbenchName][title] = cmdList
+                if "IsGlobal" in self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()] and self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]["IsGlobal"] is True:
+                    StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["newPanels", "Global", objPanel.objectName()], default=[])
+                    self.workBenchDict["newPanels"]["Global"][title] = cmdList
   
             # hide the enable checkboxes and hide the panel if it is unchecked
             titleLayout: QHBoxLayout = objPanel._titleLayout
@@ -9916,11 +9916,19 @@ class ModernMenu(RibbonBar):
                             # check if the toolbar is global
                             if item == "IsGlobal":
                                 StandardFunctions.add_keys_nested_dict(workbenchDict, ["workbenches", WorkBenchName, "toolbars", ToolBar, "IsGlobal"], endEmpty=True)
-                                workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["IsGlobal"] = Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["IsGlobal"]
+                                List = ["Individual views", "View", "Views - Ribbon_newPanel", "Tools_newPanel"]
+                                if ToolBar not in List:
+                                    workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["IsGlobal"] = Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["IsGlobal"]
+                                if ToolBar in List:
+                                    workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["IsGlobal"] = True
                         if "IsGlobal" not in Dict["workbenches"][WorkBenchName]["toolbars"][ToolBar].keys():
+                            List = ["Individual views", "View", "Views - Ribbon_newPanel","Tools_newPanel"]
                             StandardFunctions.add_keys_nested_dict(workbenchDict, ["workbenches", WorkBenchName, "toolbars", ToolBar, "IsGlobal"], endEmpty=True)
-                            workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["IsGlobal"] = bool(False)
-                
+                            if ToolBar not in List:
+                                workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["IsGlobal"] = bool(False)
+                            if ToolBar in List:
+                                workbenchDict["workbenches"][WorkBenchName]["toolbars"][ToolBar]["IsGlobal"] = bool(False)
+                                            
             if "workbenches" in Dict and WorkBenchName in Dict["workbenches"]:
                 StandardFunctions.add_keys_nested_dict(workbenchDict, ["workbenches", WorkBenchName, "Enabled"], endEmpty=True)
                 if "Enabled" in Dict["workbenches"][WorkBenchName]:

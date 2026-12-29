@@ -49,7 +49,8 @@
                             "icon": "Sketcher_MirrorSketch"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Edit Mode": {
                     "commands": {
@@ -71,7 +72,8 @@
                         "Sketcher_ViewSketch",
                         "Sketcher_ViewSection"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Geometries": {
                     "commands": {
@@ -133,7 +135,8 @@
                         "Sketcher_ToggleConstruction",
                         "Sketcher_CreateText"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Constraints": {
                     "commands": {
@@ -194,7 +197,8 @@
                         "Sketcher_ConstrainBlock",
                         "Sketcher_CompToggleConstraints"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Sketcher Tools": {
                     "commands": {
@@ -251,7 +255,8 @@
                         "Sketcher_CarbonCopy",
                         "Sketcher_CompExternal"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "B-Spline Tools": {
                     "commands": {
@@ -288,7 +293,8 @@
                         "Sketcher_BSplineInsertKnot",
                         "Sketcher_JoinCurves"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Visual Helpers": {
                     "commands": {
@@ -326,7 +332,8 @@
                         "Sketcher_CompBSplineShowHideGeometryInformation",
                         "Sketcher_SwitchVirtualSpace"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Individual Views": {
                     "order": [
@@ -375,7 +382,8 @@
                             "text": "Left",
                             "icon": "view-left"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Structure": {
                     "commands": {
@@ -412,7 +420,8 @@
                         "Std_LinkActions",
                         "Std_VarSet"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -450,7 +459,8 @@
                         "Std_BoxSelection",
                         "Std_WhatsThis"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": true
                 },
                 "order": [
                     "Individual Views",

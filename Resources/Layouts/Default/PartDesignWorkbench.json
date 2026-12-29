@@ -49,7 +49,8 @@
                         }
                     },
                     "title": "Helpers",
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Part Design Modeling Features": {
                     "order": [
@@ -143,7 +144,8 @@
                         }
                     },
                     "title": "Modeling",
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Individual views": {
                     "order": [
@@ -191,7 +193,8 @@
                             "text": "",
                             "icon": "view-left"
                         }
-                    }
+                    },
+                    "IsGlobal": true
                 },
                 "Structure": {
                     "order": [
@@ -228,7 +231,8 @@
                             "icon": ""
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Part Design Dress-Up Features": {
                     "order": [
@@ -264,7 +268,8 @@
                         }
                     },
                     "title": "Dress-up",
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Part Design Transformation Features": {
                     "order": [
@@ -312,7 +317,8 @@
                         }
                     },
                     "title": "Patterns",
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -358,7 +364,8 @@
                         "Std_WhatsThis",
                         "Std_BoxSelection"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": true
                 },
                 "Individual Views": {
                     "order": [
@@ -406,7 +413,8 @@
                             "text": "",
                             "icon": ""
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Views - Ribbon_newPanel": {
                     "order": [
@@ -454,7 +462,8 @@
                             "text": "",
                             "icon": ""
                         }
-                    }
+                    },
+                    "IsGlobal": true
                 },
                 "order": [
                     "Structure",

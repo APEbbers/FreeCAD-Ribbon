@@ -29,7 +29,8 @@
                             "text": "",
                             "icon": "Mesh_Import"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Mesh modify": {
                     "order": [
@@ -49,7 +50,8 @@
                             "text": "",
                             "icon": "Mesh_HarmonizeNormals"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Mesh boolean": {
                     "order": [
@@ -63,7 +65,8 @@
                             "text": "",
                             "icon": "Mesh_Union"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Mesh cutting": {
                     "order": [
@@ -75,7 +78,8 @@
                             "text": "",
                             "icon": "Mesh_PolyCut"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Mesh segmentation": {
                     "order": [
@@ -88,7 +92,8 @@
                             "text": "",
                             "icon": "Mesh_Merge"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Mesh analyze": {
                     "order": [
@@ -102,7 +107,8 @@
                             "text": "",
                             "icon": "Mesh_Evaluation"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Structure": {
                     "commands": {
@@ -133,7 +139,8 @@
                         "Std_Group",
                         "Std_LinkActions",
                         "Std_VarSet"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Mesh Tools": {
                     "commands": {
@@ -159,7 +166,8 @@
                         "Mesh_Export",
                         "Mesh_FromPartShape",
                         "Mesh_BuildRegularSolid"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Mesh Modify": {
                     "commands": {
@@ -215,7 +223,8 @@
                         "Mesh_RemeshGmsh",
                         "Mesh_Decimating",
                         "Mesh_Scale"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Mesh Boolean": {
                     "commands": {
@@ -236,7 +245,8 @@
                         "Mesh_Union",
                         "Mesh_Intersection",
                         "Mesh_Difference"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Mesh Cutting": {
                     "commands": {
@@ -267,7 +277,8 @@
                         "Mesh_TrimByPlane",
                         "Mesh_SectionByPlane",
                         "Mesh_CrossSections"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Mesh Segmentation": {
                     "commands": {
@@ -293,7 +304,8 @@
                         "Mesh_SplitComponents",
                         "Mesh_Segmentation",
                         "Mesh_SegmentationBestFit"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Mesh Analyze": {
                     "commands": {
@@ -329,7 +341,8 @@
                         "Mesh_CurvatureInfo",
                         "Mesh_EvaluateSolid",
                         "Mesh_BoundingBox"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -365,7 +378,8 @@
                         "Std_BoxElementSelection",
                         "Std_BoxSelection",
                         "Std_WhatsThis"
-                    ]
+                    ],
+                    "IsGlobal": true
                 }
             },
             "Enabled": true

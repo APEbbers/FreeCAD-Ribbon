@@ -55,7 +55,8 @@
                             "icon": "Part_Shapebuilder"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Part Tools": {
                     "commands": {
@@ -150,7 +151,8 @@
                         "Part_ProjectionOnSurface",
                         "Part_ColorPerFace"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Boolean Tools": {
                     "commands": {
@@ -207,7 +209,8 @@
                         "Part_Defeaturing",
                         "Part_LinkArrays"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Individual Views": {
                     "order": [
@@ -255,7 +258,8 @@
                             "text": "",
                             "icon": "view-left"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Structure": {
                     "commands": {
@@ -287,7 +291,8 @@
                         "Std_LinkActions",
                         "Std_VarSet"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -324,7 +329,8 @@
                         "Std_BoxSelection",
                         "Std_WhatsThis"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": true
                 },
                 "Arrays_newPanel": {
                     "order": [
@@ -366,7 +372,8 @@
                             "IsExtra": true
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "order": [
                     "Structure",

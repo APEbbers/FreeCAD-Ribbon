@@ -45,7 +45,8 @@
                             "size": ""
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Assembly Joints": {
                     "order": [
@@ -123,7 +124,8 @@
                             "size": "small"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Individual Views": {
                     "order": [
@@ -172,7 +174,8 @@
                             "text": "",
                             "icon": "view-left"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Structure": {
                     "commands": {
@@ -204,7 +207,8 @@
                         "Std_LinkActions",
                         "Std_VarSet"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -241,7 +245,8 @@
                         "Std_BoxSelection",
                         "Std_WhatsThis"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": true
                 },
                 "Arrays_newPanel": {
                     "order": [
@@ -283,7 +288,8 @@
                             "IsExtra": true
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Assembly Tools_newPanel": {
                     "Enabled": true,
@@ -325,7 +331,8 @@
                             "icon": "",
                             "IsExtra": true
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "order": [
                     "Structure",
@@ -341,7 +348,7 @@
     "newPanels": {
         "AssemblyWorkbench": {
             "Arrays_newPanel": [
-               [
+                [
                     "Part_LinkArrayCircular",
                     "PartWorkbench"
                 ],

@@ -92,7 +92,8 @@
                         "Draft Snap_ddb",
                         "Draft_ToggleGrid"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Draft Annotation": {
                     "commands": {
@@ -119,7 +120,8 @@
                         "Draft_Label",
                         "Draft_AnnotationStyleEditor"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Draft Modification": {
                     "commands": {
@@ -233,7 +235,8 @@
                         "Draft_FlipDimension",
                         "Draft_Shape2DViewTools"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Draft Utility": {
                     "commands": {
@@ -280,7 +283,8 @@
                         "Draft_ToggleDisplayMode",
                         "Draft_WorkingPlaneProxy"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Draft Snap": {
                     "commands": {
@@ -367,7 +371,8 @@
                         "Draft_Snap_Dimensions",
                         "Draft_ToggleGrid"
                     ],
-                    "Enabled": false
+                    "Enabled": false,
+                    "IsGlobal": false
                 },
                 "Structure": {
                     "commands": {
@@ -404,7 +409,8 @@
                         "Std_LinkActions",
                         "Std_VarSet"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -447,7 +453,8 @@
                         "Std_BoxSelection",
                         "Std_WhatsThis"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": true
                 },
                 "Views - Ribbon_newPanel": {
                     "order": [
@@ -496,7 +503,8 @@
                             "text": "",
                             "icon": "clear-selection"
                         }
-                    }
+                    },
+                    "IsGlobal": true
                 },
                 "Individual Views": {
                     "order": [
@@ -545,7 +553,8 @@
                             "text": "",
                             "icon": "view-left"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "order": [
                     "Individual Views",

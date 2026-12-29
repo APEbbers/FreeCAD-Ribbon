@@ -59,7 +59,8 @@
                             "text": ""
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Electromagnetic Boundary Conditions": {
                     "order": [
@@ -71,7 +72,8 @@
                             "text": "",
                             "icon": ""
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Fluid Boundary Conditions": {
                     "order": [
@@ -85,7 +87,8 @@
                             "text": "",
                             "icon": "FEM_ConstraintInitialFlowVelocity"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Geometrical Analysis Features": {
                     "commands": {
@@ -108,7 +111,8 @@
                         "FEM_ConstraintTransform"
                     ],
                     "title": "Geometrical Analyse",
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Mechanical Boundary Conditions and Loads": {
                     "order": [
@@ -128,7 +132,8 @@
                             "text": "",
                             "icon": "FEM_ConstraintFixed"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Thermal Boundary Conditions and Loads": {
                     "order": [
@@ -158,7 +163,8 @@
                             "text": "",
                             "icon": "FEM_ConstraintBodyHeatSource"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Mesh": {
                     "order": [
@@ -204,7 +210,8 @@
                             "size": "small"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Solve": {
                     "order": [
@@ -263,7 +270,8 @@
                             "size": "small"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Results": {
                     "order": [
@@ -370,7 +378,8 @@
                             "text": ""
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Utilities": {
                     "order": [
@@ -395,7 +404,8 @@
                             "icon": "FemWorkbench"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Individual Views": {
                     "order": [
@@ -443,7 +453,8 @@
                             "text": "",
                             "icon": "view-left"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Structure": {
                     "order": [
@@ -479,7 +490,8 @@
                             "text": ""
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Loads & Constraints_custom": {
                     "order": [
@@ -597,7 +609,8 @@
                             "icon": "FEM_ConstraintBodyHeatSource"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -634,7 +647,8 @@
                         "Std_BoxSelection",
                         "Std_WhatsThis"
                     ],
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": true
                 },
                 "order": [
                     "Structure",

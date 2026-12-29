@@ -37,7 +37,8 @@
                         "Std_Group",
                         "Std_LinkActions",
                         "Std_VarSet"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Inspection": {
                     "commands": {
@@ -51,7 +52,8 @@
                     "order": [
                         "Inspection_VisualInspection",
                         "Inspection_InspectElement"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -81,7 +83,8 @@
                         "Std_BoxElementSelection",
                         "Std_BoxSelection",
                         "Std_WhatsThis"
-                    ]
+                    ],
+                    "IsGlobal": true
                 }
             },
             "Enabled": true

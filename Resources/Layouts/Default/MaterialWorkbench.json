@@ -24,7 +24,8 @@
                             "text": "",
                             "icon": "Materials_Edit"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 }
             },
             "Enabled": false

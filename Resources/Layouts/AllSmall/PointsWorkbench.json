@@ -27,7 +27,8 @@
                             "text": "",
                             "icon": "Points_Import_Point_cloud"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Structure": {
                     "commands": {
@@ -58,7 +59,8 @@
                         "Std_Group",
                         "Std_LinkActions",
                         "Std_VarSet"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Points Tools": {
                     "commands": {
@@ -94,7 +96,8 @@
                         "Points_Structure",
                         "Points_Merge",
                         "Points_PolyCut"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -130,7 +133,8 @@
                         "Std_BoxElementSelection",
                         "Std_BoxSelection",
                         "Std_WhatsThis"
-                    ]
+                    ],
+                    "IsGlobal": true
                 }
             },
             "Enabled": true

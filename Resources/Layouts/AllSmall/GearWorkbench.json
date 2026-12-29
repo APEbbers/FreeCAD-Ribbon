@@ -26,7 +26,8 @@
                         "Std_Group",
                         "Std_LinkActions",
                         "Std_VarSet"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Gear": {
                     "commands": {
@@ -89,7 +90,8 @@
                         "FCGear_CycloidGear",
                         "FCGear_GearConnector",
                         "FCGear_PlanetaryGear"
-                    ]
+                    ],
+                    "IsGlobal": false
                 },
                 "Tools_newPanel": {
                     "commands": {
@@ -119,7 +121,8 @@
                         "Std_BoxElementSelection",
                         "Std_BoxSelection",
                         "Std_WhatsThis"
-                    ]
+                    ],
+                    "IsGlobal": true
                 }
             },
             "Enabled": true
