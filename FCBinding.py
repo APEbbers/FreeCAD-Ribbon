@@ -532,6 +532,17 @@ class ModernMenu(RibbonBar):
         self.CleanRibbonStructure()
         self.UpdateToolBar_Keys()
         
+        # Add the group "All" to the ribbonStructure or update it if present
+        StandardFunctions.add_keys_nested_dict(self.ribbonStructure, ["tabGroups","All"], default={})
+        wbList = []
+        for WorkBenchName in Gui.listWorkbenches():
+            wbList.append(WorkBenchName)
+        self.ribbonStructure["tabGroups"]["All"] = wbList
+        # Writing to ribbonStructure.json
+        JsonFile = Parameters.RIBBON_STRUCTURE_JSON
+        with open(JsonFile, "w") as outfile:
+            json.dump(self.ribbonStructure, outfile, indent=4)
+        
         # Set allowed areas for toolbars
         toolBars = mw.findChildren(QToolBar)
         for toolBar in toolBars:
