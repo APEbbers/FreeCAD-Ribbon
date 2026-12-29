@@ -5277,9 +5277,7 @@ class ModernMenu(RibbonBar):
 
         self.tabBar().setIconSize(QSize(self.TabBar_Size - 6, self.TabBar_Size - 6))
         styleSheet = self.tabBar().styleSheet()
-        self.tabBar().setStyleSheet(styleSheet + 
-            "\nQTabBar {margin: 0px;padding: 0px;height: " + str(self.TabBar_Size) + ";}"
-        )
+        self.tabBar().setStyleSheet(styleSheet + "\nQTabBar {margin: 0px;padding: 0px;height: " + str(self.TabBar_Size) + ";color: " + StyleMapping_Ribbon.ReturnStyleItem("FontColor")  + "}")
         
         # Correct colors when no stylesheet is selected for FreeCAD.
         self.quickAccessToolBar().setStyleSheet("""QToolTip {
@@ -5362,9 +5360,7 @@ class ModernMenu(RibbonBar):
                             icon: QIcon = self.ReturnWorkbenchIcon(workbenchName)
                             self.tabBar().setTabIcon(len(self.categories()) - 1, icon)
                         if Parameters.TABBAR_STYLE == 2:
-                            self.tabBar().setTabIcon(
-                                len(self.categories()) - 1, QIcon()
-                            )
+                            self.tabBar().setTabIcon(len(self.categories()) - 1, QIcon())
 
                         # Set the tab data
                         self.tabBar().setTabData(len(self.categories()) - 1, workbenchName)
@@ -5387,9 +5383,7 @@ class ModernMenu(RibbonBar):
                         else:
                             MenuText = f"<b>{MenuText}<b>"
 
-                        self.tabBar().setTabToolTip(
-                            len(self.categories()) - 1, MenuText
-                        )
+                        self.tabBar().setTabToolTip(len(self.categories()) - 1, MenuText)
 
                         # Hide or show the tab
                         Enabled = True
