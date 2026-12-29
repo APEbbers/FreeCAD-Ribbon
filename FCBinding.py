@@ -1799,15 +1799,14 @@ class ModernMenu(RibbonBar):
             GroupName: QComboBox = self._titleWidget.findChild(QComboBox, "GroupBox").currentText()                
             for i in range(self.tabBar().count()):
                 WorkbenchName = self.tabBar().tabData(i)
-                if "tabGroups" in self.ribbonStructure and GroupName in self.ribbonStructure["tabGroups"]:
+                if "tabGroups" in self.ribbonStructure and GroupName in self.ribbonStructure["tabGroups"] and GroupName != "All":
                     if WorkbenchName != "NoneWorkbench" and WorkbenchName in self.ribbonStructure["tabGroups"][GroupName]:
-                        menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
+                        if WorkbenchName != "NoneWorkbench":
+                            menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
                 elif "tabGroups" not in self.ribbonStructure and WorkbenchName != "NoneWorkbench":
                     menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
                 else:
                     menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
-                    
-                    
             SetTabAct = self.contextMenu.addMenu(menu)
             SetTabAct.setText(translate("FreeCAD Ribbon", "Show/hide tabs..."))
             
@@ -4066,6 +4065,10 @@ class ModernMenu(RibbonBar):
     def createAction_Tabs(self, WorkbenchName, parent, Dict = ribbonStructure):
         Workbench = Gui.getWorkbench(WorkbenchName)
         workbenchText = Workbench.MenuText
+        
+        Standard_Functions_Ribbon.add_keys_nested_dict(Dict, "tabGroups", "All")
+        if WorkbenchName not in self.ribbonStructure["tabGroups"]["All"]:
+            self.ribbonStructure["tabGroups"]["All"].append(WorkbenchName)
 
         # Define a checkbox
         Action = QAction(workbenchText, parent)
@@ -4075,13 +4078,14 @@ class ModernMenu(RibbonBar):
         
         # Set the checkstate
         for i in range(self.tabBar().count()):
-            tabData = self.tabBar().tabData(i)   
+            tabData = self.tabBar().tabData(i)
+                        
             # Set the checkbox enabled based on the entry in workbenches
             if "workbenches" in Dict and tabData in Dict["workbenches"] and tabData == WorkbenchName:  # noqa: SIM102
                 # If enabled is present, set the checkbox accordingly
                 if "Enabled" in Dict["workbenches"][tabData]:  # noqa: SIM102
-                    if type(Dict["workbenches"][tabData]["Enabled"]) is bool:
-                        Action.setChecked(Dict["workbenches"][tabData]["Enabled"])
+                    # if type(Dict["workbenches"][tabData]["Enabled"]) is bool:
+                    Action.setChecked(bool(Dict["workbenches"][tabData]["Enabled"]))
                 # If enabled is not present, set the checkbox checked by default
                 if "Enabled" not in Dict["workbenches"][tabData]:  # noqa: SIM102
                     # Add the command if they don't exist
@@ -4101,6 +4105,7 @@ class ModernMenu(RibbonBar):
             Dict = self.workBenchDict    
         for i in range(self.tabBar().count()):
             tabData = self.tabBar().tabData(i)
+                        
             if tabData == workbenchName:
                 # Add the command if they don't exist
                 Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["workbenches", workbenchName, "Enabled"], True)
@@ -4129,9 +4134,10 @@ class ModernMenu(RibbonBar):
                         self.tabBar().setTabVisible(i, True)
                         
                 GroupName: QComboBox = self._titleWidget.findChild(QComboBox, "GroupBox").currentText()
-                if "tabGroups" in self.ribbonStructure and GroupName in self.ribbonStructure["tabGroups"]:
+                if "tabGroups" in self.ribbonStructure and GroupName in self.ribbonStructure["tabGroups"] and GroupName != "All":
                     if self.tabBar().isTabVisible(i) is False:
-                        self.ribbonStructure["tabGroups"][GroupName].remove(workbenchName)
+                        if workbenchName in self.ribbonStructure["tabGroups"][GroupName]:
+                            self.ribbonStructure["tabGroups"][GroupName].remove(workbenchName)
                     if self.tabBar().isTabVisible(i) and workbenchName not in self.ribbonStructure["tabGroups"][GroupName]:
                         self.ribbonStructure["tabGroups"][GroupName].append(workbenchName)
                 
@@ -4229,7 +4235,7 @@ class ModernMenu(RibbonBar):
         if self.CustomizeEnabled is True:
             widget = event.source()
             
-            if type(widget) is RibbonNormalCategory:                
+            if type(widget) is RibbonNormalCategory:            
                 self.SuspendBuildPanels = True
                 # Get the relative position of the cursor
                 point = QPoint(event.pos().x(), event.pos().y())
@@ -4249,8 +4255,9 @@ class ModernMenu(RibbonBar):
                     # Move the tab to the new index
                     if point.x() > TL.x() and point.x() < TR.x():
                         self.tabBar().moveTab(self._currentTabIndex, index)
+                        self.tabBar().setTabTextColor(index, StyleMapping_Ribbon.ReturnStyleItem("FontColor"))
                         break
-
+                
              # If you drag and drop a new command, you actually dragging the complete QListWidget
             if type(widget) is QListWidget:
                 position = event.pos()
@@ -5369,6 +5376,7 @@ class ModernMenu(RibbonBar):
                         Font = QFont()
                         Font.setPixelSize(Parameters.FONTSIZE_TABS)
                         self.tabBar().setFont(Font)
+                        self.tabBar().setTabTextColor(len(self.categories()) - 1, StyleMapping_Ribbon.ReturnStyleItem("FontColor"))
 
                         # Set the tooltip
                         MenuText = workbench.MenuText
@@ -9714,6 +9722,8 @@ class ModernMenu(RibbonBar):
         try:
             if WorkBenchName == "":
                 WorkBenchName = self.tabBar().tabData(self.tabBar().currentIndex())
+            if WorkBenchName is None or WorkBenchName == "":
+                return
             
             # Activate the workbench
             Gui.activateWorkbench(WorkBenchName)
@@ -9749,6 +9759,12 @@ class ModernMenu(RibbonBar):
                                     tempList.append(Toolbar)
                             if item.endswith("_newPanel") or item.endswith("_custom"):
                                 tempList.append(item)
+                                
+            StandardFunctions.add_keys_nested_dict(tempDict, ["workbenches", WorkBenchName, "Enabled"], endEmpty=True)
+            if "Enabled" in Dict["workbenches"][WorkBenchName]:
+                tempDict["workbenches"][WorkBenchName]["Enabled"] = Dict["workbenches"][WorkBenchName]["Enabled"]
+            else:
+                tempDict["workbenches"][WorkBenchName]["Enabled"] = True
 
             # Update the customToolbar dict with the latest toolbar names as well
             if "customToolbars" in Dict and WorkBenchName in Dict["customToolbars"]:
@@ -9776,6 +9792,8 @@ class ModernMenu(RibbonBar):
                 with open(JsonFile, "w") as outfile:
                     json.dump(Dict, outfile, indent=4)
         except Exception:
+            if Parameters.DEBUG_MODE is True:
+                StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
             pass
         
         if Dict is None:
