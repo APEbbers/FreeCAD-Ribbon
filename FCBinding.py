@@ -3068,7 +3068,7 @@ class ModernMenu(RibbonBar):
             
             # If it is a newPanel make sure it is stored in the workbenchDict. 
             # It should already present, but for some reason the dict can be reset before Ok is clicked
-            if objPanel.objectName().endswith("_newPanel"):
+            if objPanel.objectName().endswith("_newPanel") and IsRemoved is False:
                 # Get the panel name and the gridlayout
                 panelName = objPanel.objectName()
                 gridLayout: QGridLayout = objPanel._actionsLayout
@@ -3081,7 +3081,7 @@ class ModernMenu(RibbonBar):
                             if CommandItem[0] == control.objectName():
                                 CommandWB = CommandItem[3]
                                 cmdList.append([control.objectName(), CommandWB])
-
+                    
                 if ("IsGlobal" not in self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]
                     or ("IsGlobal" in self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()] 
                     and self.workBenchDict["workbenches"][workbenchName]["toolbars"][objPanel.objectName()]["IsGlobal"] is False)
