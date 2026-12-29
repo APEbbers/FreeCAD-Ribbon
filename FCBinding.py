@@ -529,6 +529,7 @@ class ModernMenu(RibbonBar):
                 
         # Check the ribbon structure and correct it if needed
         self.CleanRibbonStructure()
+        self.UpdateToolBar_Keys()
         
         # Set allowed areas for toolbars
         toolBars = mw.findChildren(QToolBar)
@@ -3198,7 +3199,7 @@ class ModernMenu(RibbonBar):
                         # Make sure to set the tab visible
                         self.tabBar().setTabVisible(i, True)        
         
-        # self.UpdateToolBar_Keys(WorkBenchName=workbenchName, Dict=self.workBenchDict, skipIdCheck=True)
+        self.UpdateToolBar_Keys(WorkBenchName=workbenchName, Dict=self.workBenchDict, skipIdCheck=True)
         
         # update the ribbonstructure before writing it to disk
         if "quickAccessCommands" in self.workBenchDict:
@@ -5126,6 +5127,9 @@ class ModernMenu(RibbonBar):
         
         # hide normal toolbars
         self.hideClassicToolbars()
+        
+        # Update any toolbar name
+        self.UpdateToolBar_Keys(workbenchName)
         
         if self.CustomizeEnabled and self.SuspendBuildPanels is False:
             self.on_Customize_Clicked()
@@ -9708,71 +9712,80 @@ class ModernMenu(RibbonBar):
                 StandardFunctions.Mbox(text=Question, title="FreeCAD Ribbon", style=30)
         return True
     
-    def UpdateToolBar_Keys(self, WorkBenchName, Dict = ribbonStructure,  skipIdCheck = False):
+    def UpdateToolBar_Keys(self, WorkBenchName="", Dict = ribbonStructure,  skipIdCheck = False):
         """
         Update the ribbonstructure with updated toolbar names 
         Only when cases are changed but the names are equal
         """        
-        # Activate the workbench
-        Gui.activateWorkbench(WorkBenchName)
-                
-        # Define a temparory dict and list for workbench dict and order list
-        tempDict = {}
-        tempList = []
-        # Get the toolbar dict of the workbench
-        wbToolbars = Gui.getWorkbench(WorkBenchName).getToolbarItems()
-        
-        # Check if the Dict needs updated
-        if "workbenches" in Dict and WorkBenchName in Dict["workbenches"] and "toolbars" in Dict["workbenches"][WorkBenchName]:
-            for ToolbarName, commands in Dict["workbenches"][WorkBenchName]["toolbars"].items():
-                # Go through the toolbars if name is not 'order' or 'enabled'
-                if ToolbarName != "order":
-                    # If the Toolbar in the toolbar dict is equal to the name in the ribbonstructure when set to lower case
-                    # update the temporary dict with the structure of the ribbonstructure, but with the name from the toolbar dict.
-                    # This updates the ribbonstructure when toolbarnames are changed with upper and/or lower cases
-                    for Toolbar in wbToolbars.keys():
-                        if Toolbar.lower() == ToolbarName.lower():
-                            StandardFunctions.add_keys_nested_dict(tempDict, ["workbenches", WorkBenchName, "toolbars", Toolbar], endEmpty=True)
-                            tempDict["workbenches"][WorkBenchName]["toolbars"][Toolbar] = commands
-                    # if the toolbar in the ribbonstructure is a 'newPanel' or 'custom' just add it to the temporary dict
-                    if ToolbarName.endswith("_newPanel") or ToolbarName.endswith("_custom"):
-                        StandardFunctions.add_keys_nested_dict(tempDict, ["workbenches", WorkBenchName, "toolbars", ToolbarName], endEmpty=True)
-                        tempDict["workbenches"][WorkBenchName]["toolbars"][ToolbarName] = Dict["workbenches"][WorkBenchName]["toolbars"][ToolbarName]                
-                # if the ToolbarName is 'order', update the orderlist with the same toolbar names
-                if ToolbarName == "order":                    
-                    for item in Dict["workbenches"][WorkBenchName]["toolbars"]["order"]:
+        try:
+            if WorkBenchName == "":
+                WorkBenchName = self.tabBar().tabData(self.tabBar().currentIndex())
+            
+            # Activate the workbench
+            Gui.activateWorkbench(WorkBenchName)
+            BackUpDict = Dict.copy()
+                    
+            # Define a temparory dict and list for workbench dict and order list
+            tempDict = {}
+            tempList = []
+            # Get the toolbar dict of the workbench
+            wbToolbars = Gui.getWorkbench(WorkBenchName).getToolbarItems()
+            
+            # Check if the Dict needs updated
+            if "workbenches" in Dict and WorkBenchName in Dict["workbenches"] and "toolbars" in Dict["workbenches"][WorkBenchName]:
+                for ToolbarName, commands in Dict["workbenches"][WorkBenchName]["toolbars"].items():
+                    # Go through the toolbars if name is not 'order' or 'enabled'
+                    if ToolbarName != "order":
+                        # If the Toolbar in the toolbar dict is equal to the name in the ribbonstructure when set to lower case
+                        # update the temporary dict with the structure of the ribbonstructure, but with the name from the toolbar dict.
+                        # This updates the ribbonstructure when toolbarnames are changed with upper and/or lower cases
                         for Toolbar in wbToolbars.keys():
-                            if Toolbar.lower() == item.lower():
-                                tempList.append(Toolbar)
-                        if item.endswith("_newPanel") or item.endswith("_custom"):
-                            tempList.append(item)
+                            if Toolbar.lower() == ToolbarName.lower():
+                                StandardFunctions.add_keys_nested_dict(tempDict, ["workbenches", WorkBenchName, "toolbars", Toolbar], endEmpty=True)
+                                tempDict["workbenches"][WorkBenchName]["toolbars"][Toolbar] = commands
+                        # if the toolbar in the ribbonstructure is a 'newPanel' or 'custom' just add it to the temporary dict
+                        if ToolbarName.endswith("_newPanel") or ToolbarName.endswith("_custom"):
+                            StandardFunctions.add_keys_nested_dict(tempDict, ["workbenches", WorkBenchName, "toolbars", ToolbarName], endEmpty=True)
+                            tempDict["workbenches"][WorkBenchName]["toolbars"][ToolbarName] = Dict["workbenches"][WorkBenchName]["toolbars"][ToolbarName]                
+                    # if the ToolbarName is 'order', update the orderlist with the same toolbar names
+                    if ToolbarName == "order":                    
+                        for item in Dict["workbenches"][WorkBenchName]["toolbars"]["order"]:
+                            for Toolbar in wbToolbars.keys():
+                                if Toolbar.lower() == item.lower():
+                                    tempList.append(Toolbar)
+                            if item.endswith("_newPanel") or item.endswith("_custom"):
+                                tempList.append(item)
 
-        # Update the customToolbar dict with the latest toolbar names as well
-        if "customToolbars" in Dict and WorkBenchName in Dict["customToolbars"]:
-            for customToolBar in Dict["customToolbars"][WorkBenchName].keys():
-                for command, parent in Dict["customToolbars"][WorkBenchName][customToolBar]["commands"].items():
-                    for Toolbar in wbToolbars.keys():
-                        if parent.lower() == Toolbar.lower():
-                            StandardFunctions.add_keys_nested_dict(tempDict, ["customToolbars", WorkBenchName, customToolBar, "commands", command], endEmpty=True)
-                            tempDict["customToolbars"][WorkBenchName][customToolBar]["commands"][command] = Toolbar                        
+            # Update the customToolbar dict with the latest toolbar names as well
+            if "customToolbars" in Dict and WorkBenchName in Dict["customToolbars"]:
+                for customToolBar in Dict["customToolbars"][WorkBenchName].keys():
+                    for command, parent in Dict["customToolbars"][WorkBenchName][customToolBar]["commands"].items():
+                        for Toolbar in wbToolbars.keys():
+                            if parent.lower() == Toolbar.lower():
+                                StandardFunctions.add_keys_nested_dict(tempDict, ["customToolbars", WorkBenchName, customToolBar, "commands", command], endEmpty=True)
+                                tempDict["customToolbars"][WorkBenchName][customToolBar]["commands"][command] = Toolbar                        
 
-        # Add the toolbar orderlist to the temporary ribbonstructure
-        StandardFunctions.add_keys_nested_dict(tempDict, ["workbenches", WorkBenchName, "toolbars", "order"], endEmpty=True)
-        tempDict["workbenches"][WorkBenchName]["toolbars"]["order"] = tempList
+            # Add the toolbar orderlist to the temporary ribbonstructure
+            StandardFunctions.add_keys_nested_dict(tempDict, ["workbenches", WorkBenchName, "toolbars", "order"], endEmpty=True)
+            tempDict["workbenches"][WorkBenchName]["toolbars"]["order"] = tempList
 
-        # Update the ribbonstrucure with temporary ribbonstructure
-        if "workbenches" in tempDict and WorkBenchName in tempDict["workbenches"] and "workbenches" in Dict and WorkBenchName in Dict["workbenches"]:
-            Dict["workbenches"][WorkBenchName] = tempDict["workbenches"][WorkBenchName]
-        if "customToolbars" in tempDict and WorkBenchName in tempDict["customToolbars"] and "customToolbars" in Dict and WorkBenchName in Dict["customToolbars"]:
-            Dict["customToolbars"][WorkBenchName] = tempDict["customToolbars"][WorkBenchName]    
+            # Update the ribbonstrucure with temporary ribbonstructure
+            if "workbenches" in tempDict and WorkBenchName in tempDict["workbenches"] and "workbenches" in Dict and WorkBenchName in Dict["workbenches"]:
+                Dict["workbenches"][WorkBenchName] = tempDict["workbenches"][WorkBenchName]
+            if "customToolbars" in tempDict and WorkBenchName in tempDict["customToolbars"] and "customToolbars" in Dict and WorkBenchName in Dict["customToolbars"]:
+                Dict["customToolbars"][WorkBenchName] = tempDict["customToolbars"][WorkBenchName]    
 
-        # If the customize is not enabled, update the ribbonstructure.json
-        if not self.CustomizeEnabled:
-            # Writing to ribbonStructure.json
-            JsonFile = Parameters.RIBBON_STRUCTURE_JSON
-            with open(JsonFile, "w") as outfile:
-                json.dump(Dict, outfile, indent=4)
-                
+            # If the customize is not enabled, update the ribbonstructure.json
+            if not self.CustomizeEnabled:
+                # Writing to ribbonStructure.json
+                JsonFile = Parameters.RIBBON_STRUCTURE_JSON
+                with open(JsonFile, "w") as outfile:
+                    json.dump(Dict, outfile, indent=4)
+        except Exception:
+            pass
+        
+        if Dict is None:
+            return BackUpDict                
         return Dict
     
     def CleanRibbonStructure(self, Dict = ribbonStructure, WorkBenchName = "", WriteRibbonStructure = True, skipIdCheck = False):

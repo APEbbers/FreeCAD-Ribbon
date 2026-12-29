@@ -18,7 +18,8 @@
                         "Std_Save": {
                             "size": "medium"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Edit": {
                     "order": [
@@ -40,7 +41,8 @@
                         "Std_Refresh": {
                             "size": "medium"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Clipboard": {
                     "order": [
@@ -58,7 +60,8 @@
                         "Std_Paste": {
                             "size": "medium"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Workbench": {
                     "order": [
@@ -68,7 +71,8 @@
                         "Std_Workbench": {
                             "size": "medium"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Macro": {
                     "order": [
@@ -86,7 +90,8 @@
                         "Std_DlgMacroExecuteDirect": {
                             "size": "medium"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Individual Views": {
                     "order": [
@@ -120,7 +125,8 @@
                         "Std_ViewLeft": {
                             "size": "medium"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "Structure": {
                     "order": [
@@ -147,7 +153,8 @@
                             "size": "medium"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "Help": {
                     "order": [
@@ -157,20 +164,22 @@
                         "Std_WhatsThis": {
                             "size": "medium"
                         }
-                    }
+                    },
+                    "IsGlobal": false
                 },
                 "FS Commands": {
                     "order": [
                         "Fasteners_Flip",
                         "Fasteners_Move",
-                        "Fasteners_Simplify",
                         "Fasteners_MatchTypeInner",
                         "Fasteners_MatchTypeOuter",
+                        "Fasteners_Search",
+                        "4_separator_FastenersWorkbench",
+                        "Fasteners_Simplify",
                         "Fasteners_BOM",
                         "Fasteners_ScrewCalculator",
                         "Fasteners_3dPrintSettings",
-                        "Fasteners_ChangeParameters",
-                        "Fasteners_Search"
+                        "Fasteners_ChangeParameters"
                     ],
                     "commands": {
                         "Fasteners_Flip": {
@@ -204,16 +213,18 @@
                             "size": "medium"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 },
                 "FS Screws": {
                     "order": [
-                        "Misc head",
                         "Hex head",
                         "Hexagon socket",
-                        "Hexalobular socket",
-                        "Nut",
+                        "Misc head",
                         "ThreadedRod",
+                        "Hexalobular socket",
+                        "4_separator_FastenersWorkbench",
+                        "Nut",
                         "Washer",
                         "Grub/Set screws",
                         "T-Slot Fasteners",
@@ -221,13 +232,13 @@
                         "Retaining Rings",
                         "Pins",
                         "7_separator_FastenersWorkbench",
-                        "Slotted",
                         "H cross",
+                        "Slotted",
                         "EJOT PT WN14xx Screws for plastic",
                         "12_separator_FastenersWorkbench",
+                        "Nails",
                         "Thumb screws",
                         "Ground screws",
-                        "Nails",
                         "Bushings"
                     ],
                     "commands": {
@@ -292,9 +303,11 @@
                             "size": "medium"
                         }
                     },
-                    "Enabled": true
+                    "Enabled": true,
+                    "IsGlobal": false
                 }
-            }
+            },
+            "Enabled": true
         }
     }
 }
