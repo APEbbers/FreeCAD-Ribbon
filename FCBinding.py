@@ -4622,7 +4622,6 @@ class ModernMenu(RibbonBar):
                                 self.dropPanelName = ""
                                 if self.dropPanel is not None:
                                     self.dropPanel.close()
-                                print(self.workBenchDict["workbenches"][workbenchName]["toolbars"][panel.objectName()])
                                 return     
 
                 except Exception:
@@ -7976,7 +7975,7 @@ class ModernMenu(RibbonBar):
                                 if DropdownCommand == command:
                                     button = QToolButton()
                                     menu = QMenu()
-                                    
+
                                     currentCategory = Category
                                     for CommandItem in self.List_Commands:
                                         if CommandItem[0] == Commands[1][0] and ActivateWorkbench is True:
@@ -7994,23 +7993,30 @@ class ModernMenu(RibbonBar):
                                                 if ActivateWorkbench is True:
                                                     Gui.activateWorkbench(currentCategory.objectName())
 
-                                        # Get the actions and add them one by one
-                                        for CommandItem in Commands:                                                
+                                    # Get the actions and add them one by one
+                                    for CommandItem in Commands:
+                                        Command = ""
+                                        action = None
+                                        if CommandItem[0].startswith("Std_Macro") is False:
                                             Command = Gui.Command.get(CommandItem[0])
-                                            # Get the command. If success, get the actions
                                             if Command is not None:
                                                 action = Command.getAction()  
-                                                # if it just one command, just add it to the menu                                                                         
-                                                if len(action) == 1:
-                                                    menu.addAction(action[0])     
-                                                # If there are more commands, create a submenu 
-                                                # ToDo: (make a seperate function for nested menus)                                   
-                                                if len(action) > 1:  
-                                                    subMenu = QMenu()
-                                                    subMenu.addActions(action)                                           
-                                                    subMenu.setTitle(StandardFunctions.CommandInfoCorrections(CommandItem[0])["menuText"])
-                                                    subMenu.setIcon(self.ReturnCommandIcon(CommandItem[0]))
-                                                    menu.addMenu(subMenu)
+                                        if CommandItem[0].startswith("Std_Macro") is True:
+                                            Command  = self.CreateButtonFromCommand(CommandItem[0], False)
+                                            action = Command.actions()
+                                        # Get the command. If success, get the actions
+                                        if action is not None: 
+                                            # if it just one command, just add it to the menu                                                                         
+                                            if len(action) == 1:
+                                                menu.addAction(action[0])     
+                                            # If there are more commands, create a submenu 
+                                            # ToDo: (make a seperate function for nested menus)                                   
+                                            if len(action) > 1:  
+                                                subMenu = QMenu()
+                                                subMenu.addActions(action)                                           
+                                                subMenu.setTitle(StandardFunctions.CommandInfoCorrections(CommandItem[0])["menuText"])
+                                                subMenu.setIcon(self.ReturnCommandIcon(CommandItem[0]))
+                                                menu.addMenu(subMenu)
                                     # If the menu is not empty, add it to the button, set the button properties 
                                     # and add the button to the button list
                                     if len(menu.actions()) > 0:                                          
@@ -8090,7 +8096,6 @@ class ModernMenu(RibbonBar):
                                         ExtraCommand = self.CreateButtonFromCommand(Command, ActivateWorkBench=ActivateWorkbench)
                                         if ExtraCommand is not None:                                                
                                             ExtraCommand.setObjectName(Command)
-                                            # print(f"{Command}, {ExtraCommand}")
                                             allButtons.append(ExtraCommand)
                                             
                                             if Command.startswith("Std_Macro"):
@@ -8625,8 +8630,6 @@ class ModernMenu(RibbonBar):
                             ).setObjectName(CommandName) # Set fixedheight to false. This is set in the custom widgets                            
                         else:
                             if Parameters.DEBUG_MODE is True:
-                                # if buttonSize != "none":
-                                print(traceback.format_exc())
                                 StandardFunctions.Print(f"Ribbon UI: {action.text()} is ignored. Its size was: {buttonSize}")
                             pass
                         
@@ -8941,7 +8944,6 @@ class ModernMenu(RibbonBar):
                             if toolbar not in ListPanels:
                                 ListPanels.append(toolbar)
 
-                    print(ListPanels)
                     # Add the original panels
                     for toolbar in ListPanels:
                         TB = mw.findChildren(QToolBar, toolbar)
@@ -8951,8 +8953,7 @@ class ModernMenu(RibbonBar):
                                 self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][toolbar]["Enabled"] = True
                                 
                             # Create the panel based on the toolbars
-                            newPanel = self.CreatePanel(workbenchName=WorkBenchName, panelName=toolbar, addPanel=False, Dict=self.workBenchDict, showEnableControl=True, ActivateButtons=True, CheckCustomPanels=False)                                                                        
-                            print(newPanel)
+                            newPanel = self.CreatePanel(workbenchName=WorkBenchName, panelName=toolbar, addPanel=False, Dict=self.workBenchDict, showEnableControl=True, ActivateButtons=True, CheckCustomPanels=False)
                             if newPanel is not None:
                                 # show the enable checkboxes  
                                 titleLayout: QHBoxLayout = newPanel._titleLayout
@@ -9251,6 +9252,22 @@ class ModernMenu(RibbonBar):
                         if item[0] == command:
                             cmdList.remove(item)
                     self.workBenchDict["newPanels"]["Global"][panelName] = cmdList
+                    
+                    # Remove the command also from the workbench dict
+                    for WorkbenchName in self.workBenchDict["workbenches"]:
+                        if ("toolbars" in self.workBenchDict["workbenches"][WorkbenchName] 
+                            and panel.objectName() in self.workBenchDict["workbenches"][WorkbenchName]["toolbars"]
+                        ):
+                            if command in self.workBenchDict["workbenches"][WorkbenchName]["toolbars"][panel.objectName()]["commands"]:
+                                del self.workBenchDict["workbenches"][WorkbenchName]["toolbars"][panel.objectName()]["commands"][command]
+                            if ("order" in self.workBenchDict["workbenches"][WorkbenchName]["toolbars"][panel.objectName()]
+                                and type(self.workBenchDict["workbenches"][WorkbenchName]["toolbars"][panel.objectName()]["order"]) is list
+                                and command in self.workBenchDict["workbenches"][WorkbenchName]["toolbars"][panel.objectName()]["order"]
+                            ):
+                                List = self.workBenchDict["workbenches"][WorkbenchName]["toolbars"][panel.objectName()]["order"]
+                                List.remove(command)
+                                self.workBenchDict["workbenches"][WorkbenchName]["toolbars"][panel.objectName()]["order"] = List
+
                 if ("newPanels" in self.workBenchDict 
                     and workbenchName in self.workBenchDict["newPanels"]
                     and panelName in self.workBenchDict["newPanels"][workbenchName] 

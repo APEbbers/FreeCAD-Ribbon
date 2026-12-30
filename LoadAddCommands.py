@@ -811,6 +811,9 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             WorkBenchName = CommandItem[3]            
             WorkbenchTitle = ""
             
+            Icon = QIcon()
+            Icon = self.ReturnCommandIcon(CommandName=CommandName)
+            
             # Check if there are custom names and use that
             if ("workbenches" in self.Dict_RibbonCommandPanel 
                 and WorkBenchName in self.Dict_RibbonCommandPanel["workbenches"] 
@@ -828,6 +831,22 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                             ):
                                 MenuNameTranslated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"]
             
+            # Get the data from the parameters if it is a macro button
+            pixMap = ""
+            if CommandName.startswith("Std_Macro"):
+                preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+                if CommandName in preferences.GetGroups():
+                    preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")
+                    
+                    # Get the command info
+                    MenuNameTranslated = preferences.GetString("Menu")
+                    pixMap = preferences.GetString("Pixmap")
+                    
+                    # Set the icon
+                    Icon = self.ReturnCommandIcon(pixMap)
+                    if Icon is None or (Icon is not None and Icon.isNull()):                                                
+                        Icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
+
             try:
                 WorkbenchTitle = Gui.getWorkbench(WorkBenchName).MenuText
             except Exception:
@@ -837,14 +856,12 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
 
             if MenuNameTranslated != "":
                 if CommandName not in ShadowList:
-                    Icon = QIcon()
-                    Icon = self.ReturnCommandIcon(CommandName=CommandName)
-
+                    
                     Text = MenuNameTranslated
                     ListWidgetItem = QListWidgetItem()
                     ListWidgetItem.setText(Text)
                     ListWidgetItem.setData(Qt.ItemDataRole.UserRole, CommandName)
-                                        
+             
                     if Icon is not None and Icon.isNull() is False:
                         # Check if there is an Icon. if not add a replacement
                         if Icon.pixmap(64,64).toImage().bytesPerLine() < 256:
@@ -863,7 +880,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                         self.listWidgetItems_NP.append(ListWidgetItem.clone())
                         
                         command = Gui.Command.get(CommandName)
-                        if command is not None and len(command.getAction()) == 1:
+                        if (command is not None and len(command.getAction()) == 1) or CommandName.startswith("Std_Macro"):
                             # Add clones of the listWidgetItem to the other listwidgets
                             self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())
                             # Append a clone of the item to the listwidget item list
@@ -1574,6 +1591,8 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                         # for i in range(self.form.CommandsAvailable_DDB.count()):
                         for i in range(len(self.listWidgetItems_DDB)):
                             ListWidgetItem = self.listWidgetItems_DDB[i].clone()
+                            if ListWidgetItem.data(Qt.ItemDataRole.UserRole).startswith("Std_Macro"):
+                                print(ListWidgetItem.data(Qt.ItemDataRole.UserRole))
 
                             # If the command is equal to one in the commandsavaialble listwidget,
                             # Move it to the listwidget for the dropdown button.
