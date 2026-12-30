@@ -2994,7 +2994,7 @@ class ModernMenu(RibbonBar):
         if workbenchName in self.OkClicked:
             return
         # If the workbench is not yet in the cancel list, add it
-        if not workbenchName in self.OkClicked:
+        if not workbenchName in self.OkClicked and CloseDialog:
             self.OkClicked.append(workbenchName)
 
         # Set stylesheets
