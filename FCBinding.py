@@ -393,6 +393,7 @@ class ModernMenu(RibbonBar):
     CustomPanelsToRestore = []
     OriginalPanelsToRemove = []
     CurrentMacroButtons = {}
+    QuickAccessButtonsToReverse = []
     
     # Define a variable for storing the current category when the customise enviroment is activated
     CurrentCategoryToRestore = None
@@ -2631,14 +2632,27 @@ class ModernMenu(RibbonBar):
             if self.CustomizeEnabled is True:
                 QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
                 QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
-
+                
+                for child in self.quickAccessToolBar().findChildren(QToolButton):
+                    try:
+                        print(type(child))
+                        if type(child) is QuickAccessSeparator or type(child) is QuickAccessToolButton or type(child) is DragTargetIndicator:
+                            child.deleteLater()
+                    except Exception:
+                        print(traceback.format_exc())
+                        pass  
+                # Create new buttons and add them to the quickacces toolbar based on the original order
+                for commandName in self.workBenchDict["quickAccessCommands"]:
+                    button = self.CreateToolBarButtonFromCommand(commandName=commandName)
+                    self.addQuickAccessButton(button)
+                
                 for category in self.CustomizedCategories:
                     self.setCurrentCategory(category)
                     self.on_Ok_Clicked()
                 if len(self.CustomizedCategories) == 0:
                     self.on_Ok_Clicked()
                 self.CustomizedCategories.clear()
-                
+                                
                 self.removeEventFilter(self.findChild(EventInspector_Patch_1))
                 
                 while QApplication.overrideCursor() is not None:
@@ -2653,6 +2667,18 @@ class ModernMenu(RibbonBar):
                     self.on_Cancel_Clicked()
             if len(self.CustomizedCategories) == 0 and self.currentCategory().objectName() not in self.CancelClicked:
                 self.on_Cancel_Clicked()
+                
+            # Restore the quickaccess toolbar
+            List = []
+            for child in self.quickAccessToolBar().findChildren(QToolButton):
+                try:
+                    if child in self.QuickAccessButtonsToReverse and (type(child) is QuickAccessSeparator or type(child) is QuickAccessToolButton or type(child) is DragTargetIndicator):
+                        child.deleteLater()
+                    else:
+                        List.append(child.objectName())
+                except Exception:
+                    pass
+            self.ribbonStructure["quickAccessCommands"] = List
             
             # Clear the lists
             self.CustomizedCategories.clear()
@@ -2998,20 +3024,7 @@ class ModernMenu(RibbonBar):
             self.OkClicked.append(workbenchName)
 
         # Set stylesheets
-        if CloseDialog is True:
-            # Hide the comboBox and delete button for the tabgroups
-            ComboBox: QComboBox = self._titleWidget.findChild(QComboBox, "GroupBox")
-            if ComboBox.count() <= 1:
-                ComboBox.hide()
-            
-            # Hide the comboBox and delete button for the tabgroups
-            for action in QToolBar.actions(self.rightToolBar()):    
-                if action is not None and type(action) == QWidgetAction and action.defaultWidget() is not None:  # noqa: SIM102
-                    if action.defaultWidget().objectName() == "GroupBox":
-                        action.setVisible(True)
-                        if action.defaultWidget().count() <= 1:
-                            action.setVisible(False)
-            
+        if CloseDialog is True:            
             self.currentCategory().setStyleSheet(self.StyleSheet)
             Color = StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
             Addition = (
@@ -3263,7 +3276,7 @@ class ModernMenu(RibbonBar):
             for panel in self.ribbonStructure["newPanels"][workbench]:
                 if type(panel) is list and len(panel) == 0:
                     del self.ribbonStructure["newPanels"][workbench][panel]
-        
+                    
         # Store the tab order to FreeCAD
         OrderString = ""
         for i in range(self.tabBar().count()):
@@ -3554,21 +3567,7 @@ class ModernMenu(RibbonBar):
             for addedPanel in Dict["newPanels"][workbench]:
                 if type(addedPanel) is list and len(addedPanel) == 0:
                     Dict["newPanels"][workbench] = StandardFunctions.remove_keys_with_values(Dict["newPanels"][workbenchName], addedPanel)
-        
-        # Restore the quickaccess toolbar
-        #
-        # Remove the current buttons
-        for child in self.quickAccessToolBar().findChildren(QToolButton):
-            try:
-                if type(child) is QuickAccessSeparator or type(child) is QuickAccessToolButton or type(child) is DragTargetIndicator:
-                    child.deleteLater()
-            except Exception:
-                pass  
-        # Create new buttons and add them to the quickacces toolbar based on the original order
-        for commandName in self.ribbonStructure["quickAccessCommands"]:
-            button = self.CreateToolBarButtonFromCommand(commandName=commandName)
-            self.addQuickAccessButton(button)
-            
+                    
         # Restore the tab order
         #
         # Get the original order
@@ -4651,13 +4650,18 @@ class ModernMenu(RibbonBar):
                         except Exception:
                             pass
                         QuickAction = Gui.Command.get(commandName).getAction()
-
-                        if len(QuickAction) == 1:
+                        if commandName.startswith("Std_Macro"):
+                            Button = self.CreateButtonFromCommand(commandName, False)
+                            QuickAction = Button.defaultAction()
+                        if type(QuickAction) is QAction:
                             button = self.CreateToolBarButtonFromCommand(commandName)
-                        elif len(QuickAction) > 1:
-                            # set the padding for a dropdown button
-                            padding = self.PaddingRight
-                            button = self.CreateToolBarButtonFromCommand(commandName, padding)
+                        if type(QuickAction) is list:
+                            if len(QuickAction) == 1:
+                                button = self.CreateToolBarButtonFromCommand(commandName)
+                            elif len(QuickAction) > 1:
+                                # set the padding for a dropdown button
+                                padding = self.PaddingRight
+                                button = self.CreateToolBarButtonFromCommand(commandName, padding)
 
                     # If it is a custom dropdown, add the actions one by one.
                     if commandName.endswith("_ddb") is True and "separator" not in commandName:
@@ -4672,6 +4676,8 @@ class ModernMenu(RibbonBar):
 
                         # Add the command to the quickaccess command list
                         self.workBenchDict["quickAccessCommands"].append(commandName)
+                        
+                        self.QuickAccessButtonsToReverse.append(button)
                         if Parameters.DEBUG_MODE:
                             StandardFunctions.Print(f"Ribbon UI: Mew order for the quickaccess toolbar is: \n{self.workBenchDict['quickAccessCommands']}")
                     
@@ -7706,11 +7712,18 @@ class ModernMenu(RibbonBar):
             for DropDownCommand, Commands in Dict["dropdownButtons"].items():
                 if CommandName == DropDownCommand:
                     for CommandItem in Commands:
-                        Command = Gui.Command.get(CommandItem[0])
-                        if Command is not None:
-                            action = Command.getAction()
+                        if CommandItem[0].startswith("Std_Macro") is False:
+                            Command = Gui.Command.get(CommandItem[0])
+                            if Command is not None:
+                                action = Command.getAction()
+                                if action is not None:
+                                    actionList.append(action)
+                        if CommandItem[0].startswith("Std_Macro"):
+                            button = self.CreateButtonFromCommand(CommandItem[0])
+                            action = button.defaultAction()
                             if action is not None:
                                 actionList.append(action)
+                        
             return actionList
         except:  # noqa: E722
             e = traceback.format_exc()
@@ -9459,27 +9472,37 @@ class ModernMenu(RibbonBar):
                 if Parameters.DEBUG_MODE is True:
                     StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
             QuickAction = Gui.Command.get(commandName).getAction()
-
-            if len(QuickAction) == 1:
-                button = QuickAccessToolButton(Action=QuickAction[0], parent=self.quickAccessToolBar(), Size=self.QuickAccessButtonSize)
+            if commandName.startswith("Std_Macro"):
+                Button = self.CreateButtonFromCommand(commandName, False)
+                QuickAction = Button.defaultAction()
                 
+            if type(QuickAction) is QAction:
+                button = QuickAccessToolButton(Action=QuickAction, parent=self.quickAccessToolBar(), Size=self.QuickAccessButtonSize)
+                    
                 # Set the command as objectName for future reference
                 button.setObjectName(commandName)
                 return button
-                
-            elif len(QuickAction) > 1:
-                # set the padding for a dropdown button
-                padding = self.PaddingRight
-                menu = QMenu()
-                menu.addActions(QuickAction)
-                if RightToolBarButton is False:
-                    button = QuickAccessToolButton(Action=QuickAction[0], parent=self.quickAccessToolBar(), Menu=menu, Size=self.QuickAccessButtonSize, MenuButtonSpace=padding)
-                else:
-                    button = RightToolButton(Action=QuickAction[0], parent=self.quickAccessToolBar(), Menu=menu, Size=self.QuickAccessButtonSize, MenuButtonSpace=padding)
+            if type(QuickAction) is list:
+                if len(QuickAction) == 1:
+                    button = QuickAccessToolButton(Action=QuickAction[0], parent=self.quickAccessToolBar(), Size=self.QuickAccessButtonSize)
+                    
+                    # Set the command as objectName for future reference
+                    button.setObjectName(commandName)
+                    return button
+                    
+                elif len(QuickAction) > 1:
+                    # set the padding for a dropdown button
+                    padding = self.PaddingRight
+                    menu = QMenu()
+                    menu.addActions(QuickAction)
+                    if RightToolBarButton is False:
+                        button = QuickAccessToolButton(Action=QuickAction[0], parent=self.quickAccessToolBar(), Menu=menu, Size=self.QuickAccessButtonSize, MenuButtonSpace=padding)
+                    else:
+                        button = RightToolButton(Action=QuickAction[0], parent=self.quickAccessToolBar(), Menu=menu, Size=self.QuickAccessButtonSize, MenuButtonSpace=padding)
 
-                # Set the command as objectName for future reference
-                button.setObjectName(commandName)
-                return button
+                    # Set the command as objectName for future reference
+                    button.setObjectName(commandName)
+                    return button
 
         # If it is a custom dropdown, add the actions one by one.
         if commandName.endswith("_ddb") is True and "separator" not in commandName:
@@ -9489,8 +9512,10 @@ class ModernMenu(RibbonBar):
             # Get the actions and add them one by one
             QuickAction = self.returnCustomDropDown(commandName, Dict=self.ribbonStructure)
             for action in QuickAction:
-                if len(action) > 0:
+                if type(action) is list and len(action) > 0:
                     menu.addAction(action[0])
+                else:
+                    menu.addAction(action)
             if RightToolBarButton is False:
                 button = QuickAccessToolButton(Action=QuickAction[0], parent=self.quickAccessToolBar(), Menu=menu, Size=self.QuickAccessButtonSize, MenuButtonSpace=padding)
             else:
