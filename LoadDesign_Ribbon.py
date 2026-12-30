@@ -1670,6 +1670,9 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         # Get the global custom toolbars
         CustomCommands = self.Dict_ReturnCustomToolbars_Global()
         ToolbarItems.update(CustomCommands)
+        # Get the macro commands
+        ToolbarItems.update(self.ReturnMacroButtons(ToolbarItems))
+        
         for key, value in list(ToolbarItems.items()):
             # Go through the selected items, if they mach continue
             for i in range(len(SelectedToolbars)):
@@ -1677,38 +1680,51 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 if key == toolbar:
                     for j in range(len(value)):
                         CommandName = value[j]
+                        # get the icon for this command if there isn't one, leave it None
+                        Icon = QIcon()
+                        Icon = self.ReturnCommandIcon(CommandName)
+                        MenuName = ""
+                        
                         for ToolbarCommand in self.List_Commands:
                             if ToolbarCommand[0] == CommandName or ToolbarCommand[2] == CommandName:
                                 # Get the command
                                 MenuName = ToolbarCommand[4].replace("&", "")
+                                
+                        if CommandName.startswith("Std_Macro"):
+                            preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+                            if CommandName in preferences.GetGroups():
+                                preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")
+                                
+                                pixMap = preferences.GetString("Pixmap")
+                                Icon = self.ReturnCommandIcon(pixMap)
+                                if Icon is None or (Icon is not None and Icon.isNull()):                                                
+                                    Icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
+                                
+                                MenuName = preferences.GetString("Menu")
 
-                                # get the icon for this command if there isn't one, leave it None
-                                Icon = QIcon()
-                                Icon = self.ReturnCommandIcon(CommandName)
+                        # Define a new ListWidgetItem.
+                        ListWidgetItem = QListWidgetItem()
+                        ListWidgetItem.setText(
+                            StandardFunctions.TranslationsMapping(
+                                WorkbenchName, MenuName
+                            )
+                        )
+                        if Icon is not None:
+                            ListWidgetItem.setIcon(Icon)
+                        ListWidgetItem.setData(
+                            Qt.ItemDataRole.UserRole, [key, CommandName]
+                        )  # add here the toolbar name as hidden data
 
-                                # Define a new ListWidgetItem.
-                                ListWidgetItem = QListWidgetItem()
-                                ListWidgetItem.setText(
-                                    StandardFunctions.TranslationsMapping(
-                                        WorkbenchName, MenuName
-                                    )
-                                )
-                                if Icon is not None:
-                                    ListWidgetItem.setIcon(Icon)
-                                ListWidgetItem.setData(
-                                    Qt.ItemDataRole.UserRole, [key, CommandName]
-                                )  # add here the toolbar name as hidden data
+                        IsInList = False
+                        for k in range(self.form.PanelSelected_CP.count()):
+                            if (
+                                self.form.PanelSelected_CP.item(k).text()
+                                == ListWidgetItem.text()
+                            ):
+                                IsInList = True
 
-                                IsInList = False
-                                for k in range(self.form.PanelSelected_CP.count()):
-                                    if (
-                                        self.form.PanelSelected_CP.item(k).text()
-                                        == ListWidgetItem.text()
-                                    ):
-                                        IsInList = True
-
-                                if IsInList is False:
-                                    self.form.PanelSelected_CP.addItem(ListWidgetItem)
+                        if IsInList is False:
+                            self.form.PanelSelected_CP.addItem(ListWidgetItem)
         
         # Update the panel lists
         self.LoadPanels                         
@@ -3371,7 +3387,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                 Icon = self.ReturnCommandIcon(pixMap)
                                 if Icon is None or (Icon is not None and Icon.isNull()):                                                
                                     Icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
-                        
                         
                         # Set the default check states
                         checked_small = Qt.CheckState.Checked

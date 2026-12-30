@@ -1109,6 +1109,8 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         # Get the global new panels
         NewPanelCommands = self.Dict_ReturnNewPanel(self.Dict_RibbonCommandPanel)
         ToolbarItems.update(NewPanelCommands)
+        # Get the macro commands
+        ToolbarItems.update(self.ReturnMacroButtons(ToolbarItems))
         
         for key, value in list(ToolbarItems.items()):
             # Go through the selected items, if they mach continue
@@ -1117,38 +1119,51 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                 if key == toolbar:
                     for j in range(len(value)):
                         CommandName = value[j]
+                        # get the icon for this command if there isn't one, leave it None
+                        Icon = QIcon()
+                        Icon = self.ReturnCommandIcon(CommandName=CommandName)
+                        
+                        MenuName = ""
                         for ToolbarCommand in self.List_Commands:
                             if ToolbarCommand[0] == CommandName or ToolbarCommand[2] == CommandName:
                                 # Get the command
                                 MenuName = ToolbarCommand[4].replace("&", "")
+                            
+                        if CommandName.startswith("Std_Macro"):
+                            preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+                            if CommandName in preferences.GetGroups():
+                                preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")
+                                
+                                pixMap = preferences.GetString("Pixmap")
+                                Icon = self.ReturnCommandIcon(pixMap)
+                                if Icon is None or (Icon is not None and Icon.isNull()):                                                
+                                    Icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
+                                
+                                MenuName = preferences.GetString("Menu")
 
-                                # get the icon for this command if there isn't one, leave it None
-                                Icon = QIcon()
-                                Icon = self.ReturnCommandIcon(CommandName=CommandName)
+                        # Define a new ListWidgetItem.
+                        ListWidgetItem = QListWidgetItem()
+                        ListWidgetItem.setText(
+                            StandardFunctions.TranslationsMapping(
+                                WorkbenchName, MenuName
+                            )
+                        )
+                        if Icon is not None:
+                            ListWidgetItem.setIcon(Icon)
+                        ListWidgetItem.setData(
+                            Qt.ItemDataRole.UserRole, [key, CommandName]
+                        )  # add here the toolbar name as hidden data
 
-                                # Define a new ListWidgetItem.
-                                ListWidgetItem = QListWidgetItem()
-                                ListWidgetItem.setText(
-                                    StandardFunctions.TranslationsMapping(
-                                        WorkbenchName, MenuName
-                                    )
-                                )
-                                if Icon is not None:
-                                    ListWidgetItem.setIcon(Icon)
-                                ListWidgetItem.setData(
-                                    Qt.ItemDataRole.UserRole, [key, CommandName]
-                                )  # add here the toolbar name as hidden data
+                        IsInList = False
+                        for k in range(self.form.PanelSelected_CP.count()):
+                            if (
+                                self.form.PanelSelected_CP.item(k).text()
+                                == ListWidgetItem.text()
+                            ):
+                                IsInList = True
 
-                                IsInList = False
-                                for k in range(self.form.PanelSelected_CP.count()):
-                                    if (
-                                        self.form.PanelSelected_CP.item(k).text()
-                                        == ListWidgetItem.text()
-                                    ):
-                                        IsInList = True
-
-                                if IsInList is False:
-                                    self.form.PanelSelected_CP.addItem(ListWidgetItem)
+                        if IsInList is False:
+                            self.form.PanelSelected_CP.addItem(ListWidgetItem)
 
         # # Enable the apply button
         # if self.CheckChanges() is True:
@@ -1190,12 +1205,15 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         # Create item that defines the custom toolbar
         MenuName = ""
         Commands = []
+        PixMap = ""
         for i in range(self.form.PanelSelected_CP.count()):
             ListWidgetItem = self.form.PanelSelected_CP.item(i)
+            # MenuName = ListWidgetItem.text()
+            CommandName = ListWidgetItem.data(Qt.ItemDataRole.UserRole)[1]
             # if the translated menuname from the ListWidgetItem is equel to the MenuName from the command
             # Add the commandName to the list commandslist for this custom panel
             for CommandItem in self.List_Commands:
-                if CommandItem[0] == ListWidgetItem.data(Qt.ItemDataRole.UserRole)[1]:
+                if CommandItem[0] == CommandName and CommandName.startswith("Std_Macro") is False:
                     MenuName = CommandItem[2].replace("&", "")
                     # For FC 1.1.0, use commandnames instead of menu names
                     if StandardFunctions.checkFreeCADVersion(
@@ -1205,15 +1223,28 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                             Parameters.FreeCAD_Version["gitVersion"],
                         ) is True:
                         MenuName = CommandItem[0]
-                        Commands.append(MenuName)
+            
+            # Get info for macro buttons
+            if CommandName.startswith("Std_Macro"):
+                preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+                if CommandName in preferences.GetGroups():
+                    preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")
+                    
+                    PixMap = preferences.GetString("Pixmap")
+                    Icon = self.ReturnCommandIcon(PixMap)
+                    if Icon is None or (Icon is not None and Icon.isNull()):                                                
+                        Icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
+                    
+                    MenuName = CommandName
+            Commands.append(MenuName)
 
-                    # Get the original toolbar
-                    OriginalToolbar = ListWidgetItem.data(Qt.ItemDataRole.UserRole)[0]
+            # Get the original toolbar
+            OriginalToolbar = ListWidgetItem.data(Qt.ItemDataRole.UserRole)[0]
 
-                    # Create or modify the dict that will be entered
-                    StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["customToolbars", WorkBenchName, CustomPanelTitle + Suffix, "commands", MenuName])
-                    # Update the custom toolbar dict
-                    self.Dict_RibbonCommandPanel["customToolbars"][WorkBenchName][CustomPanelTitle + Suffix]["commands"][MenuName] = OriginalToolbar                    
+            # Create or modify the dict that will be entered
+            StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["customToolbars", WorkBenchName, CustomPanelTitle + Suffix, "commands", MenuName])
+            # Update the custom toolbar dict
+            self.Dict_RibbonCommandPanel["customToolbars"][WorkBenchName][CustomPanelTitle + Suffix]["commands"][MenuName] = OriginalToolbar                    
 
         # Check if the custom panel is selected in the Json file
         IsInList = False
@@ -1241,8 +1272,9 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["workbenches", WorkBenchName, "toolbars", CustomPanelTitle + Suffix, "commands", Command, "text"], endEmpty=True)
             StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["workbenches", WorkBenchName, "toolbars", CustomPanelTitle + Suffix, "commands", Command, "icon"], endEmpty=True)
             self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["commands"][Command]["size"] = "small"
-            self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["commands"][Command]["text"] = ""
-            self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["commands"][Command]["icon"] = ""
+            self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["commands"][Command]["text"] = MenuName
+            self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["commands"][Command]["icon"] = PixMap
+        StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["workbenches", WorkBenchName, "toolbars", CustomPanelTitle + Suffix, "order"], endEmpty=True)
         self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["order"] = Commands
 
         AddPanel = True
@@ -2130,7 +2162,8 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             # Update the IconList
             RibbonBar.List_CommandIcons = self.List_CommandIcons
             RibbonBar.List_WorkBenchIcons = self.List_WorkBenchIcons
-            RibbonBar.workBenchDict = self.Dict_RibbonCommandPanel
+            RibbonBar.workBenchDict.update(self.Dict_RibbonCommandPanel)
+            # RibbonBar.workBenchDict = self.Dict_RibbonCommandPanel
             # Go throug the customized categories and save any changes 
             RibbonBar.handleContextMenuAction("Start")
             # Clear the lists
@@ -2142,7 +2175,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         # Update the IconList
         RibbonBar.List_CommandIcons = self.List_CommandIcons
         RibbonBar.List_WorkBenchIcons = self.List_WorkBenchIcons
-        RibbonBar.workBenchDict = self.Dict_RibbonCommandPanel       
+        RibbonBar.workBenchDict.update(self.Dict_RibbonCommandPanel)      
         RibbonBar.on_ApplyClicked()
         return
     
@@ -2817,6 +2850,26 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                             ]
                         )
         return Commands
+    
+    def ReturnMacroButtons(self, wbToolbars = []):
+        # Get the data from the parameters   
+        preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+                        
+        # Go trough the list
+        if "workbenches" in self.Dict_RibbonCommandPanel:
+            for WorkBenchItem in self.Dict_RibbonCommandPanel["workbenches"] :
+                if "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]:
+                    for ToolBar in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"]:
+                        if ("commands" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]
+                            and len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]["commands"]) > 0
+                        ):
+                            for CommandName in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]["commands"]:
+                                if CommandName in preferences.GetGroups():
+                                    StandardFunctions.add_keys_nested_dict(wbToolbars, [ToolBar], default=[])
+                                    if type(wbToolbars[ToolBar]) is list:
+                                        wbToolbars[ToolBar].append(CommandName)
+            
+        return wbToolbars
     
     def List_ReturnCustomToolbars(self):
         """

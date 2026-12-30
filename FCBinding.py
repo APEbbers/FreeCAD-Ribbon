@@ -7211,6 +7211,12 @@ class ModernMenu(RibbonBar):
                 #
                 # 1. Get the buttons from the mainWindow. This way you will get dropdown like "electro magnetic boundarys from the FEM wob"
                 # Get the toolbar from the mainwindow
+                                
+                # 3 If it is a macrobutton create a botton from it
+                if key.startswith("Std_Macro"):
+                    Button = self.CreateButtonFromCommand(key, False)
+                    ButtonList.append(Button)
+                
                 try:
                     TB = mw.findChildren(QToolBar, value)
                     allButtons = TB[0].findChildren(QToolButton)
@@ -7223,7 +7229,7 @@ class ModernMenu(RibbonBar):
                 # Find the matching button and add it the the button list
                 for i in range(len(allButtons)):
                     button: QToolButton = allButtons[i]
-                    if button.defaultAction().data() == key:
+                    if button.defaultAction().data() == key and key.startswith("Std_Macro") is False:
                         button.setObjectName(key)
                         ButtonList.append(button)
                         ShadowList.append(key)
@@ -7248,7 +7254,10 @@ class ModernMenu(RibbonBar):
                             Button.setIcon(Icon)    
                             action = Command.getAction()                        
                             Button.addActions(action)
-                            Button.setDefaultAction(action[0])
+                            if type(action) is list and len(action) > 0:
+                                Button.setDefaultAction(action[0])
+                            if type(action) is QAction:
+                                Button.setDefaultAction(action)
                         
                             Button.setText(CommandInfoCorrections(CommandName)["menuText"])
                             # Set the commandName as objectName as backup
@@ -7268,6 +7277,7 @@ class ModernMenu(RibbonBar):
                     if Parameters.DEBUG_MODE is True:
                         StandardFunctions.Print(f"Ribbon UI:\n{e}", 'Warning')
                     continue
+
         return ButtonList
 
     def CreateButtonFromCommand(self, CommandName: str, ActivateWorkBench = True):
@@ -8317,6 +8327,8 @@ class ModernMenu(RibbonBar):
                 else:
                     try:
                         action = button.defaultAction()
+                        if action is None:
+                            action = QAction()
                         CommandName = button.objectName()     
                         # Make sure that the CommandName is correct                   
                         if CommandName == "qt_toolbutton_menubutton" or CommandName == "qt_toolbar_ext_button":                            
@@ -8331,7 +8343,15 @@ class ModernMenu(RibbonBar):
                             continue
                         
                         # get the action text
+                        text = ""
+                        # if CommandName.startswith("Std_Macro") is False:
                         text = action.text()
+                        # if CommandName.startswith("Std_Macro"):
+                        #     preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+                        #     if CommandName in preferences.GetGroups():
+                        #         preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")
+                        #         text = preferences.GetString("Menu")
+                        #         action.setText(preferences.GetString("Menu"))
                         try:
                             # If the text is not from a hardcoded dropdown:
                             if len(action.data().split(", ")) <= 1:
@@ -8369,6 +8389,19 @@ class ModernMenu(RibbonBar):
                             if Parameters.DEBUG_MODE is True:
                                 StandardFunctions.Print(f"Ribbon UI: No alternative text!. WB={workbenchName}, cmd={action.data()}, key={e}")
                             text = action.text()
+                            
+                        # # If it is a macrobutton get its stored icon
+                        # if CommandName.startswith("Std_Macro"):
+                        #     preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+                        #     if CommandName in preferences.GetGroups():
+                        #         preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")
+                        #         # Set the icon                                
+                        #         Icon = self.ReturnCommandIcon(preferences.GetString("Pixmap"))
+                        #         if Icon is None or (Icon is not None and Icon.isNull()): 
+                        #             Icon = QIcon()                                               
+                        #             Icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
+                        #         action.setIcon(Icon)
+                                
                                                 
                         # Try to get the icon from the stored freecad icons                      
                         FreeCAD_Icons = os.path.abspath(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons"))
@@ -8392,7 +8425,7 @@ class ModernMenu(RibbonBar):
                                 Icon = self.ReturnCommandIcon(CommandName, pixmap)
                             if Icon is not None and Icon.isNull() is False:
                                 action.setIcon(Icon)
-                                
+                        
                         # Check if there is an Icon. if not add a replacement
                         if Icon.pixmap(64,64).toImage().bytesPerLine() < 256  and "Std_Macro" not in CommandName:
                             Icon = Gui.getIcon("preferences-workbenches")
@@ -8908,26 +8941,34 @@ class ModernMenu(RibbonBar):
                             if toolbar not in ListPanels:
                                 ListPanels.append(toolbar)
 
+                    print(ListPanels)
                     # Add the original panels
                     for toolbar in ListPanels:
                         TB = mw.findChildren(QToolBar, toolbar)
                         if TB is not None:
+                            if toolbar in self.workBenchDict["workbenches"][WorkBenchName]["toolbars"]:
+                                StandardFunctions.add_keys_nested_dict(self.workBenchDict, ["workbenches", WorkBenchName, "toolbars", toolbar, "Enabled"], endEmpty=True)
+                                self.workBenchDict["workbenches"][WorkBenchName]["toolbars"][toolbar]["Enabled"] = True
+                                
                             # Create the panel based on the toolbars
-                            newPanel = self.CreatePanel(workbenchName=WorkBenchName, panelName=toolbar, addPanel=False, Dict=self.workBenchDict, showEnableControl=True, ActivateButtons=True)                                                                        
-                            # show the enable checkboxes  
-                            titleLayout: QHBoxLayout = newPanel._titleLayout
-                            EnableControl = titleLayout.itemAt(0).widget()
-                            if EnableControl is not None:
-                                EnableControl.setVisible(True)
-                                EnableControl.setChecked(True)
-                            # Add the original panel to the orderList
-                            if toolbar not in orderList:
-                                orderList.append(toolbar)
-                            # Add the panel
-                            index = orderList.index(toolbar)
-                            self.currentCategory().insertWidget(newPanel, index)
-                            # Update the dict of the currentCategory with the new panel
-                            self.currentCategory()._panels[newPanel.objectName()] = newPanel
+                            newPanel = self.CreatePanel(workbenchName=WorkBenchName, panelName=toolbar, addPanel=False, Dict=self.workBenchDict, showEnableControl=True, ActivateButtons=True, CheckCustomPanels=False)                                                                        
+                            print(newPanel)
+                            if newPanel is not None:
+                                # show the enable checkboxes  
+                                titleLayout: QHBoxLayout = newPanel._titleLayout
+                                EnableControl = titleLayout.itemAt(0).widget()
+                                if EnableControl is not None:
+                                    EnableControl.setVisible(True)
+                                    EnableControl.setChecked(True)
+                                # Add the original panel to the orderList
+                                if toolbar not in orderList:
+                                    orderList.append(toolbar)
+                                # Add the panel
+                                index = orderList.index(toolbar)
+                                self.currentCategory().insertWidget(newPanel, index)
+                                # Update the dict of the currentCategory with the new panel
+                                self.currentCategory()._panels[newPanel.objectName()] = newPanel
+                                newPanel.setVisible(True)
                     
                     # Remove the custom panel
                     #
