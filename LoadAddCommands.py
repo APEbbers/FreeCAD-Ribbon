@@ -155,6 +155,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         
         self.List_CommandIcons = IconList
         self.List_IgnoredWorkbenches = ribbonStructure["ignoredWorkbenches"]
+        self.Dict_RibbonCommandPanel = ribbonStructure
     
         # # this will create a Qt widget from our ui file
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "AddCommands.ui"))
@@ -403,7 +404,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
 
         # Add dropdownbuttons to the list of commands
         try:
-            for DropDownCommand, Commands in RibbonBar.workBenchDict["dropdownButtons"].items():
+            for DropDownCommand, Commands in self.Dict_RibbonCommandPanel["dropdownButtons"].items():
                 if isinstance(Commands, list):
                     CommandName = Commands[0][0]
                     IconName = ""
@@ -420,7 +421,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                         ]
                     )
                 else:
-                    del RibbonBar.workBenchDict["dropdownButtons"]
+                    del self.Dict_RibbonCommandPanel["dropdownButtons"]
                     StandardFunctions.Print(
                         "dropdownbuttons have wrong format. Please create them again!",
                         "Warning",
@@ -533,7 +534,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             self.on_CreateControl_DDB_clicked,
         )
 
-        # Connect  dropdownselector on the create dropdown button Tab
+        # Connect dropdownselector on the create dropdown button Tab
         def CommandList_DDB():
             self.on_CommandList_DDB_activated()
 
@@ -771,7 +772,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         return    
        
     def LoadCommands(self):
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
+        # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
         
         """Fill the Quick Commands Available and Selected"""
         self.form.CommandsAvailable_NP.clear()
@@ -809,6 +810,24 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             # If the command is from an ignored workbench, skip it
             WorkBenchName = CommandItem[3]            
             WorkbenchTitle = ""
+            
+            # Check if there are custom names and use that
+            if ("workbenches" in self.Dict_RibbonCommandPanel 
+                and WorkBenchName in self.Dict_RibbonCommandPanel["workbenches"] 
+                and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]
+            ):
+                for ToolBar in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]:
+                    if("commands" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]
+                        and len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"]) > 0
+                    ):
+                        for CommandName_2 in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"]:
+                            if (CommandName == CommandName_2 
+                                and "text" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]
+                                and self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"] != ""
+                                and self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"] != MenuNameTranslated
+                            ):
+                                MenuNameTranslated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"]
+            
             try:
                 WorkbenchTitle = Gui.getWorkbench(WorkBenchName).MenuText
             except Exception:
@@ -851,7 +870,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                             self.listWidgetItems_DDB.append(ListWidgetItem.clone())
 
                     # If there are any dropdown buttons in the json file, add them to the dropdown list
-                    if (str(CommandName).endswith("_ddb") and "dropdownButtons" in RibbonBar.workBenchDict):
+                    if (str(CommandName).endswith("_ddb") and "dropdownButtons" in self.Dict_RibbonCommandPanel):
                         self.form.CommandList_DDB.addItem(CommandName.replace("_ddb", ""))
 
                     ShadowList.append(CommandName)
@@ -931,24 +950,24 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             for CustomToolbar in CustomToolbars:
                 wbToolbars.append(CustomToolbar)
             # Get the custom panels
-            if "customToolbars" in RibbonBar.workBenchDict:
+            if "customToolbars" in self.Dict_RibbonCommandPanel:
                 CustomPanel = self.List_ReturnCustomPanel(
-                    RibbonBar.workBenchDict, WorkBenchName=WorkBenchName
+                    self.Dict_RibbonCommandPanel, WorkBenchName=WorkBenchName
                 )
                 for CustomToolbar in CustomPanel:
                     if CustomToolbar[1] == WorkBenchTitle or CustomToolbar[1] == "Global":
                         wbToolbars.append(CustomToolbar[0])
             # Get the new panels per workbench
-            if "newPanels" in RibbonBar.workBenchDict:
+            if "newPanels" in self.Dict_RibbonCommandPanel:
                 NewPanels = self.List_ReturnNewPanel(
-                    RibbonBar.workBenchDict, WorkBenchName=WorkBenchName, PanelDict="newPanels"
+                    self.Dict_RibbonCommandPanel, WorkBenchName=WorkBenchName, PanelDict="newPanels"
                 )
                 for Newpanel in NewPanels:
                     if Newpanel[1] == WorkBenchTitle:
                         wbToolbars.append(Newpanel[0])
                 # Get the new panels globally
                 NewPanels = self.List_ReturnNewPanel(
-                    RibbonBar.workBenchDict, WorkBenchName="Global", PanelDict="newPanels"
+                    self.Dict_RibbonCommandPanel, WorkBenchName="Global", PanelDict="newPanels"
                 )
                 for Newpanel in NewPanels:
                     if Newpanel[1] == "Global":
@@ -965,8 +984,8 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                 if Toolbar in shadowList:
                     continue
                 IsIgnored = False
-                if "ignoredToolbars" in RibbonBar.workBenchDict:
-                    for IgnoredToolbar in RibbonBar.workBenchDict["ignoredToolbars"]:
+                if "ignoredToolbars" in self.Dict_RibbonCommandPanel:
+                    for IgnoredToolbar in self.Dict_RibbonCommandPanel["ignoredToolbars"]:
                         if Toolbar.lower() == IgnoredToolbar.lower():
                             IsIgnored = True
 
@@ -981,9 +1000,17 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                                 else:
                                     ToolbarTransLated = ToolBarItem[0]
                         # If it is a custom toolbar, remove the suffix
-                        ToolbarTransLated = ToolbarTransLated.replace("_custom", "").replace(
-                            "_newPanel", ""
-                        )
+                        ToolbarTransLated = ToolbarTransLated.replace("_custom", "").replace("_newPanel", "")
+                        
+                        # Check if an alternative name is present in the dict
+                        if ("workbenches" in self.Dict_RibbonCommandPanel 
+                        and WorkBenchName in self.Dict_RibbonCommandPanel["workbenches"] 
+                        and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]
+                        ):
+                            for Toolbar_2 in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]:
+                                if Toolbar == Toolbar_2:
+                                    if "title" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar_2]:
+                                        ToolbarTransLated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar_2]["title"]
                         
                         # Remove possible workbench names from the titles
                         title = ToolbarTransLated
@@ -1061,7 +1088,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         return
 
     def on_AddPanel_CP_clicked(self):
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
+        # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
         
         SelectedToolbars = self.form.PanelAvailable_CP.selectedItems()
 
@@ -1077,10 +1104,10 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         CustomCommands = self.Dict_ReturnCustomToolbars_Global()
         ToolbarItems.update(CustomCommands)
         # Get the new panels from each installed workbench
-        NewPanelCommands = self.Dict_ReturnNewPanel(RibbonBar.workBenchDict, WorkbenchName)
+        NewPanelCommands = self.Dict_ReturnNewPanel(self.Dict_RibbonCommandPanel, WorkbenchName)
         ToolbarItems.update(NewPanelCommands)
         # Get the global new panels
-        NewPanelCommands = self.Dict_ReturnNewPanel(RibbonBar.workBenchDict)
+        NewPanelCommands = self.Dict_ReturnNewPanel(self.Dict_RibbonCommandPanel)
         ToolbarItems.update(NewPanelCommands)
         
         for key, value in list(ToolbarItems.items()):
@@ -1184,9 +1211,9 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                     OriginalToolbar = ListWidgetItem.data(Qt.ItemDataRole.UserRole)[0]
 
                     # Create or modify the dict that will be entered
-                    StandardFunctions.add_keys_nested_dict(RibbonBar.workBenchDict, ["customToolbars", WorkBenchName, CustomPanelTitle + Suffix, "commands", MenuName])
+                    StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["customToolbars", WorkBenchName, CustomPanelTitle + Suffix, "commands", MenuName])
                     # Update the custom toolbar dict
-                    RibbonBar.workBenchDict["customToolbars"][WorkBenchName][CustomPanelTitle + Suffix]["commands"][MenuName] = OriginalToolbar                    
+                    self.Dict_RibbonCommandPanel["customToolbars"][WorkBenchName][CustomPanelTitle + Suffix]["commands"][MenuName] = OriginalToolbar                    
 
         # Check if the custom panel is selected in the Json file
         IsInList = False
@@ -1203,20 +1230,20 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             self.form.CustomToolbarSelector_CP.setCurrentText(f"{CustomPanelTitle}, {WorkBenchTitle}")
 
         # Add the order of panels to the Json file
-        StandardFunctions.add_keys_nested_dict(RibbonBar.workBenchDict, ["workbenches", WorkBenchName, "toolbars", "order"])
-        ToolbarOrder: list = RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"]["order"]
+        StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["workbenches", WorkBenchName, "toolbars", "order"])
+        ToolbarOrder: list = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]["order"]
         if (CustomPanelTitle + Suffix) not in ToolbarOrder:
             ToolbarOrder.append(CustomPanelTitle + Suffix)
-        RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"]["order"] = ToolbarOrder
+        self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]["order"] = ToolbarOrder
         
         for Command in Commands:
-            StandardFunctions.add_keys_nested_dict(RibbonBar.workBenchDict, ["workbenches", WorkBenchName, "toolbars", CustomPanelTitle + Suffix, "commands", Command, "size"], endEmpty=True)            
-            StandardFunctions.add_keys_nested_dict(RibbonBar.workBenchDict, ["workbenches", WorkBenchName, "toolbars", CustomPanelTitle + Suffix, "commands", Command, "text"], endEmpty=True)
-            StandardFunctions.add_keys_nested_dict(RibbonBar.workBenchDict, ["workbenches", WorkBenchName, "toolbars", CustomPanelTitle + Suffix, "commands", Command, "icon"], endEmpty=True)
-            RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["commands"][Command]["size"] = "small"
-            RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["commands"][Command]["text"] = ""
-            RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["commands"][Command]["icon"] = ""
-        RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["order"] = Commands
+            StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["workbenches", WorkBenchName, "toolbars", CustomPanelTitle + Suffix, "commands", Command, "size"], endEmpty=True)            
+            StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["workbenches", WorkBenchName, "toolbars", CustomPanelTitle + Suffix, "commands", Command, "text"], endEmpty=True)
+            StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["workbenches", WorkBenchName, "toolbars", CustomPanelTitle + Suffix, "commands", Command, "icon"], endEmpty=True)
+            self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["commands"][Command]["size"] = "small"
+            self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["commands"][Command]["text"] = ""
+            self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["commands"][Command]["icon"] = ""
+        self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][CustomPanelTitle + Suffix]["order"] = Commands
 
         AddPanel = True
 
@@ -1225,7 +1252,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             workbenchName=WorkBenchName,
             panelName=CustomPanelTitle + Suffix,
             addPanel=AddPanel,
-            Dict=RibbonBar.workBenchDict,
+            Dict=self.Dict_RibbonCommandPanel,
             UpdateDict=True,
             ignoreColumnLimit=True,
             showEnableControl=True,
@@ -1237,7 +1264,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         
         # Remove the original panels
         panelsToRemove = []
-        for key, value in RibbonBar.workBenchDict["customToolbars"][WorkBenchName][CustomPanelTitle + Suffix]["commands"].items():
+        for key, value in self.Dict_RibbonCommandPanel["customToolbars"][WorkBenchName][CustomPanelTitle + Suffix]["commands"].items():
             for title, objPanel in RibbonBar.currentCategory().panels().items():
                 if objPanel.objectName() == value:
                     # hide the enable checkboxes and hide the panel if it is unchecked
@@ -1249,8 +1276,8 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                         # Hide the panel
                         objPanel.hide()
                         # Write the state to the structure
-                        StandardFunctions.add_keys_nested_dict(RibbonBar.workBenchDict, ["workbenches", WorkBenchName, "toolbars", objPanel.objectName(), "Enabled"])
-                        RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"][objPanel.objectName()]["Enabled"] = False
+                        StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["workbenches", WorkBenchName, "toolbars", objPanel.objectName(), "Enabled"])
+                        self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][objPanel.objectName()]["Enabled"] = False
                                 
         # Remove the panels also from the current category. Othewise the will showup on clicking Ok
         for panel in panelsToRemove:
@@ -1259,7 +1286,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         return
 
     def on_CustomToolbarSelector_CP_activated(self):
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
+        # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
         
         self.form.PanelSelected_CP.clear()
 
@@ -1289,13 +1316,13 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                 []
             )  # Create a shadow list. To check if items are already existing.
             WorkBenchName = ""
-            for WorkBench in RibbonBar.workBenchDict["customToolbars"]:
-                for CustomToolbar in RibbonBar.workBenchDict["customToolbars"][WorkBench]:
+            for WorkBench in self.Dict_RibbonCommandPanel["customToolbars"]:
+                for CustomToolbar in self.Dict_RibbonCommandPanel["customToolbars"][WorkBench]:
                     if CustomToolbar == CustomPanelTitle:
                         WorkBenchName = WorkBench
 
                         # Get the commands and their original toolbar
-                        for key, value in list(RibbonBar.workBenchDict["customToolbars"][WorkBenchName][CustomPanelTitle]["commands"].items()):
+                        for key, value in list(self.Dict_RibbonCommandPanel["customToolbars"][WorkBenchName][CustomPanelTitle]["commands"].items()):
                             for CommandItem in self.List_Commands:
                                 # Check if the items is already there
                                 # if not, continue
@@ -1349,13 +1376,13 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             if WorkBench[2] == WorkBenchTitle:
                 WorkBenchName = WorkBench[0]
                 try:
-                    for panel, commands in list(RibbonBar.workBenchDict["customToolbars"][WorkBenchName].items()):
+                    for panel, commands in list(self.Dict_RibbonCommandPanel["customToolbars"][WorkBenchName].items()):
                         if panel == CustomPanelTitle:
                             # Get the order list
-                            orderList: list = RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"]["order"]
+                            orderList: list = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]["order"]
                             
                             ListPanels = []
-                            for command, toolbar in RibbonBar.workBenchDict["customToolbars"][WorkBenchName][panel]["commands"].items():
+                            for command, toolbar in self.Dict_RibbonCommandPanel["customToolbars"][WorkBenchName][panel]["commands"].items():
                                 if toolbar not in ListPanels:
                                     ListPanels.append(toolbar)
 
@@ -1364,7 +1391,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                                 TB = mw.findChildren(QToolBar, toolbar)
                                 if TB is not None:
                                     # Create the panel based on the toolbars
-                                    newPanel = RibbonBar.CreatePanel(workbenchName=WorkBenchName, panelName=toolbar, addPanel=False, Dict=RibbonBar.workBenchDict, showEnableControl=True, ActivateButtons=True, CheckCustomPanels=False)                                                                        
+                                    newPanel = RibbonBar.CreatePanel(workbenchName=WorkBenchName, panelName=toolbar, addPanel=False, Dict=self.Dict_RibbonCommandPanel, showEnableControl=True, ActivateButtons=True, CheckCustomPanels=False)                                                                        
                                     if newPanel is not None:
                                     # show the enable checkboxes  
                                         titleLayout: QHBoxLayout = newPanel._titleLayout
@@ -1418,7 +1445,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
     
     # region - Create dropdown buttons tab
     def on_CreateControl_DDB_clicked(self):
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
+        # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
         
         DropDownButton = []
         DropDownName = ""
@@ -1458,10 +1485,10 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
 
             # Create or modify the dict that will be entered
             Suffix = "_ddb"
-            StandardFunctions.add_keys_nested_dict(RibbonBar.workBenchDict["dropdownButtons"], [DropDownName + Suffix], endEmpty=True)
+            StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel["dropdownButtons"], [DropDownName + Suffix], endEmpty=True)
 
         # Update the dict
-        RibbonBar.workBenchDict["dropdownButtons"][DropDownName + Suffix] = DropDownButton
+        self.Dict_RibbonCommandPanel["dropdownButtons"][DropDownName + Suffix] = DropDownButton
 
         # Add the dropdown button to the command list widgets
         FirstCommand = DropDownButton[0][0]
@@ -1489,12 +1516,12 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             # Add the command to the temporary list
             self.newDDBList.append(DropDownName)
 
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
-        RibbonBar.workBenchDict["dropdownButtons"].update(RibbonBar.workBenchDict["dropdownButtons"])
+        # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        self.Dict_RibbonCommandPanel["dropdownButtons"].update(self.Dict_RibbonCommandPanel["dropdownButtons"])
         return
 
     def on_CommandList_DDB_activated(self):
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
+        # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
 
         self.form.NewControl_DDB.clear()
         DropDownControl = self.form.CommandList_DDB.currentText() + "_ddb"
@@ -1504,10 +1531,10 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             return
 
         # if the dropdown text is not empty, continue
-        if DropDownControl != "" and "dropdownButtons" in RibbonBar.workBenchDict:
+        if DropDownControl != "" and "dropdownButtons" in self.Dict_RibbonCommandPanel:
             # Go through the dropdown buttons.
             for DropDownButton, Commands in list(
-                RibbonBar.workBenchDict["dropdownButtons"].items()
+                self.Dict_RibbonCommandPanel["dropdownButtons"].items()
             ):
                 # If the DropDownButton is equal to the text in the combobox, go through its commands
                 if DropDownButton == DropDownControl:
@@ -1541,24 +1568,24 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         return
 
     def on_RemoveControl_DDB_clicked(self):
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
+        # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
         
         DropDownControl = self.form.CommandList_DDB.currentText() + "_ddb"
 
-        if DropDownControl != "" and "dropdownButtons" in RibbonBar.workBenchDict:
+        if DropDownControl != "" and "dropdownButtons" in self.Dict_RibbonCommandPanel:
             for DropDownButton, Commands in list(
-                RibbonBar.workBenchDict["dropdownButtons"].items()
+                self.Dict_RibbonCommandPanel["dropdownButtons"].items()
             ):
                 if DropDownButton == DropDownControl:
                     # remove the custom toolbar also from the workbenches dict
-                    del RibbonBar.workBenchDict["dropdownButtons"][DropDownButton]
+                    del self.Dict_RibbonCommandPanel["dropdownButtons"][DropDownButton]
 
                     # remove the command from the quickaccess toolbar
                     newList = []
-                    for item in RibbonBar.workBenchDict["quickAccessCommands"]:
+                    for item in self.Dict_RibbonCommandPanel["quickAccessCommands"]:
                         if item != DropDownControl:
                             newList.append(item)
-                    RibbonBar.workBenchDict["quickAccessCommands"] = newList
+                    self.Dict_RibbonCommandPanel["quickAccessCommands"] = newList
 
                     # remove the control from the combobox
                     for i in range(self.form.CommandList_DDB.count()):
@@ -2103,6 +2130,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             # Update the IconList
             RibbonBar.List_CommandIcons = self.List_CommandIcons
             RibbonBar.List_WorkBenchIcons = self.List_WorkBenchIcons
+            RibbonBar.workBenchDict = self.Dict_RibbonCommandPanel
             # Go throug the customized categories and save any changes 
             RibbonBar.handleContextMenuAction("Start")
             # Clear the lists
@@ -2110,7 +2138,11 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         return
 
     def on_Apply_Clicked(self):
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")       
+        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        # Update the IconList
+        RibbonBar.List_CommandIcons = self.List_CommandIcons
+        RibbonBar.List_WorkBenchIcons = self.List_WorkBenchIcons
+        RibbonBar.workBenchDict = self.Dict_RibbonCommandPanel       
         RibbonBar.on_ApplyClicked()
         return
     
@@ -2178,6 +2210,24 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                     pass
                 if WorkBenchName in self.List_IgnoredWorkbenches or WorkbenchTitle in self.List_IgnoredWorkbenches:
                     continue
+                
+                # Check if there are custom names and use that
+                # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
+                if ("workbenches" in self.Dict_RibbonCommandPanel 
+                    and WorkBenchName in self.Dict_RibbonCommandPanel["workbenches"] 
+                    and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]
+                ):
+                    for ToolBar in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]:
+                        if("commands" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]
+                            and len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"]) > 0
+                        ):
+                            for CommandName_2 in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"]:
+                                if (CommandName == CommandName_2 
+                                    and "text" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]
+                                    and self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"] != ""
+                                    and self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"] != MenuNameTranslated
+                                ):
+                                    MenuNameTranslated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"]
 
                 if MenuNameTranslated != "":
                     if (
@@ -2348,6 +2398,24 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                     pass
                 if WorkBenchName in self.List_IgnoredWorkbenches or WorkbenchTitle in self.List_IgnoredWorkbenches:
                     continue
+                
+                # Check if there are custom names and use that
+                # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
+                if ("workbenches" in self.Dict_RibbonCommandPanel 
+                    and WorkBenchName in self.Dict_RibbonCommandPanel["workbenches"] 
+                    and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]
+                ):
+                    for ToolBar in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]:
+                        if("commands" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]
+                            and len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"]) > 0
+                        ):
+                            for CommandName_2 in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"]:
+                                if (CommandName == CommandName_2 
+                                    and "text" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]
+                                    and self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"] != ""
+                                    and self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"] != MenuNameTranslated
+                                ):
+                                    MenuNameTranslated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"]
 
                 if MenuNameTranslated != "":
                     if (
@@ -2568,7 +2636,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         Returns:
             QIcon: the command icon.
         """
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
+        # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon") 
         
         if CommandName is None or CommandName == "":
             return None
@@ -2585,8 +2653,8 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                 if CommandName in item[0]:
                     Icon = item[1]
                     return Icon
-                if (str(CommandName).endswith("_ddb") and "dropdownButtons" in RibbonBar.workBenchDict):
-                    for (DropDownCommand, Commands) in RibbonBar.workBenchDict["dropdownButtons"].items():
+                if (str(CommandName).endswith("_ddb") and "dropdownButtons" in self.Dict_RibbonCommandPanel):
+                    for (DropDownCommand, Commands) in self.Dict_RibbonCommandPanel["dropdownButtons"].items():
                         if DropDownCommand == CommandName and Commands[0][0] == item[0]:
                             Icon = item[1]
 
@@ -2607,8 +2675,8 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                                 StandardFunctions.Print(f"Ribbon UI: {fileName} created from resources", "Log")
                             return Icon
                         
-                        if (str(CommandName).endswith("_ddb") and "dropdownButtons" in RibbonBar.workBenchDict):
-                            for (DropDownCommand,Commands) in RibbonBar.workBenchDict["dropdownButtons"].items():
+                        if (str(CommandName).endswith("_ddb") and "dropdownButtons" in self.Dict_RibbonCommandPanel):
+                            for (DropDownCommand,Commands) in self.Dict_RibbonCommandPanel["dropdownButtons"].items():
                                 if DropDownCommand == CommandName and Commands[0][0] in fileName:
                                     Icon.addPixmap(QPixmap(os.path.join(root, fileName)))
                                     # Add the icons to open the dialog faster a second time
@@ -2627,8 +2695,8 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                     if pixmap == "":
                         pixmap = StandardFunctions.CommandInfoCorrections(CommandName)["pixmap"]
                     Icon = StandardFunctions.returnQiCons_Commands(CommandName, pixmap)
-                    if (str(CommandName).endswith("_ddb") and "dropdownButtons" in RibbonBar.workBenchDict):
-                            for (DropDownCommand,Commands) in RibbonBar.workBenchDict["dropdownButtons"].items():
+                    if (str(CommandName).endswith("_ddb") and "dropdownButtons" in self.Dict_RibbonCommandPanel):
+                            for (DropDownCommand,Commands) in self.Dict_RibbonCommandPanel["dropdownButtons"].items():
                                 if DropDownCommand == CommandName:
                                     pixmap = StandardFunctions.CommandInfoCorrections(Commands[0][0])["pixmap"]
                                     Icon = StandardFunctions.returnQiCons_Commands(Commands[0][0], pixmap)
@@ -3085,12 +3153,12 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         return
 
     def SortedPanelList(self, PanelList_RD: list, WorkBenchName):
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
         
         JsonOrderList = []
         try:
-            if (len(RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"]["order"]) > 0):
-                JsonOrderList = RibbonBar.workBenchDict["workbenches"][WorkBenchName]["toolbars"]["order"]
+            if (len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]["order"]) > 0):
+                JsonOrderList = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]["order"]
         except Exception:
             JsonOrderList = PanelList_RD
 
@@ -3115,7 +3183,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         return PanelList_RD
     
     def LoadPanels(self):
-        RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+        # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
         
         self.form.CustomToolbarSelector_CP.clear()
 
@@ -3124,12 +3192,12 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             translate("FreeCAD Ribbon", "New"), "new"
         )
         try:
-            for WorkBenchName in RibbonBar.workBenchDict["customToolbars"]:
+            for WorkBenchName in self.Dict_RibbonCommandPanel["customToolbars"]:
                 WorkBenchTitle = ""
                 for WorkBenchItem in self.List_Workbenches:
                     if WorkBenchItem[0] == WorkBenchName:
                         WorkBenchTitle = WorkBenchItem[2]
-                for CustomPanelTitle in RibbonBar.workBenchDict["customToolbars"][
+                for CustomPanelTitle in self.Dict_RibbonCommandPanel["customToolbars"][
                     WorkBenchName
                 ]:
                     if WorkBenchTitle != "":

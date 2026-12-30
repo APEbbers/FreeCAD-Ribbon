@@ -3034,14 +3034,14 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                         ToolbarTransLated = ToolBarItem[3]
             
             # Check if an alternative name is present in the dict
-                if ("workbenches" in self.Dict_RibbonCommandPanel 
-                and WorkBenchName in self.Dict_RibbonCommandPanel["workbenches"] 
-                and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]
-                ):
-                    for Toolbar_2 in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]:
-                        if Toolbar == Toolbar_2:
-                            if "title" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar_2]:
-                                ToolbarTransLated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar_2]["title"]
+            if ("workbenches" in self.Dict_RibbonCommandPanel 
+            and WorkBenchName in self.Dict_RibbonCommandPanel["workbenches"] 
+            and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]
+            ):
+                for Toolbar_2 in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]:
+                    if Toolbar == Toolbar_2:
+                        if "title" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar_2]:
+                            ToolbarTransLated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar_2]["title"]
                         
             # Remove possible workbench names from the titles
             title = ToolbarTransLated
@@ -4017,6 +4017,12 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         # self.form.ListCategory_EP.addItem(Gui.getIcon("freecad"), Standard_KeyWord)
         self.form.WorkbenchList_NP.addItem(Gui.getIcon("freecad"), Standard_KeyWord, [Standard_KeyWord, "Standard", "Standard"])
         self.form.ListCategory_DDB.addItem(Gui.getIcon("freecad"), Standard_KeyWord, [Standard_KeyWord, "Standard", "Standard"])
+        
+        # Add "Macro" to the list for the panels
+        Standard_KeyWord = translate("FreeCAD Ribbon", "Macro buttons")
+        self.form.ListCategory_QC.addItem(Gui.getIcon("media-record"), Standard_KeyWord, [Standard_KeyWord, "Macro", "Macro"])
+        self.form.ListCategory_NP.addItem(Gui.getIcon("media-record"), Standard_KeyWord, [Standard_KeyWord, "Macro", "Macro"])
+        self.form.ListCategory_DDB.addItem(Gui.getIcon("media-record"), Standard_KeyWord, [Standard_KeyWord, "Macro", "Macro"])
 
         ListWidgetItem_IS = QListWidgetItem()
         ListWidgetItem_IS.setText("All")
@@ -4383,8 +4389,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     WorkBenchName
                 ]:
                     if WorkBenchTitle != "":
-                        
-                        
                         self.form.CustomToolbarSelector_CP.addItem(
                             f'{CustomPanelTitle.replace("_custom", "")}, {WorkBenchTitle}'
                         )
@@ -5823,6 +5827,79 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                             
                                 ListWidget_Commands.addItem(ListWidgetItem)
                                 ShadowList.append(CommandName)
+                        
+                        if WorkBenchName == "Global" and ListWidget_WorkBenches.currentText() == translate("FreeCAD Ribbon", "Global"):                                          
+                            # Define a commandname for the icon
+                            Icon = QIcon()
+                            Icon = self.ReturnCommandIcon(CommandName=CommandName)
+                                                    
+                            Text = MenuNameTranslated
+                            ListWidgetItem = QListWidgetItem()
+                            ListWidgetItem.setText(Text)
+                            ListWidgetItem.setData(Qt.ItemDataRole.UserRole, CommandName)
+                            if Icon is not None:
+                                ListWidgetItem.setIcon(Icon)
+                            ListWidgetItem.setToolTip(
+                                CommandName
+                            )  # Use the tooltip to store the actual command.
+
+                            if Icon is not None and Icon.isNull() is False:
+                                Allow = False
+                                if SingleCommandsOnly is True:
+                                    command = Gui.Command.get(CommandName)
+                                    if command is not None and len(command.getAction()) == 1:
+                                        Allow = True
+                                    
+                                if SingleCommandsOnly is False or (SingleCommandsOnly is True and Allow is True):
+                                    # Check if there is an Icon. if not add a replacement
+                                    if Icon.pixmap(64,64).toImage().bytesPerLine() < 256:
+                                        # Icon = Gui.getIcon("preferences-workbenches")
+                                        # ListWidgetItem.setIcon(Icon)
+                                        continue
+                                
+                                    ListWidget_Commands.addItem(ListWidgetItem.clone())
+                                    ShadowList.append(CommandName)
+                                
+                        if WorkBenchName == "Macro" and ListWidget_WorkBenches.currentText() == translate("FreeCAD Ribbon", "Macro buttons"):
+                            # Get the data from the parameters   
+                            preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+                            if CommandName in preferences.GetGroups():
+                                preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")                            
+                                # Get the command info
+                                menuText = preferences.GetString("Menu")
+                                pixMap = preferences.GetString("Pixmap")
+
+                                # Create a listwidget item
+                                ListWidgetItem = QListWidgetItem()
+                                ListWidgetItem.setText(menuText)
+                                ListWidgetItem.setData(Qt.ItemDataRole.UserRole, CommandName)
+                                # Set the icon
+                                Icon = self.ReturnCommandIcon(pixMap)
+                                if Icon is None or (Icon is not None and Icon.isNull()):
+                                    Icon = QIcon()
+                                    Icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
+                                if Icon is not None and Icon.isNull() is False:
+                                    ListWidgetItem.setIcon(Icon)
+                                ListWidgetItem.setData(Qt.ItemDataRole.UserRole, CommandName)
+                                ListWidgetItem.setToolTip(CommandName)
+
+                                # Add the listwidget item has an icon, add it
+                                if Icon is not None and Icon.isNull() is False:
+                                    Allow = False
+                                    if SingleCommandsOnly is True:
+                                        command = Gui.Command.get(CommandName)
+                                        if command is not None and len(command.getAction()) == 1:
+                                            Allow = True
+                                        
+                                    if SingleCommandsOnly is False or (SingleCommandsOnly is True and Allow is True):
+                                        # Check if there is an Icon. if not add a replacement
+                                        if Icon.pixmap(64,64).toImage().bytesPerLine() < 256:
+                                            # Icon = Gui.getIcon("preferences-workbenches")
+                                            # ListWidgetItem.setIcon(Icon)
+                                            continue
+                                    
+                                        ListWidget_Commands.addItem(ListWidgetItem.clone())
+                                        ShadowList.append(CommandName)
 
         if (ListWidget_WorkBenches.currentData(Qt.ItemDataRole.UserRole) == "All"):
            # Go through the stored listwidget items and add them to the listwidget
