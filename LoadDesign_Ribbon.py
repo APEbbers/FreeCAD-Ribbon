@@ -846,7 +846,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         self.form.AddButton.clicked.connect(self.addMacroButton)
         self.form.MacroList.itemClicked.connect(self.MacroListItem_clicked)
         self.form.BrowseIcons.clicked.connect(self.BrowseMacroIcon)
-        self.form.RemoveButton.clicked.connect(self.removeMacroButton)
+        self.form.RemoveButton.clicked.connect(self.removeMacroButtons)
         self.form.SelectMacro.currentTextChanged.connect(self.selectMacro)
 
         # --- Form controls ------------------
@@ -1134,6 +1134,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
     def on_GenerateSetup_IS_Panels_clicked(self):
         items = self.form.Panels_IS.selectedItems()
         Panel = ""
+        PanelTitle = ""
         Size = self.form.DefaultButtonSize_IS_Panels.currentData(
             Qt.ItemDataRole.UserRole
         )
@@ -1153,7 +1154,8 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             ListWidgetItem: QListWidgetItem = items[i]
             try:
                 Panel = ListWidgetItem.data(Qt.ItemDataRole.UserRole)[0]
-                PanelList.append(Panel)
+                PanelTitle = ListWidgetItem.text()
+                PanelList.append(PanelTitle)
                 self.CreateRibbonStructure_Panels(
                     PanelName=Panel,
                     Size=Size,
@@ -1553,6 +1555,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         wbToolbars = self.SortedPanelList(wbToolbars, WorkBenchName)
 
         # Go through the toolbars and check if they must be ignored.
+        shadowList = []
         for Toolbar in wbToolbars:
             IsIgnored = False
             for IgnoredToolbar in self.List_IgnoredToolbars:
@@ -1560,7 +1563,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     IsIgnored = True
 
             # If the are not to be ignored, add them to the listwidget
-            if IsIgnored is False and Toolbar != "":
+            if IsIgnored is False and Toolbar != "" and Toolbar not in shadowList:
                 ToolbarTransLated = Toolbar
                 # Get the translated toolbar name
                 for ToolBarItem in self.StringList_Toolbars:
@@ -1571,6 +1574,16 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                             ToolbarTransLated = ToolBarItem[0]
                 # If it is a custom toolbar, remove the suffix
                 ToolbarTransLated = ToolbarTransLated.replace("_custom", "").replace("_newPanel", "")
+                
+                # Check if an alternative name is present in the dict
+                if ("workbenches" in self.Dict_RibbonCommandPanel 
+                and WorkBenchName in self.Dict_RibbonCommandPanel["workbenches"] 
+                and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]
+                ):
+                    for Toolbar_2 in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]:
+                        if Toolbar == Toolbar_2:
+                            if "title" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar_2]:
+                                ToolbarTransLated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar_2]["title"]
                 
                 # Remove possible workbench names from the titles
                 title = ToolbarTransLated
@@ -1602,7 +1615,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     title = title.replace("_global", "")
                 if title.endswith("_newPanel"):
                     title = title.replace("_newPanel", "")
-
+                    
                 ListWidgetItem = QListWidgetItem()
                 ListWidgetItem.setText(title.replace("&", ""))
                 ListWidgetItem.setData(Qt.ItemDataRole.UserRole, Toolbar)
@@ -1619,6 +1632,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 if CurrentText != "":
                     self.form.WorkbenchList_CP.setCurrentText(CurrentText)
 
+            shadowList.append(Toolbar)
             self.form.PanelSelected_CP.clear()
         return
 
@@ -2763,7 +2777,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                         label.setText(Text)
         return
     
-    def removeMacroButton(self):
+    def removeMacroButtons(self):
         if self.isLoaded:
             currentRow = self.form.MacroList.currentRow()
             macroButton = self.form.MacroList.currentItem().data(Qt.ItemDataRole.UserRole)
@@ -3018,6 +3032,16 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 if ToolBarItem[0] == Toolbar and ToolBarItem[2] == WorkBenchName:
                     if len(ToolBarItem) == 4:
                         ToolbarTransLated = ToolBarItem[3]
+            
+            # Check if an alternative name is present in the dict
+                if ("workbenches" in self.Dict_RibbonCommandPanel 
+                and WorkBenchName in self.Dict_RibbonCommandPanel["workbenches"] 
+                and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]
+                ):
+                    for Toolbar_2 in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]:
+                        if Toolbar == Toolbar_2:
+                            if "title" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar_2]:
+                                ToolbarTransLated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][Toolbar_2]["title"]
                         
             # Remove possible workbench names from the titles
             title = ToolbarTransLated
@@ -3181,6 +3205,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 PanelDict="newPanels",
             )
             ToolbarItems.update(NewPanelCommands)
+            ToolbarItems.update(self.ReturnMacroButtons(ToolbarItems))
 
             # Get the commands in this toolbar
             ToolbarCommands = []
@@ -3333,9 +3358,20 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                     if Commands[0][0] == CommandItem[0]:
                                         IconName = CommandItem[1]
                                         break
+                        
                         # get the icon for this command if there isn't one, leave it None
                         Icon = QIcon()
                         Icon = self.ReturnCommandIcon(CommandName)
+                        
+                        if CommandName.startswith("Std_Macro"):
+                            preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+                            if CommandName in preferences.GetGroups():
+                                preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")
+                                pixMap = preferences.GetString("Pixmap")
+                                Icon = self.ReturnCommandIcon(pixMap)
+                                if Icon is None or (Icon is not None and Icon.isNull()):                                                
+                                    Icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
+                        
                         
                         # Set the default check states
                         checked_small = Qt.CheckState.Checked
@@ -4111,34 +4147,46 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 if Toolbar[0] == IgnoredToolbar:
                     IsSelected = True
 
-            if Toolbar[0] != "":
+            if type(Toolbar[0]) is str and Toolbar[0] != "":
                 # Get the translated toolbar name
                 if len(Toolbar) == 4:
                     ToolbarTransLated = Toolbar[3]
                 else:
                     ToolbarTransLated = Toolbar[0]
+                    
+                # Check if an alternative name is present in the dict
+                WorkBenchItem = Toolbar[2]
+                if type(WorkBenchItem) is str:
+                    if ("workbenches" in self.Dict_RibbonCommandPanel 
+                    and WorkBenchItem in self.Dict_RibbonCommandPanel["workbenches"] 
+                    and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]
+                    ):
+                        for Toolbar_2 in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"]:
+                            if Toolbar_2 == Toolbar[0]:
+                                if "title" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][Toolbar_2]:
+                                    ToolbarTransLated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][Toolbar_2]["title"]
 
-                ListWidgetItem = QListWidgetItem()
-                ListWidgetItem.setText(ToolbarTransLated.replace("&", ""))
-                ListWidgetItem.setData(Qt.ItemDataRole.UserRole, Toolbar[0])
-                if IsSelected is False:
-                    IsInlist = False
-                    for i in range(self.form.PanelsToExclude_EP.count()):
-                        ToolbarItem = self.form.PanelsToExclude_EP.item(i)
-                        if ToolbarItem.data(Qt.ItemDataRole.UserRole) == Toolbar[0]:
-                            IsInlist = True
+                    ListWidgetItem = QListWidgetItem()
+                    ListWidgetItem.setText(ToolbarTransLated.replace("&", ""))
+                    ListWidgetItem.setData(Qt.ItemDataRole.UserRole, Toolbar[0])
+                    if IsSelected is False:
+                        IsInlist = False
+                        for i in range(self.form.PanelsToExclude_EP.count()):
+                            ToolbarItem = self.form.PanelsToExclude_EP.item(i)
+                            if ToolbarItem.data(Qt.ItemDataRole.UserRole) == Toolbar[0]:
+                                IsInlist = True
 
-                    if IsInlist is False:
-                        self.form.PanelsToExclude_EP.addItem(ListWidgetItem)
-                if IsSelected is True:
-                    IsInlist = False
-                    for i in range(self.form.PanelsExcluded_EP.count()):
-                        ToolbarItem = self.form.PanelsExcluded_EP.item(i)
-                        if ToolbarItem.data(Qt.ItemDataRole.UserRole) == Toolbar[0]:
-                            IsInlist = True
+                        if IsInlist is False:
+                            self.form.PanelsToExclude_EP.addItem(ListWidgetItem)
+                    if IsSelected is True:
+                        IsInlist = False
+                        for i in range(self.form.PanelsExcluded_EP.count()):
+                            ToolbarItem = self.form.PanelsExcluded_EP.item(i)
+                            if ToolbarItem.data(Qt.ItemDataRole.UserRole) == Toolbar[0]:
+                                IsInlist = True
 
-                    if IsInlist is False:
-                        self.form.PanelsExcluded_EP.addItem(ListWidgetItem)
+                        if IsInlist is False:
+                            self.form.PanelsExcluded_EP.addItem(ListWidgetItem)
         return
 
     def LoadCommands(self):
@@ -4170,6 +4218,24 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             # If the command is from an ignored workbench, skip it
             WorkBenchName = CommandItem[3]            
             WorkbenchTitle = ""
+                            
+            # Check if there are custom names and use that
+            if ("workbenches" in self.Dict_RibbonCommandPanel 
+                and WorkBenchName in self.Dict_RibbonCommandPanel["workbenches"] 
+                and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]
+            ):
+                for ToolBar in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]:
+                    if("commands" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]
+                        and len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"]) > 0
+                    ):
+                        for CommandName_2 in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"]:
+                            if (CommandName == CommandName_2 
+                                and "text" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]
+                                and self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"] != ""
+                                and self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"] != MenuNameTranslated
+                            ):
+                                MenuNameTranslated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"]
+            
             try:
                 WorkbenchTitle = Gui.getWorkbench(WorkBenchName).MenuText
             except Exception:
@@ -4195,9 +4261,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                             continue
                         
                         ListWidgetItem.setIcon(Icon)
-                        ListWidgetItem.setToolTip(
-                            CommandName
-                        )  # Use the tooltip to store the actual command.
+                        ListWidgetItem.setToolTip(CommandName)  # Use the tooltip to store the actual command.
 
                         # Add the ListWidgetItem to the correct ListWidget
                         #
@@ -4285,6 +4349,17 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     ToolbarTransLated = ToolBarItem[3]
                 else:
                     ToolbarTransLated = ToolBarItem[0]
+                
+                # Check if an alternative name is present in the dict
+                WorkBenchItem = ToolBarItem[2]
+                if ("workbenches" in self.Dict_RibbonCommandPanel 
+                and WorkBenchItem in self.Dict_RibbonCommandPanel["workbenches"] 
+                and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]
+                ):
+                    for ToolBar in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"]:
+                        if ToolBar == ToolBarItem[0]:
+                            if "title" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]:
+                                ToolbarTransLated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]["title"]
 
                 ListWidgetItem = QListWidgetItem()
                 ListWidgetItem.setText(ToolbarTransLated.replace("&", ""))
@@ -4308,6 +4383,8 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     WorkBenchName
                 ]:
                     if WorkBenchTitle != "":
+                        
+                        
                         self.form.CustomToolbarSelector_CP.addItem(
                             f'{CustomPanelTitle.replace("_custom", "")}, {WorkBenchTitle}'
                         )
@@ -5238,18 +5315,29 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             if len(command.getAction()) > 1:
                 for i in range(len(command.getAction()) - 1):
                     action = command.getAction()[i]
-                    if action is not None and (
-                        action.icon() is not None and not action.icon().isNull()
-                    ):
-                        Commands.append(
-                            [
-                                f"{command.getInfo()['name']}, {i}",
-                                "actionIcon",
-                                action.text(),
-                                action.text(),
-                            ]
-                        )
+                    if action is not None and (action.icon() is not None and not action.icon().isNull()):
+                        Commands.append([f"{command.getInfo()['name']}, {i}", "actionIcon", action.text(), action.text()])
         return Commands
+    
+    def ReturnMacroButtons(self, wbToolbars = []):
+        # Get the data from the parameters   
+        preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+                        
+        # Go trough the list
+        if "workbenches" in self.Dict_RibbonCommandPanel:
+            for WorkBenchItem in self.Dict_RibbonCommandPanel["workbenches"] :
+                if "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]:
+                    for ToolBar in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"]:
+                        if ("commands" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]
+                            and len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]["commands"]) > 0
+                        ):
+                            for CommandName in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]["commands"]:
+                                if CommandName in preferences.GetGroups():
+                                    StandardFunctions.add_keys_nested_dict(wbToolbars, [ToolBar], default=[])
+                                    if type(wbToolbars[ToolBar]) is list:
+                                        wbToolbars[ToolBar].append(CommandName)
+                                    
+        return wbToolbars
 
     def ReturnCommandIcon(self, CommandName: str, pixmap: str = "") -> QIcon:
         """_summary_
@@ -5433,6 +5521,23 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 if WorkBenchName in self.List_IgnoredWorkbenches or WorkbenchTitle in self.List_IgnoredWorkbenches:
                     continue
                 
+                # Check if there are custom names and use that
+                if ("workbenches" in self.Dict_RibbonCommandPanel 
+                    and WorkBenchName in self.Dict_RibbonCommandPanel["workbenches"] 
+                    and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]
+                ):
+                    for ToolBar in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]:
+                        if("commands" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]
+                            and len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"]) > 0
+                        ):
+                            for CommandName_2 in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"]:
+                                if (CommandName == CommandName_2 
+                                    and "text" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]
+                                    and self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"] != ""
+                                    and self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"] != MenuNameTranslated
+                                ):
+                                    MenuNameTranslated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"]
+                
                 if MenuNameTranslated != "":                
                     if (
                         SearchbarText != ""
@@ -5598,6 +5703,23 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     pass
                 if WorkBenchName in self.List_IgnoredWorkbenches or WorkbenchTitle in self.List_IgnoredWorkbenches:
                     continue
+                
+                # Check if there are custom names and use that
+                if ("workbenches" in self.Dict_RibbonCommandPanel 
+                    and WorkBenchName in self.Dict_RibbonCommandPanel["workbenches"] 
+                    and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]
+                ):
+                    for ToolBar in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"]:
+                        if("commands" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]
+                            and len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"]) > 0
+                        ):
+                            for CommandName_2 in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"]:
+                                if (CommandName == CommandName_2 
+                                    and "text" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]
+                                    and self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"] != ""
+                                    and self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"] != MenuNameTranslated
+                                ):
+                                    MenuNameTranslated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"]
 
                 if MenuNameTranslated != "":            
                     if (
@@ -5752,129 +5874,54 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
         # Go trough the list
         for WorkBenchItem in ListWorkbenches:
-            # Get the dict with the toolbars of this workbench
-            ToolbarItems = self.returnToolbarCommands(WorkBenchItem)
-            # Get the custom toolbars from each installed workbench
-            CustomCommands = self.Dict_ReturnCustomToolbars(WorkBenchItem)
-            ToolbarItems.update(CustomCommands)
-            # Get the commands from the custom commands
-            CustomPanelCommands = self.Dict_AddCustomPanel(
-                DictPanels=self.Dict_CustomToolbars,
-                WorkBenchName=WorkBenchItem,
-                PanelDict="customToolbars",
-            )
-            ToolbarItems.update(CustomPanelCommands)
-            # Get the commands from the custom commands
-            NewPanelCommands = self.Dict_AddNewPanel(
-                DictPanels=self.Dict_NewPanels,
-                WorkBenchName=WorkBenchItem,
-                PanelDict="newPanels",
-            )
-            ToolbarItems.update(NewPanelCommands)
-            NewPanelCommands = self.Dict_AddNewPanel(
-                DictPanels=self.Dict_NewPanels,
-                WorkBenchName="Global",
-                PanelDict="newPanels",
-            )
-            ToolbarItems.update(NewPanelCommands)
-
-            # Go through the toolbars of the workbench
-            for key, value in list(ToolbarItems.items()):
-                for j in range(len(value)):
-                    CommandName = value[j]
-
-                    # Create a key if not present
-                    StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["workbenches", WorkBenchItem, "toolbars", key, "commands", CommandName], endEmpty=True)
-
-                    # Get the MenuName and IconName
-                    MenuName = ""
-                    IconName = ""
-                    for CommandItem in self.List_Commands:
-                        if CommandItem[0] == CommandName:
-                            IconName = CommandItem[1]
-                            MenuName = CommandItem[2]
-
-                    # Write the values
-                    self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][key]["commands"][CommandName] = {
-                        "size": Size,
-                        "text": MenuName,
-                        "icon": IconName,
-                    }
-
+            if ("workbenches" in self.Dict_RibbonCommandPanel 
+                and WorkBenchItem in self.Dict_RibbonCommandPanel["workbenches"] 
+                and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]
+            ):
+                for ToolBar in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"]:
+                    if ("commands" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]
+                        and len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]["commands"]) > 0
+                    ):
+                        for CommandName in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]["commands"]:
+                            StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["workbenches", WorkBenchItem, "toolbars", ToolBar, "commands", CommandName, "size"], endEmpty=True)
+                            self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]["commands"][CommandName]["size"] = Size
         return
 
     def CreateRibbonStructure_Panels(self, PanelName="all", Size="small"):
         # Define a list for the workbenchName
         ListPanels = []
+        ListWorkbenches = []
+        
+        # Create list of workbenches
+        for WorkBenchItem in self.List_Workbenches:
+            ListWorkbenches.append(WorkBenchItem[0])
 
-        # If WorkBenchName is "all", add all workbench names to the list.
+        # If PanelName is "all", add all panelNames names to the list.
         # If not, add only the workbench name to the list.
         if PanelName == "all":
             for ToolbarItem in self.StringList_Toolbars:
-                ListPanels.append(ToolbarItem)
+                ListPanels.append(ToolbarItem[0])
         else:
             for ToolbarItem in self.StringList_Toolbars:
-                if ToolbarItem[0] == PanelName:
-                    ListPanels.append(ToolbarItem)
-
+                if ToolbarItem[0].lower() == PanelName.lower():
+                    ListPanels.append(ToolbarItem[0])
+                    
         # Go trough the list
-        for ToolbarItem in ListPanels:
-            for WorkBenchItem in self.List_Workbenches:
-                WorkBenchName = WorkBenchItem[0]
-
-                if ToolbarItem[2] == WorkBenchName:
-                    ToolbarItems = WorkBenchItem[3]
-                    # Go through the toolbars of the workbench
-                    for key, value in list(ToolbarItems.items()):
-                        if key == ToolbarItem[0]:
-                            for j in range(len(value)):
-                                CommandName = value[j]
-
-                                # Create a key if not present
-                                StandardFunctions.add_keys_nested_dict(
-                                    self.Dict_RibbonCommandPanel,
-                                    [
-                                        "workbenches",
-                                        WorkBenchName,
-                                        "toolbars",
-                                        key,
-                                        "commands",
-                                        CommandName,
-                                    ],
-                                )
-
-                                # Get the MenuName and IconName
-                                MenuName = ""
-                                IconName = ""
-                                if (
-                                    CommandName.endswith("_ddb")
-                                    and "dropdownButtons" in self.Dict_RibbonCommandPanel
-                                ):
-                                    for (
-                                        DropDownCommand,
-                                        Commands,
-                                    ) in self.Dict_RibbonCommandPanel[
-                                        "dropdownButtons"
-                                    ].items():
-                                        if DropDownCommand == CommandName:
-                                            for CommandItem in self.List_Commands:
-                                                if CommandItem[0] == CommandName:
-                                                    IconName = CommandItem[1]
-                                                    MenuName = CommandItem[2]
-                                for CommandItem in self.List_Commands:
-                                    if CommandItem[0] == CommandName:
-                                        IconName = CommandItem[1]
-                                        MenuName = CommandItem[2]
-
-                                # Write the values
-                                self.Dict_RibbonCommandPanel["workbenches"][
-                                    WorkBenchName
-                                ]["toolbars"][key]["commands"][CommandName] = {
-                                    "size": Size,
-                                    "text": MenuName,
-                                    "icon": IconName,
-                                }
-
+        for WorkBenchItem in ListWorkbenches:
+            if ("workbenches" in self.Dict_RibbonCommandPanel 
+                and WorkBenchItem in self.Dict_RibbonCommandPanel["workbenches"] 
+                and "toolbars" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]
+            ):
+                for ToolbarItem in ListPanels:
+                    for ToolBar in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"]:
+                        if (ToolbarItem.lower() == ToolBar.lower()
+                            and "commands" in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]
+                            and len(self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]["commands"]) > 0
+                        ):
+                            for CommandName in self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]["commands"]:
+                                StandardFunctions.add_keys_nested_dict(self.Dict_RibbonCommandPanel, ["workbenches", WorkBenchItem, "toolbars", ToolBar, "commands", CommandName, "size"], endEmpty=True)
+                                self.Dict_RibbonCommandPanel["workbenches"][WorkBenchItem]["toolbars"][ToolBar]["commands"][CommandName]["size"] = Size
+                                
         return
 
     def loadAllWorkbenches(self, AutoHide=True, HideOnly=False, FinishMessage="", progressBar: QProgressBar = None, maximum = 0):        
