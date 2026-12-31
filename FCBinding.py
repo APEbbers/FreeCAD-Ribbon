@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide.QtGui import (
+from PySide6.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -58,7 +58,7 @@ from PySide.QtGui import (
     QStandardItem,
     QPalette,    
     )
-from PySide.QtWidgets import (
+from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -107,7 +107,7 @@ from PySide.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide.QtCore import (
+from PySide6.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -2633,15 +2633,14 @@ class ModernMenu(RibbonBar):
                 QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
                 QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
                 
+                # Make sure the quickaccess toolbar is up-to-date
                 for child in self.quickAccessToolBar().findChildren(QToolButton):
                     try:
-                        print(type(child))
                         if type(child) is QuickAccessSeparator or type(child) is QuickAccessToolButton or type(child) is DragTargetIndicator:
                             child.deleteLater()
                     except Exception:
-                        print(traceback.format_exc())
                         pass  
-                # Create new buttons and add them to the quickacces toolbar based on the original order
+                # Create new buttons and add them to the quick acces toolbar based on the original order
                 for commandName in self.workBenchDict["quickAccessCommands"]:
                     button = self.CreateToolBarButtonFromCommand(commandName=commandName)
                     self.addQuickAccessButton(button)
@@ -2652,15 +2651,17 @@ class ModernMenu(RibbonBar):
                 if len(self.CustomizedCategories) == 0:
                     self.on_Ok_Clicked()
                 self.CustomizedCategories.clear()
-                                
+                
+                # Remove the eventFilter for the drag/drop patch
                 self.removeEventFilter(self.findChild(EventInspector_Patch_1))
                 
+                # Restore the original cursor
                 while QApplication.overrideCursor() is not None:
                     QApplication.restoreOverrideCursor()
                 return
 
         if action == "Cancel":
-            # Roll all changes back
+            # Roll all changes back for the quick access toolbar
             for category in self.CustomizedCategories:
                 self.setCurrentCategory(category)
                 if self.currentCategory().objectName() not in self.CancelClicked:     
@@ -2669,22 +2670,19 @@ class ModernMenu(RibbonBar):
                 self.on_Cancel_Clicked()
                 
             # Restore the quickaccess toolbar
-            List = []
-            for child in self.quickAccessToolBar().findChildren(QToolButton):
-                try:
-                    if child in self.QuickAccessButtonsToReverse and (type(child) is QuickAccessSeparator or type(child) is QuickAccessToolButton or type(child) is DragTargetIndicator):
-                        child.deleteLater()
-                    else:
-                        List.append(child.objectName())
-                except Exception:
-                    pass
-            self.ribbonStructure["quickAccessCommands"] = List
+            for action in self.quickAccessToolBar().actions():
+                for button in self.QuickAccessButtonsToReverse:
+                    if button.objectName() == action.defaultWidget().objectName():
+                        self.quickAccessToolBar().removeAction(action)
+                        action.deleteLater()
             
             # Clear the lists
             self.CustomizedCategories.clear()
             self.OriginalPanelsToRemove.clear()
             self.CustomPanelsToRestore.clear()                        
-            self.CancelClicked.clear()                    
+            self.CancelClicked.clear()
+            self.QuickAccessButtonsToReverse.clear()
+            
             # Remove the eventFilter for the wayland patch
             self.removeEventFilter(self.findChild(EventInspector_Patch_1))
 
@@ -4671,12 +4669,19 @@ class ModernMenu(RibbonBar):
 
                     # Add the button to the quickaccess toolbar
                     if button is not None:
-                        self.addQuickAccessButton(button)
-                        self.quickAccessToolBar().setMinimumWidth(self.quickAccessToolBar().width() + button.width() + 1)
-
+                        IsPresent = False
+                        for action in self.quickAccessToolBar().actions():
+                            if action.defaultWidget().objectName() == commandName:
+                                action.setEnabled(True)
+                                action.setVisible(True)
+                                IsPresent = True
+                        if IsPresent is False:
+                            self.addQuickAccessButton(button)
+                            
                         # Add the command to the quickaccess command list
-                        self.workBenchDict["quickAccessCommands"].append(commandName)
-                        
+                        if commandName not in self.workBenchDict["quickAccessCommands"]:
+                            self.workBenchDict["quickAccessCommands"].append(commandName)
+
                         self.QuickAccessButtonsToReverse.append(button)
                         if Parameters.DEBUG_MODE:
                             StandardFunctions.Print(f"Ribbon UI: Mew order for the quickaccess toolbar is: \n{self.workBenchDict['quickAccessCommands']}")
