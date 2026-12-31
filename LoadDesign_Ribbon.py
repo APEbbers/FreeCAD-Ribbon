@@ -22,8 +22,8 @@
 import FreeCAD as App
 import FreeCADGui as Gui
 import os
-from PySide.QtGui import QIcon, QPixmap, QAction, QGuiApplication
-from PySide.QtWidgets import (
+from PySide6.QtGui import QIcon, QPixmap, QAction, QGuiApplication
+from PySide6.QtWidgets import (
     QListWidgetItem,
     QTableWidgetItem,
     QListWidget,
@@ -45,7 +45,7 @@ from PySide.QtWidgets import (
     QAbstractScrollArea,
     QAbstractItemView,   
 )
-from PySide.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop
+from PySide6.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop
 
 import sys
 import json
@@ -156,10 +156,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         
         # Load the icons for the commands
         self.List_CommandIcons = IconList
-        # self.List_QuickAccessCommands = ribbonStructure["quickAccessCommands"]
-        # self.List_IgnoredToolbars = ribbonStructure["ignoredToolbars"]
-        # self.List_IconOnly_Toolbars = ribbonStructure["iconOnlyToolbars"]
-        # self.List_IgnoredWorkbenches = ribbonStructure["ignoredWorkbenches"]
 
         # Set the wait cursor
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -204,14 +200,10 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         # Set the size of the window to the previous state
         #
         # Get the previous values
-        LayoutDialog_Height = Parameters_Ribbon.Settings.GetIntSetting(
-            "LayoutDialog_Height"
-        )
+        LayoutDialog_Height = Parameters_Ribbon.Settings.GetIntSetting("LayoutDialog_Height")
         if LayoutDialog_Height == 0 or LayoutDialog_Height is None:
             LayoutDialog_Height = 800
-        LayoutDialog_Width = Parameters_Ribbon.Settings.GetIntSetting(
-            "LayoutDialog_Width"
-        )
+        LayoutDialog_Width = Parameters_Ribbon.Settings.GetIntSetting("LayoutDialog_Width")
         if LayoutDialog_Width == 0 or LayoutDialog_Height is None:
             LayoutDialog_Width = 990
         # set a fixed size to force the form in to shape
@@ -2332,21 +2324,21 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         ListWidgetItem.setData(Qt.ItemDataRole.UserRole, DropDownName + Suffix)
         if Icon is not None:
             ListWidgetItem.setIcon(Icon)
-        # Add the ListWidgetItem to the several listWidgets
-        self.form.CommandsAvailable_QC.addItem(ListWidgetItem)
-        self.form.CommandsAvailable_NP.addItem(ListWidgetItem.clone())
-        self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())
+            # Add the ListWidgetItem to the several listWidgets
+            self.form.CommandsAvailable_QC.addItem(ListWidgetItem)
+            self.form.CommandsAvailable_NP.addItem(ListWidgetItem.clone())
+            self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())
 
-        # Add the command to the list of commands
-        self.List_Commands.append([DropDownName + Suffix, IconName, DropDownName, "General", DropDownName])
+            # Add the command to the list of commands
+            self.List_Commands.append([DropDownName + Suffix, IconName, DropDownName, "General", DropDownName])
 
-        # Add the drop down buttoon to the combobox
-        self.form.CommandList_DDB.addItem(DropDownName)
-        # make sure that no command is selected by default
-        # to prevent accidental removal
-        self.form.CommandList_DDB.setCurrentText("")
-        # Add the command to the temporary list
-        self.newDDBList.append(DropDownName)
+            # Add the drop down buttoon to the combobox
+            self.form.CommandList_DDB.addItem(DropDownName)
+            # make sure that no command is selected by default
+            # to prevent accidental removal
+            self.form.CommandList_DDB.setCurrentText("")
+            # Add the command to the temporary list
+            self.newDDBList.append(DropDownName)
 
         # Enable the apply button
         if self.CheckChanges() is True:
@@ -2492,15 +2484,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             pixMap = cmd.getInfo()['pixmap']
             self.AddMacroButtonToTable(menuText, pixMap, name)
             
-            self.List_Commands.append(
-                [
-                    name,
-                    pixMap,
-                    menuText,
-                    "Macro",
-                    menuText,
-                ]
-            )
+            self.List_Commands.append([name,pixMap,menuText,"Macro",menuText])
         return
     
     def LoadMacroLists(self):
@@ -2552,7 +2536,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                         icon = QIcon(pixMap)
                         MacroIcons.append([file, icon])
         # Set the amount of columns       
-        NoColumns = round((len(self.List_CommandIcons) + len(MacroIcons)) / NoRows)
+        NoColumns = round((len(self.List_Commands) + len(MacroIcons)) / NoRows)
         TableWidget.setColumnCount(NoColumns)
         TableWidget.setStyleSheet("""QToolTip {
                     background-color: #FFFFE1;
@@ -2575,7 +2559,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 
                 # Get the icon based on the icon list
                 icon = QIcon()
-                for item in self.List_CommandIcons:
+                for item in self.List_Commands:
                     # If not already in the shadow list, continue
                     if item[0] not in shadowList_Commands:
                         # Add the commandname to the shadow list, so that it will be skipped next time
@@ -2689,6 +2673,18 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             preferences.SetBool("System", False)
             preferences.SetString("Script", MacroFile)
 
+            # # update the Command list
+            # isInList = False
+            # for CommandItem in self.List_Commands:
+            #     if CommandItem[0] == macroButton:
+            #         CommandItem[1] = Pixmap
+            #         CommandItem[2] = MenuText
+            #         CommandItem[3] = "Macro"
+            #         CommandItem[4] = MenuText
+            #         isInList = True
+                    
+            # if isInList is False:
+            #     self.List_Commands.append([macroButton,Pixmap,MenuText,"Macro",MenuText])
         return
         
     def AddMacroButtonToTable(self, Text, Pixmap, CommandName):
@@ -2717,12 +2713,18 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         command = Gui.Command.get(CommandName)
         if command is not None and len(command.getAction()) == 1:
             # Add the ListWidgetItem to the several listWidgets
-            self.form.CommandsAvailable_QC.addItem(ListWidgetItem.clone())
-            self.listWidgetItems_QC.append(ListWidgetItem.clone())
-            self.form.CommandsAvailable_NP.addItem(ListWidgetItem.clone())
-            self.listWidgetItems_NP.append(ListWidgetItem.clone())
-            self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())    
-            self.listWidgetItems_DDB.append(ListWidgetItem.clone())
+            if not self.FindListWidgetItems(ListWidgetItem, self.form.CommandsAvailable_QC): 
+                self.form.CommandsAvailable_QC.addItem(ListWidgetItem.clone())
+            if not ListWidgetItem.clone() in self.listWidgetItems_QC:
+                self.listWidgetItems_QC.append(ListWidgetItem.clone())
+            if not self.FindListWidgetItems(ListWidgetItem, self.form.CommandsAvailable_NP): 
+                self.form.CommandsAvailable_NP.addItem(ListWidgetItem.clone())
+            if not ListWidgetItem.clone() in self.listWidgetItems_NP:
+                self.listWidgetItems_NP.append(ListWidgetItem.clone())
+            if not self.FindListWidgetItems(ListWidgetItem, self.form.CommandsAvailable_DDB): 
+                self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())
+            if not ListWidgetItem.clone() in self.listWidgetItems_DDB:    
+                self.listWidgetItems_DDB.append(ListWidgetItem.clone())
         return
     
     def UpdateMacroButtonTable(self, row, Text, Pixmap, CommandName):
@@ -4217,11 +4219,27 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         self.form.CommandsAvailable_DDB.clear()
         self.form.CommandsAvailable_NP.clear()
         self.form.CommandList_DDB.clear()
+        
+        # Set the stylesheet for the listwidgets
+        stylesheet = """ QToolTip {
+                    background-color: #FFFFE1;
+                    color: black;
+                    border: black solid 1px;
+                    border-radius: 2px;
+                    }"""
+        self.form.CommandsAvailable_NP.setStyleSheet(stylesheet)
+        self.form.CommandList_DDB.setStyleSheet(stylesheet)
+        self.form.CommandsAvailable_DDB.setStyleSheet(stylesheet)
+        self.form.NewControl_DDB.setStyleSheet(stylesheet)
+        self.form.CommandsAvailable_NP.setStyleSheet(stylesheet)
+        self.form.CommandList_DDB.setStyleSheet(stylesheet)
 
         ShadowList = []  # List to add the commands and prevent duplicates        
         # Add the commands
         for CommandItem in self.List_Commands:
+            isDDB = False
             CommandName = CommandItem[0]
+            
             if CommandName is None or CommandName == "":
                 if Parameters.DEBUG_MODE:
                     StandardFunctions.Print("Ribbon UI: command skipped", 'Warning')
@@ -4235,10 +4253,14 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             # Remove any suffix frp, the menuname
             if CommandName.endswith("_ddb"):
                 MenuNameTranslated = CommandName.replace("_ddb", "")
+                isDDB = True
                 
             # If the command is from an ignored workbench, skip it
             WorkBenchName = CommandItem[3]            
             WorkbenchTitle = ""
+            
+            Icon = QIcon()
+            Icon = self.ReturnCommandIcon(CommandName)
                             
             # Check if there are custom names and use that
             if ("workbenches" in self.Dict_RibbonCommandPanel 
@@ -4257,6 +4279,27 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                             ):
                                 MenuNameTranslated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"]
             
+            # Get the data from the parameters if it is a macro button or a dropdown with the first command a macro button
+            pixMap = ""
+            FirstCommand = CommandName
+            # If the command is a dropdown button, use its first command as an icon
+            if isDDB:
+                FirstCommand = self.Dict_RibbonCommandPanel["dropdownButtons"][CommandName][0][0]            
+            if FirstCommand.startswith("Std_Macro") or (FirstCommand != "" and isDDB):
+                preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+                if FirstCommand in preferences.GetGroups():
+                    preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{FirstCommand}")
+                    
+                    # Get the command info
+                    if CommandName.startswith("Std_Macro"):
+                        MenuNameTranslated = preferences.GetString("Menu")
+                    pixMap = preferences.GetString("Pixmap")
+                    
+                    # Set the icon
+                    Icon = self.ReturnCommandIcon(pixMap)
+                    if Icon is None or (Icon is not None and Icon.isNull()):                                                
+                        Icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
+            
             try:
                 WorkbenchTitle = Gui.getWorkbench(WorkBenchName).MenuText
             except Exception:
@@ -4266,9 +4309,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
             if MenuNameTranslated != "":
                 if CommandName not in ShadowList:
-                    Icon = QIcon()
-                    Icon = self.ReturnCommandIcon(CommandName)
-
                     Text = MenuNameTranslated
                     ListWidgetItem = QListWidgetItem()
                     ListWidgetItem.setText(Text)
@@ -4326,22 +4366,17 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                             self.listWidgetItems_NP.append(ListWidgetItem.clone())
                             
                             command = Gui.Command.get(CommandName)
-                            if command is not None and len(command.getAction()) == 1:
+                            if command is not None and len(command.getAction()) == 1 or CommandName.startswith("Std_Macro"):
                                 # Add clones of the listWidgetItem to the other listwidgets
                                 self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())
                                 # Append a clone of the item to the listwidget item list
                                 self.listWidgetItems_DDB.append(ListWidgetItem.clone())
                             
-                            ShadowList.append(CommandName)
-
                     # If there are any dropdown buttons in the json file, add them to the dropdown list
-                    if (
-                        str(CommandName).endswith("_ddb")
-                        and "dropdownButtons" in self.Dict_RibbonCommandPanel
-                    ):
-                        self.form.CommandList_DDB.addItem(
-                            CommandName.replace("_ddb", "")
-                        ) 
+                    if (str(CommandName).endswith("_ddb") and "dropdownButtons" in self.Dict_RibbonCommandPanel):
+                        self.form.CommandList_DDB.addItem(CommandName.replace("_ddb", "")) 
+                    
+                    ShadowList.append(CommandName)
 
         # Add separators to the CommandsSelected_QC listwidget
         for i in range(len(self.List_QuickAccessCommands)):
@@ -4391,9 +4426,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 ShadowList.append(ToolBarItem[0])
 
         # -- Custom panel tab --
-        self.form.CustomToolbarSelector_CP.addItem(
-            translate("FreeCAD Ribbon", "New"), "new"
-        )
+        self.form.CustomToolbarSelector_CP.addItem(translate("FreeCAD Ribbon", "New"), "new")
         try:
             for WorkBenchName in self.Dict_CustomToolbars["customToolbars"]:
                 WorkBenchTitle = ""
@@ -4428,19 +4461,11 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                 for NewPanelItem in self.Dict_NewPanels["newPanels"][WorkBenchName]:
                     NewPanelTitle = str(NewPanelItem).removesuffix("_newPanel")
                     # If the custom panel is not in the json file, add it to the QComboBox
-                    self.form.CustomToolbarSelector_NP.addItem(
-                        f"{NewPanelTitle}, {WorkBenchTitle}"
-                    )
+                    self.form.CustomToolbarSelector_NP.addItem(f"{NewPanelTitle}, {WorkBenchTitle}")
                     # Set the Custom panel as current text for the QComboBox
-                    self.form.CustomToolbarSelector_NP.setCurrentText(
-                        f"{NewPanelTitle}"
-                    )
-                    self.form.PanelsToExclude_EP.addItem(
-                        f"{NewPanelTitle}"
-                    )
-                    self.form.Panels_IS.addItem(
-                        f"{NewPanelTitle}"
-                    )
+                    self.form.CustomToolbarSelector_NP.setCurrentText(f"{NewPanelTitle}")
+                    self.form.PanelsToExclude_EP.addItem(f"{NewPanelTitle}")
+                    self.form.Panels_IS.addItem(f"{NewPanelTitle}")
             self.on_CustomToolbarSelector_NP_activated()
         except Exception as e:
             if Parameters.DEBUG_MODE is True:
@@ -5307,6 +5332,25 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         self.form.UpdateJson.setDisabled(True)
         return
 
+    def FindListWidgetItems(self, Item: QListWidgetItem, List: QListWidget, CompareData=True, CompareText=True):
+        result = []
+        for i in range(List.count()):
+            if (CompareText is True 
+                and Item.text() == List.item(i)
+                and Item not in result
+            ):
+                result.append(Item)
+            if (CompareData is True 
+                and Item.data(Qt.ItemDataRole.UserRole) == List.item(i).data(Qt.ItemDataRole.UserRole)
+                and Item not in result
+            ):
+                result.append(Item)
+        
+        if len(result) == 0:
+            return False
+        else:
+            return result
+
     def returnWorkBenchToolbars(self, WorkBenchName):
         wbToolbars = []
         try:
@@ -5593,13 +5637,32 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                     # Define a new ListWidgetItem.
                                     Icon = QIcon()
                                     Icon = self.ReturnCommandIcon(CommandName)
+                                    
+                                    # Get the data from the parameters if it is a macro button or a dropdown with the first command a macro button
+                                    pixMap = ""
+                                    FirstCommand = CommandName
+                                    # If the command is a dropdown button, use its first command as an icon
+                                    if CommandName.endswith("_ddb"):
+                                        FirstCommand = self.Dict_RibbonCommandPanel["dropdownButtons"][CommandName][0][0]
+                                    if FirstCommand.startswith("Std_Macro" or (FirstCommand != "" and isDDB)):
+                                        preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
+                                        if FirstCommand in preferences.GetGroups():
+                                            preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{FirstCommand}")
+                                            
+                                            # Get the command info
+                                            if CommandName.startswith("Std_Macro"):
+                                                MenuNameTranslated = preferences.GetString("Menu")
+                                            pixMap = preferences.GetString("Pixmap")
+                                            
+                                            # Set the icon
+                                            Icon = self.ReturnCommandIcon(pixMap)
+                                            if Icon is None or (Icon is not None and Icon.isNull()):                                                
+                                                Icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
 
                                     # Define a new ListWidgetItem.
                                     ListWidgetItem = QListWidgetItem()
                                     ListWidgetItem.setText(MenuNameTranslated)
-                                    ListWidgetItem.setData(
-                                        Qt.ItemDataRole.UserRole, CommandName
-                                    )
+                                    ListWidgetItem.setData(Qt.ItemDataRole.UserRole, CommandName)
                                     
                                     if Icon is not None and Icon.isNull() is False:
                                         Allow = False
@@ -5629,7 +5692,8 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                                 ) == ListWidgetItem.data(Qt.ItemDataRole.UserRole):
                                                     IsInList = True
                                             if IsInList is False:
-                                                ListWidget_Commands.addItem(ListWidgetItem)
+                                                if not self.FindListWidgetItems(ListWidgetItem.clone(), ListWidget_Commands):
+                                                    ListWidget_Commands.addItem(ListWidgetItem.clone())
                                                 # Add the commandName to the shadowList
                                                 ShadowList.append(CommandName)
                                     if Icon.isNull() or Icon is None:
@@ -5805,7 +5869,8 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                             )  # Use the tooltip to store the actual command.
 
                                             # Add the ListWidgetItem to the correct ListWidget
-                                            ListWidget_Commands.addItem(ListWidgetItem)
+                                            if not self.FindListWidgetItems(ListWidgetItem.clone(), ListWidget_Commands):
+                                                ListWidget_Commands.addItem(ListWidgetItem.clone())
                                             # Add the commandname to the shadow list
                                             ShadowList.append(CommandName)
                         if (
@@ -5840,7 +5905,8 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                         # ListWidgetItem.setIcon(Icon)
                                         continue
                             
-                                ListWidget_Commands.addItem(ListWidgetItem)
+                                if not self.FindListWidgetItems(ListWidgetItem.clone(), ListWidget_Commands):
+                                    ListWidget_Commands.addItem(ListWidgetItem.clone())
                                 ShadowList.append(CommandName)
                         
                         if WorkBenchName == "Global" and ListWidget_WorkBenches.currentText() == translate("FreeCAD Ribbon", "Global"):                                          
@@ -5872,7 +5938,8 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                         # ListWidgetItem.setIcon(Icon)
                                         continue
                                 
-                                    ListWidget_Commands.addItem(ListWidgetItem.clone())
+                                    if not self.FindListWidgetItems(ListWidgetItem.clone(), ListWidget_Commands):
+                                            ListWidget_Commands.addItem(ListWidgetItem.clone())
                                     ShadowList.append(CommandName)
                                 
                         if WorkBenchName == "Macro" and ListWidget_WorkBenches.currentText() == translate("FreeCAD Ribbon", "Macro buttons"):
@@ -5912,8 +5979,9 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                             # Icon = Gui.getIcon("preferences-workbenches")
                                             # ListWidgetItem.setIcon(Icon)
                                             continue
-                                    
-                                        ListWidget_Commands.addItem(ListWidgetItem.clone())
+                                        
+                                        if not self.FindListWidgetItems(ListWidgetItem.clone(), ListWidget_Commands):
+                                            ListWidget_Commands.addItem(ListWidgetItem.clone())
                                         ShadowList.append(CommandName)
 
         if (ListWidget_WorkBenches.currentData(Qt.ItemDataRole.UserRole) == "All"):
