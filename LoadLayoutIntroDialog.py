@@ -75,18 +75,9 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "LayoutIntroDialog.ui"))
 
         # Make sure that the dialog stays on top
-        session_id = ""
-        try:
-            session_id = subprocess.getoutput("env | grep -E -i 'x11|xorg|wayland'").split()[1].split("=")[1]
-        except Exception:
-            pass
-        self.form.raise_()
-        if session_id == "wayland":
-            self.form.setParent(parent)
-            self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
-            self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
-        else:
-            self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
+        self.form.setParent(parent)
+        self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
+        self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
         self.form.setFocus(Qt.FocusReason.PopupFocusReason)
         
         # Set the window title

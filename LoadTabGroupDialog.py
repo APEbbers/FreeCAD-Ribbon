@@ -106,20 +106,11 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         self.form.setObjectName("TabGroupDialog")
         
         # Make sure that the dialog stays on top
-        session_id = ""
-        try:
-            session_id = subprocess.getoutput("env | grep -E -i 'x11|xorg|wayland'").split()[1].split("=")[1]
-        except Exception:
-            pass
-        self.form.raise_()
-        if session_id == "wayland":
-            self.form.setParent(parent)
-            self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
-            self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
-        else:
-            self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
+        self.form.setParent(parent)
+        self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
+        self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
         self.form.setFocus(Qt.FocusReason.PopupFocusReason)
-        
+                
         # Get the style from the main window and use it for this form
         palette = mw.palette()
         self.form.setPalette(palette)

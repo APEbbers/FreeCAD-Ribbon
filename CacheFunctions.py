@@ -247,38 +247,7 @@ def CreateCache(RestartFreeCAD=False):
                 StringList_Toolbars.append(
                     [Toolbar, WorkBench[2], WorkBench[0], ToolBarTtranslated]
                 )
-                
-                # Check if the ribbonstructure needs updated
-                if WorkBench[0] in ribbonStructure["workbenches"]:
-                    for ToolbarName, commands in ribbonStructure["workbenches"][WorkBench[0]]["toolbars"].items():
-                        if Toolbar.lower() == ToolbarName.lower():
-                            StandardFunctions.add_keys_nested_dict(tempDict, ["workbenches", WorkBench[0], "toolbars", Toolbar])
-                            tempDict["workbenches"][WorkBench[0]]["toolbars"][Toolbar] = commands
-                        if ToolbarName == "order":
-                                tempList = []
-                                StandardFunctions.add_keys_nested_dict(tempDict, ["workbenches", WorkBench[0], "toolbars", "order"])
-                                for item in tempDict["workbenches"][WorkBench[0]]["toolbars"]["order"]:
-                                    if item.lower() == Toolbar.lower():
-                                        tempList.append(Toolbar)
-                                tempDict["workbenches"][WorkBench[0]]["toolbars"]["order"] = tempList
-                   
-                if WorkBench[0] in ribbonStructure["customToolbars"]:
-                    for customToolBar in ribbonStructure["customToolbars"][WorkBench[0]].keys():
-                        for CommandName, parent in ribbonStructure["customToolbars"][WorkBench[0]][customToolBar]["commands"].items():
-                            if parent.lower() == Toolbar.lower():
-                                StandardFunctions.add_keys_nested_dict(tempDict, ["customToolbars", WorkBench[0], customToolBar, "commands", CommandName])
-                                tempDict["customToolbars"][WorkBench[0]][customToolBar]["commands"][CommandName] = Toolbar
-                                
-            if "workbenches" in tempDict and WorkBench[0] in tempDict["workbenches"]:
-                ribbonStructure["workbenches"][WorkBench[0]] = tempDict["workbenches"][WorkBench[0]]
-            if "customToolbars" in tempDict and WorkBench[0] in tempDict["customToolbars"]:
-                ribbonStructure["customToolbars"][WorkBench[0]] = tempDict["customToolbars"][WorkBench[0]]
-    
-    # Writing to ribbonStructure.json
-    JsonFile = Parameters.RIBBON_STRUCTURE_JSON
-    with open(JsonFile, "w") as outfile:
-        json.dump(ribbonStructure, outfile, indent=4)
-    
+
     # Add the custom toolbars
     CustomToolbars = List_ReturnCustomToolbars()
     for Customtoolbar in CustomToolbars:
