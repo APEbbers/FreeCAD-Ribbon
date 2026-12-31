@@ -7495,7 +7495,7 @@ class ModernMenu(RibbonBar):
                         menu.addAction(action)
                 Button.setMenu(menu)
                 # # Set the default action
-                Button.setDefaultAction(QuickAction[0][0])                                
+                Button.setDefaultAction(QuickAction[0])                                
                 # # Store the commmandName as a property
                 # button.setProperty("CommandName", command)
                 # Set the commandName as objectName as backup
@@ -8368,15 +8368,7 @@ class ModernMenu(RibbonBar):
                             continue
                         
                         # get the action text
-                        text = ""
-                        # if CommandName.startswith("Std_Macro") is False:
                         text = action.text()
-                        # if CommandName.startswith("Std_Macro"):
-                        #     preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
-                        #     if CommandName in preferences.GetGroups():
-                        #         preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")
-                        #         text = preferences.GetString("Menu")
-                        #         action.setText(preferences.GetString("Menu"))
                         try:
                             # If the text is not from a hardcoded dropdown:
                             if len(action.data().split(", ")) <= 1:
@@ -8414,32 +8406,35 @@ class ModernMenu(RibbonBar):
                             if Parameters.DEBUG_MODE is True:
                                 StandardFunctions.Print(f"Ribbon UI: No alternative text!. WB={workbenchName}, cmd={action.data()}, key={e}")
                             text = action.text()
-                                                
-                        # Try to get the icon from the stored freecad icons                      
+                            
+                        # Try to get the icon from the stored freecad icons      
+                        FirstCommand = CommandName
+                        if CommandName.endswith("_ddb"):
+                            FirstCommand = Dict["dropdownButtons"][CommandName][0][0]
                         FreeCAD_Icons = os.path.abspath(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons"))
                         for root, dirs, files in os.walk(FreeCAD_Icons):
                             for fileName in files:
-                                if CommandName in fileName and "Std_Macro" not in CommandName:
+                                if FirstCommand in fileName and "Std_Macro" not in FirstCommand:
                                     Icon.addPixmap(QPixmap(os.path.join(root, fileName)))
                                     action.setIcon(Icon)
                                     break
                         
                         # If not get the Icon from FreeCAD or the data file
-                        if Icon.isNull() and "Std_Macro" not in CommandName:
+                        if Icon.isNull() and "Std_Macro" not in FirstCommand:
                             pixmap = ""
                             try:
-                                pixmap = Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][CommandName]["icon"]
+                                pixmap = Dict["workbenches"][workbenchName]["toolbars"][panelName]["commands"][FirstCommand]["icon"]
                             except Exception:
                                 pass
                             if action.data() is not None:
                                 Icon = self.ReturnCommandIcon(action.data(), pixmap)
                             else:
-                                Icon = self.ReturnCommandIcon(CommandName, pixmap)
+                                Icon = self.ReturnCommandIcon(FirstCommand, pixmap)
                             if Icon is not None and Icon.isNull() is False:
                                 action.setIcon(Icon)
                         
                         # Check if there is an Icon. if not add a replacement
-                        if Icon.pixmap(64,64).toImage().bytesPerLine() < 256  and "Std_Macro" not in CommandName:
+                        if Icon.pixmap(64,64).toImage().bytesPerLine() < 256  and "Std_Macro" not in FirstCommand:
                             Icon = Gui.getIcon("preferences-workbenches")
                             action.setIcon(Icon)
                         
