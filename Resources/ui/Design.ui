@@ -3496,7 +3496,7 @@
      <item row="3" column="9">
       <widget class="QPushButton" name="Cancel">
        <property name="text">
-        <string>Cancel</string>
+        <string>Close</string>
        </property>
        <property name="shortcut">
         <string>Esc</string>
