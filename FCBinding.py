@@ -7489,8 +7489,10 @@ class ModernMenu(RibbonBar):
                 QuickAction = self.returnCustomDropDown(CommandName, Dict=Dict)                
                 menu = QMenu()
                 for action in QuickAction:
-                    if len(action) > 0:
+                    if type(action) is list and len(action) > 0:
                         menu.addAction(action[0])
+                    if type(action) is QAction:
+                        menu.addAction(action)
                 Button.setMenu(menu)
                 # # Set the default action
                 Button.setDefaultAction(QuickAction[0][0])                                

@@ -2673,18 +2673,6 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
             preferences.SetBool("System", False)
             preferences.SetString("Script", MacroFile)
 
-            # # update the Command list
-            # isInList = False
-            # for CommandItem in self.List_Commands:
-            #     if CommandItem[0] == macroButton:
-            #         CommandItem[1] = Pixmap
-            #         CommandItem[2] = MenuText
-            #         CommandItem[3] = "Macro"
-            #         CommandItem[4] = MenuText
-            #         isInList = True
-                    
-            # if isInList is False:
-            #     self.List_Commands.append([macroButton,Pixmap,MenuText,"Macro",MenuText])
         return
         
     def AddMacroButtonToTable(self, Text, Pixmap, CommandName):
@@ -5805,14 +5793,10 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                     MenuNameTranslated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"]
 
                 if MenuNameTranslated != "":            
-                    if (
-                        SearchbarText != ""
+                    if (SearchbarText != ""
                         and SearchbarText in MenuNameTranslated.lower()
                     ) or SearchbarText == "":       
-                        if (
-                            ListWidget_WorkBenches.currentData(Qt.ItemDataRole.UserRole)
-                            != "All"
-                        ):
+                        if ListWidget_WorkBenches.currentData(Qt.ItemDataRole.UserRole) != "All":
                             if (
                                 CommandName not in ShadowList
                                 and WorkBenchName != "Global"
@@ -5873,8 +5857,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                                                 ListWidget_Commands.addItem(ListWidgetItem.clone())
                                             # Add the commandname to the shadow list
                                             ShadowList.append(CommandName)
-                        if (
-                            WorkBenchName == "Standard" and
+                        if (WorkBenchName == "Standard" and
                             ListWidget_WorkBenches.currentText() == translate("FreeCAD Ribbon", "Standard")
                         ):                        
                             # Define a commandname for the icon

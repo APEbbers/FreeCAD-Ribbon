@@ -447,7 +447,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         # Load all the macro lists
         self.LoadMacroButtons()
         self.LoadMacroLists()
-        self.LoadIcons()
+        self.LoadMacroIcons()
         
         # Hide and disable the following controls:
         self.form.GlobalPanel.setHidden(True)
@@ -1772,7 +1772,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         self.form.SelectMacro.setCurrentText("")
         return
 
-    def LoadIcons(self):
+    def LoadMacroIcons(self):
         # Get the tableWidget
         TableWidget: QTableWidget = self.form.ListMacroButtons
         # Set the number of rows
@@ -1959,20 +1959,17 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         ListWidgetItem.setToolTip(CommandName)
         
         # Add the listwidget item to the listwidgets
-        if not self.FindListWidgetItems(ListWidgetItem, self.form.CommandsAvailable_NP): 
-            self.form.CommandsAvailable_NP.addItem(ListWidgetItem.clone())
         self.form.MacroList.addItem(ListWidgetItem.clone())
-        # Append a clone of the item to the listwidget item list
-        if not ListWidgetItem.clone() in self.listWidgetItems_NP:
-            self.listWidgetItems_NP.append(ListWidgetItem.clone())        
         command = Gui.Command.get(CommandName)
         if command is not None and len(command.getAction()) == 1:
-            # Add clones of the listWidgetItem to the other listwidgets
+            if not self.FindListWidgetItems(ListWidgetItem, self.form.CommandsAvailable_NP): 
+                self.form.CommandsAvailable_NP.addItem(ListWidgetItem.clone())
+            if not ListWidgetItem.clone() in self.listWidgetItems_NP:
+                self.listWidgetItems_NP.append(ListWidgetItem.clone())        
             if not self.FindListWidgetItems(ListWidgetItem, self.form.CommandsAvailable_DDB):
                 self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())
-            # Append a clone of the item to the listwidget item list
-            self.listWidgetItems_DDB.append(ListWidgetItem.clone())        
-                
+            if not ListWidgetItem.clone() in self.listWidgetItems_DDB:
+                self.listWidgetItems_DDB.append(ListWidgetItem.clone())        
         return
     
     def UpdateMacroButtonTable(self, row, Text, Pixmap, CommandName):
@@ -2317,19 +2314,24 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                                     or ListWidget_WorkBenches.currentText() == translate("FreeCAD Ribbon", "All")
                                     or ListWidget_WorkBenches.currentText() == translate("FreeCAD Ribbon", "Macro")
                                 ):
-                                    # Get the icon
+                                    # Define a new ListWidgetItem.
                                     Icon = QIcon()
-                                    IconName = StandardFunctions.CommandInfoCorrections(CommandName)["pixmap"]
-                                    Icon = self.ReturnCommandIcon(CommandName=CommandName, pixmap=IconName)
+                                    Icon = self.ReturnCommandIcon(CommandName)
                                     
-                                    # Get the data from the parameters if it is a macro button 
-                                    if CommandName.startswith("Std_Macro"):
+                                    # Get the data from the parameters if it is a macro button or a dropdown with the first command a macro button
+                                    pixMap = ""
+                                    FirstCommand = CommandName
+                                    # If the command is a dropdown button, use its first command as an icon
+                                    if CommandName.endswith("_ddb"):
+                                        FirstCommand = self.Dict_RibbonCommandPanel["dropdownButtons"][CommandName][0][0]
+                                    if FirstCommand.startswith("Std_Macro" or (FirstCommand != "" and isDDB)):
                                         preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
-                                        if CommandName in preferences.GetGroups():
-                                            preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")
+                                        if FirstCommand in preferences.GetGroups():
+                                            preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{FirstCommand}")
                                             
                                             # Get the command info
-                                            MenuNameTranslated = preferences.GetString("Menu")
+                                            if CommandName.startswith("Std_Macro"):
+                                                MenuNameTranslated = preferences.GetString("Menu")
                                             pixMap = preferences.GetString("Pixmap")
                                             
                                             # Set the icon
@@ -2361,7 +2363,8 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                                                 CommandName
                                             )
 
-                                            ListWidget_Commands.addItem(ListWidgetItem)
+                                            if not self.FindListWidgetItems(ListWidgetItem.clone(), ListWidget_Commands):
+                                                ListWidget_Commands.addItem(ListWidgetItem.clone())
                                             # Add the commandName to the shadowList
                                             ShadowList.append(CommandName)
                                         
@@ -2473,14 +2476,10 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                                     MenuNameTranslated = self.Dict_RibbonCommandPanel["workbenches"][WorkBenchName]["toolbars"][ToolBar]["commands"][CommandName]["text"]
 
                 if MenuNameTranslated != "":
-                    if (
-                        SearchbarText != ""
+                    if (SearchbarText != ""
                         and SearchbarText in MenuNameTranslated.lower()
                     ) or SearchbarText == "":
-                        if (
-                            ListWidget_WorkBenches.currentData(Qt.ItemDataRole.UserRole)
-                            != "All"
-                        ):
+                        if ListWidget_WorkBenches.currentData(Qt.ItemDataRole.UserRole) != "All":
                             if (
                                 CommandName not in ShadowList
                                 and WorkBenchName != "Global"
@@ -2536,7 +2535,9 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                                                 CommandName
                                             )
 
-                                            ListWidget_Commands.addItem(ListWidgetItem.clone())
+                                            # Add the ListWidgetItem to the correct ListWidget
+                                            if not self.FindListWidgetItems(ListWidgetItem.clone(), ListWidget_Commands):
+                                                ListWidget_Commands.addItem(ListWidgetItem.clone())
                                             # Add the commandName to the shadowList
                                             ShadowList.append(CommandName)
                                         
@@ -2572,7 +2573,10 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                                         # ListWidgetItem.setIcon(Icon)
                                         continue
                                 
-                                    ListWidget_Commands.addItem(ListWidgetItem.clone())
+                                    # Add the ListWidgetItem to the correct ListWidget
+                                    if not self.FindListWidgetItems(ListWidgetItem.clone(), ListWidget_Commands):
+                                        ListWidget_Commands.addItem(ListWidgetItem.clone())
+                                    # Add the commandName to the shadowList
                                     ShadowList.append(CommandName)
                                 
                         if WorkBenchName == "Global" and ListWidget_WorkBenches.currentText() == translate("FreeCAD Ribbon", "Global"):                                          
@@ -2604,7 +2608,10 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                                         # ListWidgetItem.setIcon(Icon)
                                         continue
                                 
-                                    ListWidget_Commands.addItem(ListWidgetItem.clone())
+                                    # Add the ListWidgetItem to the correct ListWidget
+                                    if not self.FindListWidgetItems(ListWidgetItem.clone(), ListWidget_Commands):
+                                        ListWidget_Commands.addItem(ListWidgetItem.clone())
+                                    # Add the commandName to the shadowList
                                     ShadowList.append(CommandName)
                         
                         if WorkBenchName == "Macro" and ListWidget_WorkBenches.currentText() == translate("FreeCAD Ribbon", "Macro buttons"):
@@ -2645,7 +2652,10 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                                             # ListWidgetItem.setIcon(Icon)
                                             continue
                                     
-                                        ListWidget_Commands.addItem(ListWidgetItem.clone())
+                                        # Add the ListWidgetItem to the correct ListWidget
+                                        if not self.FindListWidgetItems(ListWidgetItem.clone(), ListWidget_Commands):
+                                            ListWidget_Commands.addItem(ListWidgetItem.clone())
+                                        # Add the commandName to the shadowList
                                         ShadowList.append(CommandName)
 
         if (ListWidget_WorkBenches.currentData(Qt.ItemDataRole.UserRole) == "All"):
