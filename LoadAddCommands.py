@@ -23,8 +23,8 @@ import FreeCAD as App  # pyright: ignore[reportMissingModuleSource]
 import FreeCADGui as Gui  # pyright: ignore[reportMissingModuleSource]
 import os
 
-from PySide.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop, QTimer, QMimeData
-from PySide.QtWidgets import (
+from PySide6.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent, QEventLoop, QTimer, QMimeData
+from PySide6.QtWidgets import (
     QTabWidget,
     QSlider,
     QSpinBox,
@@ -48,7 +48,7 @@ from PySide.QtWidgets import (
     QAbstractScrollArea,
     QAbstractItemView,    
 )
-from PySide.QtGui import QIcon, QPixmap, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QCursor, QKeyEvent, QKeySequence, QDrag
+from PySide6.QtGui import QIcon, QPixmap, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QCursor, QKeyEvent, QKeySequence, QDrag
 
 import sys
 import json
@@ -1818,37 +1818,38 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                 
                 # Get the icon based on the icon list
                 icon = QIcon()
-                for item in self.List_CommandIcons:
+                for item in self.List_Commands:
                     # If not already in the shadow list, continue
                     if item[0] not in shadowList_Commands:
                         # Add the commandname to the shadow list, so that it will be skipped next time
                         shadowList_Commands.append(item[0])
                         # Get the icon. If the icon is not empty, add it to a button and at that butten to the QTableWidget
-                        icon = self.ReturnCommandIcon(item[0])     
+                        # icon = self.ReturnCommandIcon(item[0])     
+                        icon = self.ReturnCommandIcon(item[0])
                         if icon is not None and not icon.isNull() and icon.pixmap(64,64).toImage().bytesPerLine() >= 256:
                             button = QToolButton()
                             button.setIcon(icon)
                             button.setToolTip(item[0])
                             button.setIconSize(QSize(TableWidget.columnWidth(i2), TableWidget.columnWidth(i2)))
                             button.setFixedSize(TableWidget.columnWidth(i2),TableWidget.rowHeight(i1))
-                            button.clicked.connect(lambda e, x=icon, y=item[0]: self.TableCellButton_Clicked(x, y))
+                            button.clicked.connect(lambda e, y=item[0]: self.TableCellButton_Clicked(y))
                             TableWidget.setCellWidget(i1, i2, button)
                             break
                         
-                for item in MacroIcons:
-                    if item[0] not in shadowList_Macros:
-                        # Add the filename to the shadow list, so that it will be skipped next time
-                        shadowList_Macros.append(item[0])
-                        # Create a button with the icon
-                        button = QToolButton()
-                        icon = item[1]
-                        button.setIcon(icon)
-                        button.setToolTip(item[0])
-                        button.setIconSize(QSize(TableWidget.columnWidth(i2), TableWidget.columnWidth(i2)))
-                        button.setFixedSize(TableWidget.columnWidth(i2),TableWidget.rowHeight(i1))
-                        button.clicked.connect(lambda e, x=icon, y=item[0]: self.TableCellButton_Clicked(x, y))
-                        TableWidget.setCellWidget(i1, i2, button)
-                        break
+                    for item in MacroIcons:
+                        if item[0] not in shadowList_Macros:
+                            # Add the filename to the shadow list, so that it will be skipped next time
+                            shadowList_Macros.append(item[0])
+                            # Create a button with the icon
+                            button = QToolButton()
+                            icon = item[1]
+                            button.setIcon(icon)
+                            button.setToolTip(item[0])
+                            button.setIconSize(QSize(TableWidget.columnWidth(i2), TableWidget.columnWidth(i2)))
+                            button.setFixedSize(TableWidget.columnWidth(i2),TableWidget.rowHeight(i1))
+                            button.clicked.connect(lambda e, y=item[0]: self.TableCellButton_Clicked(y))
+                            TableWidget.setCellWidget(i1, i2, button)
+                            break
                     
         # Hide empty rows
         for i1 in range(TableWidget.rowCount()):
@@ -1870,7 +1871,8 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
 
         return
     
-    def TableCellButton_Clicked(self, icon, commandName):
+    def TableCellButton_Clicked(self, commandName):
+        icon = self.ReturnCommandIcon(commandName)
         self.form.SelectIcon.setIcon(icon)
         TableWidget: QTableWidget = self.form.ListMacroButtons
         self.form.SelectIcon.setIconSize(QSize(TableWidget.columnWidth(0), TableWidget.columnWidth(0)))
@@ -1888,6 +1890,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             ShortCut = self.form.SetShortcut.text()
             Pixmap = self.form.SelectIcon.objectName()
             
+            # These must be selected
             if MenuText == "":
                 StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Specify the menu text first"), style=0, IconType="Warning")
                 return
@@ -1897,7 +1900,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             if Pixmap == "":
                 StandardFunctions.Mbox(text=translate("FreeCAD Ribbon", "Select an icon first"), style=0, IconType="Warning")
                 return
-            
+
             # if present get the command
             currentRow = self.form.MacroList.currentRow()
             macroButton = ""
@@ -1956,14 +1959,17 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         ListWidgetItem.setToolTip(CommandName)
         
         # Add the listwidget item to the listwidgets
-        self.form.CommandsAvailable_NP.addItem(ListWidgetItem)
+        if not self.FindListWidgetItems(ListWidgetItem, self.form.CommandsAvailable_NP): 
+            self.form.CommandsAvailable_NP.addItem(ListWidgetItem.clone())
         self.form.MacroList.addItem(ListWidgetItem.clone())
         # Append a clone of the item to the listwidget item list
-        self.listWidgetItems_NP.append(ListWidgetItem.clone())        
+        if not ListWidgetItem.clone() in self.listWidgetItems_NP:
+            self.listWidgetItems_NP.append(ListWidgetItem.clone())        
         command = Gui.Command.get(CommandName)
         if command is not None and len(command.getAction()) == 1:
             # Add clones of the listWidgetItem to the other listwidgets
-            self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())
+            if not self.FindListWidgetItems(ListWidgetItem, self.form.CommandsAvailable_DDB):
+                self.form.CommandsAvailable_DDB.addItem(ListWidgetItem.clone())
             # Append a clone of the item to the listwidget item list
             self.listWidgetItems_DDB.append(ListWidgetItem.clone())        
                 
@@ -2089,8 +2095,7 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
             self.form.SelectIcon.setIcon(icon)
             self.form.SelectIcon.setObjectName(pixMapPath)
         return
-        
-    
+          
     def MacroListItem_clicked(self, e):
         if type(e) == QListWidgetItem and self.isLoaded:         
             # Get the data from the parameters   
@@ -2128,12 +2133,10 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
                             "svg"
                         ]
                     if file.rsplit(".", 1)[0].lower() == macro.rsplit(".")[0].lower() and file.rsplit(".", 1)[1] in listExtensions:
-                        pixMap = file                        
-            icon = self.ReturnCommandIcon(e.data(Qt.ItemDataRole.UserRole), pixmap=pixMap)
-            if icon is None or (icon is not None and icon.isNull()):
-                icon = QIcon()
-                pixMap = QPixmap(preferences.GetString("Pixmap"))
-                icon.addPixmap(pixMap)
+                        pixMap = file   
+            icon = QIcon()
+            self.form.SelectIcon.setIcon(QIcon())        
+            icon = self.ReturnCommandIcon(e.toolTip())
             if icon is not None and icon.isNull() is False:
                 self.form.SelectIcon.setIcon(icon)
             # Get the tableWidget
@@ -2678,6 +2681,26 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
 
         return
     
+    def FindListWidgetItems(self, Item: QListWidgetItem, List: QListWidget, CompareData=True, CompareText=True):
+        result = []
+        for i in range(List.count()):
+            if (CompareText is True 
+                and Item.text() == List.item(i)
+                and Item not in result
+            ):
+                result.append(Item)
+            if (CompareData is True 
+                and Item.data(Qt.ItemDataRole.UserRole) == List.item(i).data(Qt.ItemDataRole.UserRole)
+                and Item not in result
+            ):
+                result.append(Item)
+        
+        if len(result) == 0:
+            return False
+        else:
+            return result
+                
+    
     def ReturnCommandIcon(self, CommandName: str, pixmap: str = "") -> QIcon:
         """_summary_
 
@@ -2696,6 +2719,9 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         # Define an empty icon
         Icon = QIcon()
         if os.path.exists(CommandName):
+            Icon.addPixmap(QPixmap(CommandName))
+        if Icon is None or (Icon is not None and Icon.isNull()): 
+            pixmap = StandardFunctions.CommandInfoCorrections(CommandName)["pixmap"]
             Icon.addPixmap(QPixmap(CommandName))
         if Icon is None or (Icon is not None and Icon.isNull()): 
             # Try to get the icon from the icon list first. This list is created on load and is the fasted to read

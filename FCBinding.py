@@ -4671,7 +4671,7 @@ class ModernMenu(RibbonBar):
                     if button is not None:
                         IsPresent = False
                         for action in self.quickAccessToolBar().actions():
-                            if action.defaultWidget().objectName() == commandName:
+                            if action.defaultWidget() is not None and action.defaultWidget().objectName() == commandName:
                                 action.setEnabled(True)
                                 action.setVisible(True)
                                 IsPresent = True
@@ -8412,19 +8412,6 @@ class ModernMenu(RibbonBar):
                             if Parameters.DEBUG_MODE is True:
                                 StandardFunctions.Print(f"Ribbon UI: No alternative text!. WB={workbenchName}, cmd={action.data()}, key={e}")
                             text = action.text()
-                            
-                        # # If it is a macrobutton get its stored icon
-                        # if CommandName.startswith("Std_Macro"):
-                        #     preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/")
-                        #     if CommandName in preferences.GetGroups():
-                        #         preferences = App.ParamGet(f"User parameter:BaseApp/Macro/Macros/{CommandName}")
-                        #         # Set the icon                                
-                        #         Icon = self.ReturnCommandIcon(preferences.GetString("Pixmap"))
-                        #         if Icon is None or (Icon is not None and Icon.isNull()): 
-                        #             Icon = QIcon()                                               
-                        #             Icon.addPixmap(QPixmap(preferences.GetString("Pixmap")))
-                        #         action.setIcon(Icon)
-                                
                                                 
                         # Try to get the icon from the stored freecad icons                      
                         FreeCAD_Icons = os.path.abspath(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons"))
