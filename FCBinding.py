@@ -1654,6 +1654,9 @@ class ModernMenu(RibbonBar):
             self.SetLayoutsMenu.addSeparator()
 
             Default_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Default"))
+            Default_Act.setCheckable(True)
+            if Parameters_Ribbon.Settings.GetStringSetting("Layout") == "Default":
+                Default_Act.setChecked(True)
             with open(os.path.join(pathLayouts, "Default", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 Default_Act.setToolTip(
@@ -1668,6 +1671,9 @@ class ModernMenu(RibbonBar):
             Default_Act.triggered.connect(lambda: self.handleLayoutMenuAction("Default"))
             
             LargeAndMedium_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Large and medium buttons"))
+            LargeAndMedium_Act.setCheckable(True)
+            if Parameters_Ribbon.Settings.GetStringSetting("Layout") == "LargeAndMedium":
+                LargeAndMedium_Act.setChecked(True)
             with open(os.path.join(pathLayouts, "LargeAndMedium", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 LargeAndMedium_Act.setToolTip(
@@ -1682,6 +1688,9 @@ class ModernMenu(RibbonBar):
             LargeAndMedium_Act.triggered.connect(lambda: self.handleLayoutMenuAction("LargeAndMedium"))
             
             AllSmall_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "All small buttons"))
+            AllSmall_Act.setCheckable(True)
+            if Parameters_Ribbon.Settings.GetStringSetting("Layout") == "AllSmall":
+                AllSmall_Act.setChecked(True)
             with open(os.path.join(pathLayouts, "AllSmall", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 AllSmall_Act.setToolTip(
@@ -1695,6 +1704,9 @@ class ModernMenu(RibbonBar):
             AllSmall_Act.triggered.connect(lambda: self.handleLayoutMenuAction("AllSmall"))
             
             AllMedium_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "All medium buttons"))
+            AllMedium_Act.setCheckable(True)
+            if Parameters_Ribbon.Settings.GetStringSetting("Layout") == "AllMedium":
+                AllMedium_Act.setChecked(True)
             with open(os.path.join(pathLayouts, "AllMedium", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 AllMedium_Act.setToolTip(
@@ -1733,16 +1745,19 @@ class ModernMenu(RibbonBar):
                     widget_action = QWidgetAction(self.SetLayoutsMenu)
                     buttonLayout = QHBoxLayout()
                     # Create the first button for activating the layout
-                    button = QPushButton()
+                    button = QCheckBox()
+                    if Parameters_Ribbon.Settings.GetStringSetting("Layout") == layout:
+                        button.setChecked(True)
                     button.setText(translate("FreeCAD Ribbon", layout))
-                    button.setStyleSheet(button.styleSheet()
-                        + "QPushButton { "
+                    button.setStyleSheet(""
+                        + "QCheckBox { "
                         + "border: none;"                            
                         + "text-align:left;"
                         + "background-color: none;"
-                        + "padding: 3px;"
-                        + "padding-left: 6px;}"
-                        + "QPushButton:hover { border: 0.5px solid "
+                        + "spacing: 3px;"
+                        + "padding: 0px;"
+                        + "padding-left: 2px;}"
+                        + "QCheckBox:hover { border: 0.5px solid "
                         + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";background-color: "
                         + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
@@ -5569,10 +5584,10 @@ class ModernMenu(RibbonBar):
             + "color: black;"
             + "border: black solid 1px;"
             + "border-radius: 2px;}"
-            + "QToolButton {"
+            + "QToolButton, QToolButton:hover {"
             + "min-height: "
-            + str(self.RightToolBarButtonSize-1)
-            + "px;padding: 0px;margin: 0px;}"
+            + str(self.RightToolBarButtonSize-6)
+            + "px;padding: 0px;margin: 3px;}"
         )
         self.TabGroupDialog.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("toolbutton") + styleSheet)
         self.TabGroupDialog.clicked.connect(self.loadTabGroupDialog) 
