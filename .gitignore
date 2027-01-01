@@ -144,3 +144,4 @@ git-user-stats
 Wiki pictures.odp
 .gitignore
 Scripts/CreateLayouts.py
+Scripts/UpdateLayout.py
