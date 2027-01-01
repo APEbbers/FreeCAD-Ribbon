@@ -60,7 +60,7 @@ from CustomWidgets import QuickAccessToolButton, CustomControls
 import webbrowser
 import StyleMapping_Ribbon
 import CacheFunctions
-import subprocess
+import platform
 import FCBinding
 import traceback
 
@@ -179,7 +179,10 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
         # Make sure that the dialog stays on top
         self.form.setParent(parent)
         self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
-        self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        if platform.system() != "Darwin":
+            self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        if platform.system() == "Darwin":
+            self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
         self.form.setFocus(Qt.FocusReason.PopupFocusReason)
         
         # Position the dialog in front of FreeCAD

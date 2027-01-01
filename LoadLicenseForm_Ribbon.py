@@ -42,6 +42,7 @@ import subprocess
 import Standard_Functions_Ribbon as StandardFunctions
 import Parameters_Ribbon
 from Parameters_Ribbon import Parameters
+import platform
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
@@ -80,7 +81,10 @@ class LoadDialog(LicenseForm_ui.Ui_Dialog):
         # Make sure that the dialog stays on top
         self.form.setParent(parent)
         self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
-        self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        if platform.system() != "Darwin":
+            self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        if platform.system() == "Darwin":
+            self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
         self.form.setFocus(Qt.FocusReason.PopupFocusReason)
 
         # Get the style from the main window and use it for this form

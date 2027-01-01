@@ -58,7 +58,8 @@ from Parameters_Ribbon import Parameters
 import FCBinding
 from CustomWidgets import QuickAccessToolButton, CustomControls
 import StyleMapping_Ribbon
-import subprocess
+import traceback
+import platform
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
@@ -108,7 +109,10 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         # Make sure that the dialog stays on top
         self.form.setParent(parent)
         self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
-        self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        if platform.system() != "Darwin":
+            self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        if platform.system() == "Darwin":
+            self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
         self.form.setFocus(Qt.FocusReason.PopupFocusReason)
                 
         # Get the style from the main window and use it for this form
@@ -211,21 +215,26 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         for tabGroup, workbenchNames in self.ribbonStructure["tabGroups"].items():
             if tabGroup == self.form.GroupSelector.currentText():
                 for workbenchName in workbenchNames:
-                    workbench = Gui.getWorkbench(workbenchName)
-                    WorkbenchTitle = workbench.MenuText
-            
-                    ListWidgetItem_IW = QListWidgetItem()
-                    ListWidgetItem_IW.setText(WorkbenchTitle)
-                    ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbenchName)
-                    icon = QIcon()
-                    if type(workbench.Icon) == str:
-                        Pixmap = QPixmap(workbench.Icon)
-                        icon = QIcon(Pixmap)
-                    else:
-                        icon = QIcon(workbench.Icon)
-                    ListWidgetItem_IW.setIcon(icon)
-                    
-                    self.form.WorkbenchList.addItem(ListWidgetItem_IW.clone())
+                    try:
+                        workbench = Gui.getWorkbench(workbenchName)
+                        WorkbenchTitle = workbench.MenuText
+                
+                        ListWidgetItem_IW = QListWidgetItem()
+                        ListWidgetItem_IW.setText(WorkbenchTitle)
+                        ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbenchName)
+                        icon = QIcon()
+                        if type(workbench.Icon) == str:
+                            Pixmap = QPixmap(workbench.Icon)
+                            icon = QIcon(Pixmap)
+                        else:
+                            icon = QIcon(workbench.Icon)
+                        ListWidgetItem_IW.setIcon(icon)
+                        
+                        self.form.WorkbenchList.addItem(ListWidgetItem_IW.clone())
+                    except Exception:
+                        if Parameters.DEBUG_MODE:
+                            StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
+                        pass
         
         # Set the currentText to "New"
         self.form.GroupSelector.setCurrentText(translate("FreeCAD Ribbon", "New"))

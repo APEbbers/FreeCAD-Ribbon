@@ -65,7 +65,7 @@ from CustomWidgets import QuickAccessToolButton, CustomControls
 import StyleMapping_Ribbon
 import webbrowser
 import traceback
-import subprocess
+import platform
 
 import pyqtribbon_local as pyqtribbon
 from pyqtribbon_local.ribbonbar import RibbonMenu, RibbonTitleWidget, RibbonApplicationButton
@@ -178,7 +178,10 @@ class LoadDialog(AddCommands_ui.Ui_Dialog):
         # Make sure that the dialog stays on top
         self.form.setParent(parent)
         self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
-        self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        if platform.system() != "Darwin":
+            self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        if platform.system() == "Darwin":
+            self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
         self.form.setFocus(Qt.FocusReason.PopupFocusReason)
         
         # Get the style from the main window and use it for this form

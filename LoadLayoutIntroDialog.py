@@ -39,7 +39,7 @@ from PySide.QtWidgets import (
 )
 from PySide.QtGui import QIcon, QPixmap
 import sys
-import subprocess
+import platform
 import Standard_Functions_Ribbon as StandardFunctions
 from Parameters_Ribbon import Parameters, Settings
 import FCBinding
@@ -77,7 +77,10 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
         # Make sure that the dialog stays on top
         self.form.setParent(parent)
         self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
-        self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        if platform.system() != "Darwin":
+            self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        if platform.system() == "Darwin":
+            self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
         self.form.setFocus(Qt.FocusReason.PopupFocusReason)
         
         # Set the window title
