@@ -188,20 +188,18 @@ class LoadDialog(LayoutIntroDialog_ui.Ui_Form):
         Settings.SetBoolSetting("LayoutIntro", False)
         
         # Save the currentLayout
-        if self.form.CurrentLayout.isChecked() is False:
-            RibbonBar.AddUserLayout(translate("FreeCAD Ribbon", "User Layout #1"))
+        RibbonBar.AddUserLayout(translate("FreeCAD Ribbon", "User Layout #1"))
+        
+        # Update the datafile
+        CacheFunctions.CheckDataFileVersion(False)
         
         if self.form.Layout_1.isChecked():
-            CacheFunctions.CheckDataFileVersion(False)
             RibbonBar.handleLayoutMenuAction("Default")
         if self.form.Layout_2.isChecked():
-            CacheFunctions.CheckDataFileVersion(False)
             RibbonBar.handleLayoutMenuAction("LargeAndMedium")
         if self.form.Layout_2.isChecked():
-            CacheFunctions.CheckDataFileVersion(False)
             RibbonBar.handleLayoutMenuAction("AllSmall")
         if self.form.Layout_2.isChecked():
-            CacheFunctions.CheckDataFileVersion(False)
             RibbonBar.handleLayoutMenuAction("AllMedium")
                 
         self.form.close()

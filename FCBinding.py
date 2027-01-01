@@ -1636,10 +1636,9 @@ class ModernMenu(RibbonBar):
             panel is not None and type(panel) is not RibbonPanel 
             and quickaccessbutton is None 
             and quickaccesstoolbar is None 
-            and self.tabBar().underMouse() is False
             ):                
             # Add a menu to select layout (themes)                
-            self.SetLayoutsMenu = self.contextMenu.addMenu(translate("FreeCAD Ribbon", "Set layouts..."))
+            self.SetLayoutsMenu = self.contextMenu.addMenu(translate("FreeCAD Ribbon", "Layouts"))
             self.SetLayoutsMenu.setToolTipsVisible(True)
             
             # Add a label to indicate the standard layout section
@@ -1866,7 +1865,7 @@ class ModernMenu(RibbonBar):
                 else:
                     menu.addAction(self.createAction_Tabs(WorkbenchName, menu))
             SetTabAct = self.contextMenu.addMenu(menu)
-            SetTabAct.setText(translate("FreeCAD Ribbon", "Show/hide tabs..."))
+            SetTabAct.setText(translate("FreeCAD Ribbon", "Tabs"))
             
             # Add a menu to select toolbars to be shown
             #
@@ -1879,7 +1878,7 @@ class ModernMenu(RibbonBar):
                 Action = self.createAction_ToolBar(Toolbar_Name, menu)
                 menu.addAction(Action)
             SetToolbarAct = self.contextMenu.addMenu(menu)
-            SetToolbarAct.setText(translate("FreeCAD Ribbon", "Show/hide toolbars..."))
+            SetToolbarAct.setText(translate("FreeCAD Ribbon", "Toolbars"))
             
             # Add a menu to select panels to be shown
             #
@@ -1896,7 +1895,7 @@ class ModernMenu(RibbonBar):
                 Action = self.createAction_DockWidget(Panel_Name, menu)
                 menu.addAction(Action)
             SetPanelAct = self.contextMenu.addMenu(menu)
-            SetPanelAct.setText(translate("FreeCAD Ribbon", "Show/hide panels..."))
+            SetPanelAct.setText(translate("FreeCAD Ribbon", "Panels"))
 
         # Add Customize buttons for entering and exiting customize enviroment
         self.contextMenu.addSeparator()
@@ -2214,7 +2213,6 @@ class ModernMenu(RibbonBar):
             # Add a cancel button
             CustomizeCancelAct = QAction()                 
             CustomizeCancelAct = self.contextMenu.addAction(translate("FreeCAD Ribbon", "Cancel"))
-            # CustomizeCancelAct.triggered.connect(lambda: self.handleContextMenuAction("Cancel"))
             def CloseDialog(Dialog):
                 if Dialog is not None: 
                     Dialog.close()
