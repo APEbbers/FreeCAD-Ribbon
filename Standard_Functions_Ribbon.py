@@ -219,19 +219,21 @@ def Mbox(
         return
 
 
-def RestartDialog(message="", includeIcons=False, enableLog = False):
+def RestartDialog(message="", includeIcons=False, enableLog = False, HandleCursor = True):
     """_summary_
         shows a restart dialog
     Returns:
         string: returns 'yes' if restart now is clicked.
         otherwise returns 'no'
     """
-    from PySide.QtWidgets import QMessageBox
+    from PySide.QtWidgets import QMessageBox, QApplication
+    from PySide.QtCore import Qt
     
     overrideCursor = False
-    while QApplication.overrideCursor() is not None:
-        QApplication.restoreOverrideCursor()
-        overrideCursor = True
+    if HandleCursor is True:
+        while QApplication.overrideCursor() is not None:
+            QApplication.restoreOverrideCursor()
+            overrideCursor = True
 
     # Save the preferences before restarting
     App.saveParameter()
@@ -267,19 +269,19 @@ def RestartDialog(message="", includeIcons=False, enableLog = False):
         msgBox.button(QMessageBox.StandardButton.Ok).setIcon(
             Gui.getIcon("edit_OK.svg")
         )
-        
+    msgBox.setCursor(Qt.CursorShape.ArrowCursor)
 
     reply = msgBox.exec_()
     if reply == QMessageBox.StandardButton.Cancel:
         msgBox.close()
-        if overrideCursor:
+        if overrideCursor and HandleCursor:
             QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
             QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
         return "no"
     if reply == QMessageBox.StandardButton.Ok:
         restart_freecad(enableLog)
         msgBox.close()
-        if overrideCursor:
+        if overrideCursor and HandleCursor:
             QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
             QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
         return "yes"

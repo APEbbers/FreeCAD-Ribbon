@@ -1991,20 +1991,16 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
             DockWidget = mw.findChild(QDockWidget, "RibbonSettings")
             if DockWidget is not None:
                 DockWidget.deleteLater()
-                
-                # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
-                # mw.centralWidget().setFixedWidth(RibbonBar.CentralWidgetWidth[0])
-                
 
             # Emit a close signal
             self.closeSignal.emit()
             # Close the form
             self.form.close()
-            # show the restart dialog
-            if self.settingChanged is True:
-                result = StandardFunctions.RestartDialog(includeIcons=True)
-                if result == "no":
-                    App.saveParameter()
+        # show the restart dialog
+        if self.settingChanged is True:
+            result = StandardFunctions.RestartDialog(includeIcons=True)
+            if result == "no":
+                App.saveParameter()
         return
 
     @staticmethod

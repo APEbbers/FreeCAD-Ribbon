@@ -3813,6 +3813,7 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
     # region - Form buttons tab
     def on_RestoreJson_clicked(self):
+        changes = False
         with QScopedCursorOverride():
             self.form.setWindowFlags(Qt.WindowType.WindowStaysOnBottomHint)
             # get the path for the Json file
@@ -3846,14 +3847,17 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
                     ).format(result),
                     "Warning",
                 )
+                
+                changes = True
 
-                message = translate(
-                    "FreeCAD Ribbon",
-                    "Settings reset to {}!\nYou must restart FreeCAD for changes to take effect.",
-                ).format(SelectedFile)
-                answer = StandardFunctions.RestartDialog(message=message)
-                if answer == "yes":
-                    StandardFunctions.restart_freecad()
+        if changes:
+            message = translate(
+                "FreeCAD Ribbon",
+                "Settings reset to {}!\nYou must restart FreeCAD for changes to take effect.",
+            ).format(SelectedFile)
+            answer = StandardFunctions.RestartDialog(message=message)
+            if answer == "yes":
+                StandardFunctions.restart_freecad()
 
             self.form.close()
         return
@@ -3867,32 +3871,32 @@ class LoadDialog(Design_ui.Ui_Form, QObject):
 
             BackupFile = os.path.join(JsonPath, "RibbonStructure_default.json")
 
-            # Add a warning message with an option to back out
+        # Add a warning message with an option to back out
+        message = translate(
+            "FreeCAD Ribbon",
+            "Do you really want to reset the ribbon? All customizations will be gone!",
+        )
+        answer = StandardFunctions.Mbox(message, "FreeCAD Ribbon", 1, "Warning")
+        if answer == "yes":
             message = translate(
                 "FreeCAD Ribbon",
-                "Do you really want to reset the ribbon? All customizations will be gone!",
+                "Settings reset to default!\nYou must restart FreeCAD for changes to take effect.",
             )
-            answer = StandardFunctions.Mbox(message, "FreeCAD Ribbon", 1, "Warning")
-            if answer == "yes":
-                message = translate(
-                    "FreeCAD Ribbon",
-                    "Settings reset to default!\nYou must restart FreeCAD for changes to take effect.",
-                )
 
-                result = shutil.copy(BackupFile, JsonFile)
-                StandardFunctions.Print(
-                    translate("FreeCAD Ribbon", "Ribbon bar reset from {}!").format(result),
-                    "Warning",
-                )
-                answer = StandardFunctions.RestartDialog(message=message)
-                if answer == "yes":
-                    StandardFunctions.restart_freecad()
+            result = shutil.copy(BackupFile, JsonFile)
+            StandardFunctions.Print(
+                translate("FreeCAD Ribbon", "Ribbon bar reset from {}!").format(result),
+                "Warning",
+            )
+        answer = StandardFunctions.RestartDialog(message=message)
+        if answer == "yes":
+            StandardFunctions.restart_freecad()
 
-                DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
-                if DockWidget is not None:
-                    DockWidget.deleteLater()
-                
-                self.form.close()
+        DockWidget = mw.findChild(QDockWidget, "RibbonLayout")
+        if DockWidget is not None:
+            DockWidget.deleteLater()
+        
+        self.form.close()
         return
 
     @staticmethod
