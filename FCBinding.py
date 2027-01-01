@@ -1803,7 +1803,7 @@ class ModernMenu(RibbonBar):
                         button.setToolTip(
                             f"<b>{layout}</b>"
                             + f"<p>{translate('FreeCAD Ribbon', 'Button sizes:')}<br></br>"
-                            + f"&nbsp; {translate('FreeCAD Ribbon', 'Large: ')}{SettingsFile['IconSize_Large']}, {translate('FreeCAD Ribbon', 'medium: ')}{SettingsFile['IconSize_Medium']}<br></br>"
+                            + f"&nbsp; {translate('FreeCAD Ribbon', 'Large: ')}{SettingsFile['IconSize_Large']}, {translate('FreeCAD Ribbon', 'medium: ')}{SettingsFile['IconSize_Medium']}, {translate('FreeCAD Ribbon', 'small: ')}{SettingsFile['IconSize_Small']}<br></br>"
                             + f"{translate('FreeCAD Ribbon', 'Text sizes:')}<br></br>"
                             + f"&nbsp; {translate('FreeCAD Ribbon', 'Menu: ')}{SettingsFile['FontSize_Menus']}, {translate('FreeCAD Ribbon', 'buttons: ')}{SettingsFile['FontSize_Buttons']}, {translate('FreeCAD Ribbon', 'tabs: ')}{SettingsFile['FontSize_Tabs']}, {translate('FreeCAD Ribbon', 'panels: ')}{SettingsFile['FontSize_Panels']}</p>"
                             )
