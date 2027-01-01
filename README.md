@@ -36,13 +36,13 @@ In the [Road map](https://codeberg.org/apebbers/FreeCAD-Ribbon/wiki/07-%E2%80%90
 Please note that the road map is a live document that can change over time.
 
 ## Videos of the beta functionalities:
-  * [Add a new panel](./Resources/Videos/Add%20a%20newPanel%20-%201.webm)
-  * [Customize the quick access toolbar](./Resources/Videos/Customise%20quick%20toolbar%20-%201.webm)
-  * [Combine panels](./Resources/Videos/Combine%20panels%20-%201.webm)
-  * [Create a dropdown button](./Resources/Videos/Create%20dropdown%20button%20-%201.webm)
-  * [Re-order tabs](./Resources/Videos/Re-order%20tabs%20-1.webm)
-  * [Tab groups](./Resources/Videos/TabGroups%20-%201.webm)
-  * [Macro buttons](./Resources/Videos/Macro%20button%20-%201.webm)
+  * [Add a new panel](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/main/Resources/Videos/Add%20a%20newPanel%20-%201.webm)
+  * [Customize the quick access toolbar](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/main/Resources/Videos/Customise%20quick%20toolbar%20-%201.webm)
+  * [Combine panels](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/main/Resources/Videos/Combine%20panels%20-%201.webm)
+  * [Create a dropdown button](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/main/Resources/Videos/Create%20dropdown%20button%20-%201.webm)
+  * [Re-order tabs](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/main/Resources/Videos/Re-order%20tabs%20-1.webm)
+  * [Tab groups](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/main/Resources/Videos/TabGroups%20-%201.webm)
+  * [Macro buttons](https://codeberg.org/apebbers/FreeCAD-Ribbon/src/branch/main/Resources/Videos/Macro%20button%20-%201.webm)
 
 ## Installation
 
