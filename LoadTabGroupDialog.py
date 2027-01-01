@@ -253,21 +253,26 @@ class LoadDialog(TabGroups_ui.Ui_Form):
         for tabGroup, workbenchNames in self.ribbonStructure["tabGroups"].items():
             if tabGroup == self.form.GroupSelector.currentText():
                 for workbenchName in workbenchNames:
-                    workbench = Gui.getWorkbench(workbenchName)
-                    WorkbenchTitle = workbench.MenuText
-            
-                    ListWidgetItem_IW = QListWidgetItem()
-                    ListWidgetItem_IW.setText(WorkbenchTitle)
-                    ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbenchName)
-                    icon = QIcon()
-                    if type(workbench.Icon) == str:
-                        Pixmap = QPixmap(workbench.Icon)
-                        icon = QIcon(Pixmap)
-                    else:
-                        icon = QIcon(workbench.Icon)
-                    ListWidgetItem_IW.setIcon(icon)
-                    
-                    self.form.WorkbenchList.addItem(ListWidgetItem_IW.clone())
+                    try:
+                        workbench = Gui.getWorkbench(workbenchName)
+                        WorkbenchTitle = workbench.MenuText
+                
+                        ListWidgetItem_IW = QListWidgetItem()
+                        ListWidgetItem_IW.setText(WorkbenchTitle)
+                        ListWidgetItem_IW.setData(Qt.ItemDataRole.UserRole, workbenchName)
+                        icon = QIcon()
+                        if type(workbench.Icon) == str:
+                            Pixmap = QPixmap(workbench.Icon)
+                            icon = QIcon(Pixmap)
+                        else:
+                            icon = QIcon(workbench.Icon)
+                        ListWidgetItem_IW.setIcon(icon)
+                        
+                        self.form.WorkbenchList.addItem(ListWidgetItem_IW.clone())
+                    except Exception:
+                        if Parameters.DEBUG_MODE:
+                            StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
+                        pass 
         
         # Order the listWidgets
         self.form.WorkbenchList.sortItems(Qt.SortOrder.AscendingOrder)           
