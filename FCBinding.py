@@ -6554,7 +6554,6 @@ class ModernMenu(RibbonBar):
         # Restore the cursor
         while QApplication.overrideCursor() is not None:
             QApplication.restoreOverrideCursor()
-            QApplication.restoreOverrideCursor()
         return
 
     # Function for loading the settings menu

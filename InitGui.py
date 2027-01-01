@@ -195,9 +195,6 @@ sys.path.append(pathBackup)
 translate = App.Qt.translate
 mw: QMainWindow = Gui.getMainWindow()
 
-# Set the wait cursor
-QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-
 # Move the data files to the new location for fixing issue with the new addon manager
 # Function to move the data files out the addon folder to fix issue with the new addon manager
 #
@@ -303,23 +300,6 @@ if os.path.exists(Settings.GetStringSetting("BackupFolder")) is False:
 # remove the test workbench
 try:    
     Gui.removeWorkbench("TestWorkbench")
-except Exception:
-    pass
-
-# If the NXT addon is installed, make sure that some settings are disabled
-#
-# Menubar off = MenuButton on
-try:
-    preferences = App.ParamGet("User parameter:BaseApp/Preferences/Mod/Nxt")
-    preferences.SetBool("MenuButton", True)
-    App.saveParameter()
-except Exception:
-    pass
-# Nxt toolbar off
-try:
-    preferences = App.ParamGet("User parameter:BaseApp/Preferences/Mod/Nxt")
-    preferences.SetBool("ToolStrip", False)
-    App.saveParameter()
 except Exception:
     pass
 

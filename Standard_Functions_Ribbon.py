@@ -600,8 +600,6 @@ def ReturnXML_Value(
                         return result
             else:
                 result = child.text
-    if result is None:
-        result = ""
     return result
 
 
