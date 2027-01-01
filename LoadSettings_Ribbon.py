@@ -48,11 +48,13 @@ from PySide.QtGui import QIcon, QPixmap, QColor, QBrush, QPaintEvent, QPen, QPai
 import sys
 import StyleMapping_Ribbon
 import Standard_Functions_Ribbon as StandardFunctions
+from Standard_Functions_Ribbon import QScopedCursorOverride
 import Parameters_Ribbon
 from Parameters_Ribbon import DefaultSettings
 from Parameters_Ribbon import Parameters
 import webbrowser
 import FCBinding
+import platform
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
@@ -87,6 +89,7 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         "BackupFolder": Parameters.BACKUP_LOCATION,
         "TabBar_Style": Parameters.TABBAR_STYLE,
         "Toolbar_Position": Parameters.TOOLBAR_POSITION,
+        "HidePanelTitles": Parameters.HIDE_PANEL_TITLES,
         "Hide_Titlebar_FC": Parameters.HIDE_TITLEBAR_FC,
         "IconSize_Small": Parameters.ICON_SIZE_SMALL,
         "IconSize_Medium": Parameters.ICON_SIZE_MEDIUM,
@@ -114,12 +117,21 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         # "UseOverlay": Parameters.USE_OVERLAY,
         # "UseFCOverlay": Parameters.USE_FC_OVERLAY,
         "OverlayState": Parameters.OVERLAYSTATE,
-        "UseButtonBackGround": Parameters.BUTTON_BACKGROUND_ENABLED,
-        "CustomIcons": Parameters.CUSTOM_ICONS_ENABLED,
-        "CustomColors": Parameters.CUSTOM_COLORS_ENABLED,
+        "HideMenuIcon": Parameters.HIDE_MENU_ICON,
+        "Enable_Tab_Scroll_Icon": Parameters.ENABLE_TAB_SCROLL_ICON,
+        "Enable_Ribbon_Scroll_Icon": Parameters.ENABLE_RIBBON_SCROLL_ICON,
+        "Enable_MoreCommands_Icon": Parameters.ENABLE_MORE_COMMANDS_ICON,
+        "Enable_pinButton_Icon": Parameters.ENABLE_PINBUTTON_ICON,
+        "EnableBorderColor": Parameters.ENABLE_BORDER_COLOR,
+        "EnableBackGroundColor": Parameters.ENABLE_BACKGROUND_COLOR,
+        "EnableBackGroundColor_Hover": Parameters.ENABLE_BACKGROUND_COLOR_HOVER,
+        "EnableBackGroundColor_App": Parameters.ENABLE_BACKGROUND_COLOR_APP,
+        "EnableBackGroundColor_Tab": Parameters.ENABLE_BACKGROUND_COLOR_TAB,
+        "EnableBackGroundColor_TitleBar": Parameters.ENABLE_BACKGROUND_COLOR_TITLEBAR,
+        "EnableTextColor": Parameters.ENABLE_TEXT_COLOR,
         # "BorderTransparant": Parameters.BORDER_TRANSPARANT,
         "Color_Borders": Parameters.COLOR_BORDERS,
-        # "Color_Background": Parameters.COLOR_BACKGROUND,
+        "Color_Background": Parameters.COLOR_BACKGROUND,
         "Color_Background_Hover": Parameters.COLOR_BACKGROUND_HOVER,
         "Color_Background_App": Parameters.COLOR_APPLICATION_BUTTON_BACKGROUND,
         "Color_Background_Tabs": Parameters.COLOR_BACKGROUND_TABS,
@@ -144,6 +156,7 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         "BackupFolder": Parameters.BACKUP_LOCATION,
         "TabBar_Style": Parameters.TABBAR_STYLE,
         "Toolbar_Position": Parameters.TOOLBAR_POSITION,
+        "HidePanelTitles": Parameters.HIDE_PANEL_TITLES,
         "Hide_Titlebar_FC": Parameters.HIDE_TITLEBAR_FC,
         "Link_IconSizes": Parameters.LINK_ICON_SIZES,
         "IconSize_Small": Parameters.ICON_SIZE_SMALL,
@@ -171,12 +184,21 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         # "UseOverlay": Parameters.USE_OVERLAY,
         # "UseFCOverlay": Parameters.USE_FC_OVERLAY,
         "OverlayState": Parameters.OVERLAYSTATE,
-        "UseButtonBackGround": Parameters.BUTTON_BACKGROUND_ENABLED,
-        "CustomIcons": Parameters.CUSTOM_ICONS_ENABLED,
-        "CustomColors": Parameters.CUSTOM_COLORS_ENABLED,
+        "HideMenuIcon": Parameters.HIDE_MENU_ICON,
+        "Enable_Tab_Scroll_Icon": Parameters.ENABLE_TAB_SCROLL_ICON,
+        "Enable_Ribbon_Scroll_Icon": Parameters.ENABLE_RIBBON_SCROLL_ICON,
+        "Enable_MoreCommands_Icon": Parameters.ENABLE_MORE_COMMANDS_ICON,
+        "Enable_pinButton_Icon": Parameters.ENABLE_PINBUTTON_ICON,
+        "EnableBorderColor": Parameters.ENABLE_BORDER_COLOR,
+        "EnableBackGroundColor": Parameters.ENABLE_BACKGROUND_COLOR,
+        "EnableBackGroundColor_Hover": Parameters.ENABLE_BACKGROUND_COLOR_HOVER,
+        "EnableBackGroundColor_App": Parameters.ENABLE_BACKGROUND_COLOR_APP,
+        "EnableBackGroundColor_Tab": Parameters.ENABLE_BACKGROUND_COLOR_TAB,
+        "EnableBackGroundColor_TitleBar": Parameters.ENABLE_BACKGROUND_COLOR_TITLEBAR,
+        "EnableTextColor": Parameters.ENABLE_TEXT_COLOR,
         # "BorderTransparant": Parameters.BORDER_TRANSPARANT,
         "Color_Borders": Parameters.COLOR_BORDERS,
-        # "Color_Background": Parameters.COLOR_BACKGROUND,
+        "Color_Background": Parameters.COLOR_BACKGROUND,
         "Color_Background_Hover": Parameters.COLOR_BACKGROUND_HOVER,
         "Color_Background_App": Parameters.COLOR_APPLICATION_BUTTON_BACKGROUND,
         "Color_Background_Tabs": Parameters.COLOR_BACKGROUND_TABS,
@@ -201,7 +223,7 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
     # Create a signal to emit the closeEvent to FCBinding
     closeSignal = Signal()
 
-    def __init__(self):
+    def __init__(self, parent=None):
         # Makes "self.on_CreateBOM_clicked" listen to the changed control values instead initial values
         super(LoadDialog, self).__init__()
         
@@ -211,18 +233,22 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
 
         # # this will create a Qt widget from our ui file
         self.form = Gui.PySideUic.loadUi(os.path.join(pathUI, "Settings.ui"))
+        self.form.setObjectName("SettingsDialog")
 
         # Getthe main window
         mw = Gui.getMainWindow()
 
         # Install an event filter to catch events from the main window and act on it.
-        self.form.installEventFilter(EventInspector(self.form))
-
+        self.form.installEventFilter(EventInspector_Ribbon_3(self.form))
+        
         # Make sure that the dialog stays on top
-        self.form.raise_()
-        self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
-        # self.form.setWindowFlags(Qt.WindowType.Tool)
-        # self.form.setWindowModality(Qt.WindowModality.WindowModal)
+        self.form.setParent(parent)
+        self.form.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
+        if platform.system() != "Darwin":
+            self.form.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+        if platform.system() == "Darwin":
+            self.form.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
+        self.form.setFocus(Qt.FocusReason.PopupFocusReason)
 
         # Get the style from the main window and use it for this form
         palette = mw.palette()
@@ -283,10 +309,6 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         # Currently, FC is not remebering the Overlay state properly,
         # Remove the last index for now
         self.form.OverlayState.removeItem(2)
-        # Remove the 'Use backgound on buttons' from settings menu
-        self.form.UseButtonBackGround.setHidden(True)
-        self.form.UseButtonBackGround.setDisabled(True)
-        Parameters.BUTTON_BACKGROUND_ENABLED = False
         # Disable and hide the controls for the old application button
         self.form.label_5.setDisabled(True)
         self.form.label_5.setHidden(True)
@@ -322,6 +344,13 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         # Disable the Border transparant setting
         self.form.BorderTransparant.setDisabled(True)
         self.form.BorderTransparant.setHidden(True)
+        # Disable the border color controls
+        self.form.EnableBorderColor.setDisabled(True)
+        self.form.EnableBorderColor.setHidden(True)
+        self.form.label_6.setDisabled(True)
+        self.form.label_6.setHidden(True)
+        self.form.Color_Borders.setDisabled(True)
+        self.form.Color_Borders.setHidden(True)
 
         # region - load all settings
         #
@@ -331,10 +360,11 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         self.form.label_4.setText(Parameters.BACKUP_LOCATION)
         self.form.TabbarStyle.setCurrentIndex(Parameters.TABBAR_STYLE)
         self.form.ToolbarPositions.setCurrentIndex(Parameters.TOOLBAR_POSITION)
-        if (
-            Parameters.HIDE_TITLEBAR_FC is True
-            or Parameters.HIDE_TITLEBAR_FC is None
-        ):
+        if Parameters.HIDE_PANEL_TITLES is True or Parameters.HIDE_PANEL_TITLES is None:            
+            self.form.HidePanelTitles.setCheckState(Qt.CheckState.Checked)
+        else:
+            self.form.HidePanelTitles.setCheckState(Qt.CheckState.Unchecked)
+        if Parameters.HIDE_TITLEBAR_FC is True or Parameters.HIDE_TITLEBAR_FC is None:
             self.form.HideTitleBarFC.setCheckState(Qt.CheckState.Checked)
         else:
             self.form.HideTitleBarFC.setCheckState(Qt.CheckState.Unchecked)
@@ -373,7 +403,7 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         self.form.PanelHeightOffset.setValue(Parameters.PANEL_HEIGHT_OFFSET)
         self.form.ButtonSizeFactor.setValue(Parameters.SIZE_FACTOR)
         self.form.MinimumRibbonHeight.setValue(Parameters.RIBBON_MINIMUM_HEIGHT)
-        self.form.ButtonSpacing.setValue(Parameters.BUTTON_SPACING)
+        self.form.ButtonSpacing.setValue(Parameters.BUTTON_SPACING + 3)
 
         self.form.label_7.setText(Parameters.STYLESHEET)
         if Parameters.SHOW_ICON_TEXT_SMALL is True:
@@ -435,16 +465,33 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
             self.form.EnableWrap_Medium.setDisabled(True)
             self.form.EnableWrap_Large.setDisabled(True)
 
-        if Parameters.BUTTON_BACKGROUND_ENABLED is True:
-            self.form.UseButtonBackGround.setCheckState(Qt.CheckState.Checked)
+        if Parameters.ENABLE_BACKGROUND_COLOR is True:
+            self.form.EnableBackGroundColor.setCheckState(Qt.CheckState.Checked)
         else:
-            self.form.UseButtonBackGround.setCheckState(Qt.CheckState.Unchecked)
+            self.form.EnableBackGroundColor.setCheckState(Qt.CheckState.Unchecked)
 
         # Set the color and icon buttons
-        if Parameters.CUSTOM_ICONS_ENABLED is True:
-            self.form.CustomIcons.setCheckState(Qt.CheckState.Checked)
+        if Parameters.HIDE_MENU_ICON is True:
+            self.form.HideMenuIcon.setCheckState(Qt.CheckState.Checked)
         else:
-            self.form.CustomIcons.setCheckState(Qt.CheckState.Unchecked)
+            self.form.HideMenuIcon.setCheckState(Qt.CheckState.Unchecked)
+        
+        if Parameters.ENABLE_TAB_SCROLL_ICON is True:
+            self.form.Enable_Tab_Scroll_Icon.setCheckState(Qt.CheckState.Checked)
+        else:
+            self.form.Enable_Tab_Scroll_Icon.setCheckState(Qt.CheckState.Unchecked)
+        if Parameters.ENABLE_RIBBON_SCROLL_ICON is True:
+            self.form.Enable_Ribbon_Scroll_Icon.setCheckState(Qt.CheckState.Checked)
+        else:
+            self.form.Enable_Ribbon_Scroll_Icon.setCheckState(Qt.CheckState.Unchecked)
+        if Parameters.ENABLE_MORE_COMMANDS_ICON is True:
+            self.form.Enable_MoreCommands_Icon.setCheckState(Qt.CheckState.Checked)
+        else:
+            self.form.Enable_MoreCommands_Icon.setCheckState(Qt.CheckState.Unchecked)
+        if Parameters.ENABLE_PINBUTTON_ICON is True:
+            self.form.Enable_pinButton_Icon.setCheckState(Qt.CheckState.Checked)
+        else:
+            self.form.Enable_pinButton_Icon.setCheckState(Qt.CheckState.Unchecked)
 
         self.form.Tab_Scroll_Left.setIcon(
             StyleMapping_Ribbon.ReturnStyleItem("ScrollLeftButton_Tab", True)
@@ -515,10 +562,34 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
             )
         )
 
-        if Parameters.CUSTOM_COLORS_ENABLED is True:
-            self.form.CustomColors.setCheckState(Qt.CheckState.Checked)
+        if Parameters.ENABLE_BORDER_COLOR is True:
+            self.form.EnableBorderColor.setCheckState(Qt.CheckState.Checked)
         else:
-            self.form.CustomColors.setCheckState(Qt.CheckState.Unchecked)
+            self.form.EnableBorderColor.setCheckState(Qt.CheckState.Unchecked)
+        if Parameters.ENABLE_BACKGROUND_COLOR is True:
+            self.form.EnableBackGroundColor.setCheckState(Qt.CheckState.Checked)
+        else:
+            self.form.EnableBackGroundColor.setCheckState(Qt.CheckState.Unchecked)
+        if Parameters.ENABLE_BACKGROUND_COLOR_HOVER is True:
+            self.form.EnableBackGroundColor_Hover.setCheckState(Qt.CheckState.Checked)
+        else:
+            self.form.EnableBackGroundColor_Hover.setCheckState(Qt.CheckState.Unchecked)
+        if Parameters.ENABLE_BACKGROUND_COLOR_APP is True:
+            self.form.EnableBackGroundColor_App.setCheckState(Qt.CheckState.Checked)
+        else:
+            self.form.EnableBackGroundColor_App.setCheckState(Qt.CheckState.Unchecked)
+        if Parameters.ENABLE_BACKGROUND_COLOR_TAB is True:
+            self.form.EnableBackGroundColor_Tab.setCheckState(Qt.CheckState.Checked)
+        else:
+            self.form.EnableBackGroundColor_Tab.setCheckState(Qt.CheckState.Unchecked)
+        if Parameters.ENABLE_BACKGROUND_COLOR_TITLEBAR is True:
+            self.form.EnableBackGroundColor_TitleBar.setCheckState(Qt.CheckState.Checked)
+        else:
+            self.form.EnableBackGroundColor_TitleBar.setCheckState(Qt.CheckState.Unchecked)
+        if Parameters.ENABLE_TEXT_COLOR is True:
+            self.form.EnableTextColor.setCheckState(Qt.CheckState.Checked)
+        else:
+            self.form.EnableTextColor.setCheckState(Qt.CheckState.Unchecked)
 
         # if Parameters.BORDER_TRANSPARANT is True:
         #     self.form.BorderTransparant.setCheckState(Qt.CheckState.Checked)
@@ -528,7 +599,7 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         self.form.Color_Borders.setProperty(
             "color", QColor(Parameters.COLOR_BORDERS)
         )
-        # self.form.Color_Background.setProperty("color", QColor(Parameters.COLOR_BACKGROUND))
+        self.form.Color_Background.setProperty("color", QColor(Parameters.COLOR_BACKGROUND))
         self.form.Color_Background_Hover.setProperty(
             "color", QColor(Parameters.COLOR_BACKGROUND_HOVER)
         )
@@ -580,6 +651,7 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
             self.on_ToolbarPositions_currentIndexChanged
         )
         self.form.HideTitleBarFC.clicked.connect(self.on_HideTitleBarFC_clicked)
+        self.form.HidePanelTitles.clicked.connect(self.on_HidePanelTitles_clicked)
         # Connect icon sizes
         self.form.LinkIconSizes.clicked.connect(self.on_LinkIconSizes_clicked)
         self.form.IconSize_Small.textChanged.connect(self.on_IconSize_Small_TextChanged)
@@ -686,14 +758,16 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         self.form.EnableToolsPanel.clicked.connect(self.on_EnableToolsPanel_clicked)
         # Connect the overlay setting:
         self.form.OverlayState.currentIndexChanged.connect(self.on_OverlayState_currentIndexChanged)
-        self.form.UseButtonBackGround.clicked.connect(
-            self.on_UseButtonBackGround_clicked
-        )
 
         # endregion
 
         # region - Connect the controls for custom icons and colors
-        self.form.CustomIcons.clicked.connect(self.on_CustomIcons_clicked)
+        self.form.HideMenuIcon.clicked.connect(self.on_HideMenuIcon_clicked)
+        self.form.EnableBackGroundColor.clicked.connect(self.on_EnableBackGroundColor_clicked)
+        self.form.Enable_Tab_Scroll_Icon.clicked.connect(self.on_Enable_Tab_Scroll_Icon_clicked)
+        self.form.Enable_Ribbon_Scroll_Icon.clicked.connect(self.on_Enable_Ribbon_Scroll_Icon_clicked)
+        self.form.Enable_MoreCommands_Icon.clicked.connect(self.on_Enable_MoreCommands_Icon_clicked)
+        self.form.Enable_pinButton_Icon.clicked.connect(self.on_Enable_pinButton_Icon_clicked)
 
         #
         def TabScrollLeft():
@@ -750,10 +824,17 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         self.form.pinButton_closed.connect(
             self.form.pinButton_closed, SIGNAL("clicked()"), PinButtonClosed
         )
-        self.form.CustomColors.clicked.connect(self.on_CustomColors_clicked)
+        self.form.EnableBorderColor.clicked.connect(self.on_EnableBorderColor_clicked)
+        self.form.EnableBackGroundColor.clicked.connect(self.on_EnableBackGroundColor_clicked)
+        self.form.EnableBackGroundColor_Hover.clicked.connect(self.on_EnableBackGroundColor_Hover_clicked)
+        self.form.EnableBackGroundColor_App.clicked.connect(self.on_EnableBackGroundColor_App_clicked)
+        self.form.EnableBackGroundColor_Tab.clicked.connect(self.on_EnableBackGroundColor_Tab_clicked)
+        self.form.EnableBackGroundColor_TitleBar.clicked.connect(self.on_EnableBackGroundColor_TitleBar_clicked)
+        self.form.EnableTextColor.clicked.connect(self.on_EnableTextColor_clicked)
+                
         # self.form.BorderTransparant.clicked.connect(self.on_BorderTransparant_clicked)
         self.form.Color_Borders.clicked.connect(self.on_Color_Borders_clicked)
-        # self.form.Color_Background.clicked.connect(self.on_Color_Background_clicked)
+        self.form.Color_Background.clicked.connect(self.on_Color_Background_clicked)
         self.form.Color_Background_Hover.clicked.connect(
             self.on_Color_Background_Hover_clicked
         )
@@ -783,8 +864,8 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
                                               border-bottom-right-radius: 5px;""")
         
         # Restore the cursor
-        QApplication.restoreOverrideCursor()
-        
+        while QApplication.overrideCursor() is not None:
+            QApplication.restoreOverrideCursor()     
         return
 
     # region - Control functions----------------------------------------------------------------------
@@ -840,6 +921,13 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
             self.ValuesToUpdate["Hide_Titlebar_FC"] = True
         if self.form.HideTitleBarFC.isChecked() is False:
             self.ValuesToUpdate["Hide_Titlebar_FC"] = False
+        self.settingChanged = True
+        
+    def on_HidePanelTitles_clicked(self):
+        if self.form.HidePanelTitles.isChecked() is True:
+            self.ValuesToUpdate["HidePanelTitles"] = True
+        if self.form.HidePanelTitles.isChecked() is False:
+            self.ValuesToUpdate["HidePanelTitles"] = False
         self.settingChanged = True
         
     def on_LinkIconSizes_clicked(self):
@@ -985,7 +1073,7 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         return
     
     def on_ButtonSpacing_TextChanged(self):
-        self.ValuesToUpdate["ButtonSpacing"] = int(self.form.ButtonSpacing.text())
+        self.ValuesToUpdate["ButtonSpacing"] = int(self.form.ButtonSpacing.text())-3
         self.settingChanged = True
         return
     
@@ -1120,20 +1208,44 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         self.form.EnableWrap_Large.setDisabled(True)
         self.settingChanged = True
         return
-
-    def on_UseButtonBackGround_clicked(self):
-        if self.form.UseButtonBackGround.isChecked() is True:
-            self.ValuesToUpdate["UseButtonBackGround"] = True
-        if self.form.UseButtonBackGround.isChecked() is False:
-            self.ValuesToUpdate["UseButtonBackGround"] = False
+    
+    def on_HideMenuIcon_clicked(self):
+        if self.form.HideMenuIcon.isChecked() is True:
+            self.ValuesToUpdate["HideMenuIcon"] = True
+        if self.form.HideMenuIcon.isChecked() is False:
+            self.ValuesToUpdate["HideMenuIcon"] = False
         self.settingChanged = True
         return
 
-    def on_CustomIcons_clicked(self):
-        if self.form.CustomIcons.isChecked() is True:
-            self.ValuesToUpdate["CustomIcons"] = True
-        if self.form.CustomIcons.isChecked() is False:
-            self.ValuesToUpdate["CustomIcons"] = False
+    def on_Enable_Tab_Scroll_Icon_clicked(self):
+        if self.form.Enable_Tab_Scroll_Icon.isChecked() is True:
+            self.ValuesToUpdate["Enable_Tab_Scroll_Icon"] = True
+        if self.form.Enable_Tab_Scroll_Icon.isChecked() is False:
+            self.ValuesToUpdate["Enable_Tab_Scroll_Icon"] = False
+        self.settingChanged = True
+        return
+    
+    def on_Enable_Ribbon_Scroll_Icon_clicked(self):
+        if self.form.Enable_Ribbon_Scroll_Icon.isChecked() is True:
+            self.ValuesToUpdate["Enable_Ribbon_Scroll_Icon"] = True
+        if self.form.Enable_Ribbon_Scroll_Icon.isChecked() is False:
+            self.ValuesToUpdate["Enable_Ribbon_Scroll_Icon"] = False
+        self.settingChanged = True
+        return
+    
+    def on_Enable_MoreCommands_Icon_clicked(self):
+        if self.form.Enable_MoreCommands_Icon.isChecked() is True:
+            self.ValuesToUpdate["Enable_MoreCommands_Icon"] = True
+        if self.form.Enable_MoreCommands_Icon.isChecked() is False:
+            self.ValuesToUpdate["Enable_MoreCommands_Icon"] = False
+        self.settingChanged = True
+        return
+    
+    def on_Enable_pinButton_Icon_clicked(self):
+        if self.form.Enable_pinButton_Icon.isChecked() is True:
+            self.ValuesToUpdate["Enable_pinButton_Icon"] = True
+        if self.form.Enable_pinButton_Icon.isChecked() is False:
+            self.ValuesToUpdate["Enable_pinButton_Icon"] = False
         self.settingChanged = True
         return
 
@@ -1317,11 +1429,38 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
             self.settingChanged = True
         return
 
-    def on_CustomColors_clicked(self):
-        if self.form.CustomColors.isChecked() is True:
-            self.ValuesToUpdate["CustomColors"] = True
-        if self.form.CustomColors.isChecked() is False:
-            self.ValuesToUpdate["CustomColors"] = False
+    def on_EnableBorderColor_clicked(self):
+        self.ValuesToUpdate["EnableBorderColor"] = self.form.EnableBorderColor.isChecked()
+        self.settingChanged = True
+        return
+    
+    def on_EnableBackGroundColor_clicked(self):
+        self.ValuesToUpdate["EnableBackGroundColor"] = self.form.EnableBackGroundColor.isChecked()
+        self.settingChanged = True
+        return
+    
+    def on_EnableBackGroundColor_Hover_clicked(self):
+        self.ValuesToUpdate["EnableBackGroundColor_Hover"] = self.form.EnableBackGroundColor_Hover.isChecked()
+        self.settingChanged = True
+        return
+    
+    def on_EnableBackGroundColor_App_clicked(self):
+        self.ValuesToUpdate["EnableBackGroundColor_App"] = self.form.EnableBackGroundColor_App.isChecked()
+        self.settingChanged = True
+        return
+    
+    def on_EnableBackGroundColor_Tab_clicked(self):
+        self.ValuesToUpdate["EnableBackGroundColor_Tab"] = self.form.EnableBackGroundColor_Tab.isChecked()
+        self.settingChanged = True
+        return
+    
+    def on_EnableBackGroundColor_TitleBar_clicked(self):
+        self.ValuesToUpdate["EnableBackGroundColor_TitleBar"] = self.form.EnableBackGroundColor_TitleBar.isChecked()
+        self.settingChanged = True
+        return
+    
+    def on_EnableTextColor_clicked(self):
+        self.ValuesToUpdate["EnableTextColor"] = self.form.EnableTextColor.isChecked()
         self.settingChanged = True
         return
 
@@ -1348,6 +1487,20 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         except Exception:
             pass
         self.settingChanged = True
+        
+    def on_Color_Background_clicked(self):
+        try:
+            Color = QColor(
+                self.form.Color_Background.property("color")
+            ).toTuple()  # RGBA tupple
+            HexColor = StandardFunctions.ColorConvertor(
+                Color, Color[3] / 255, True, False
+            )
+            self.ValuesToUpdate["Color_Background"] = HexColor
+            self.settingChanged = True
+        except Exception:
+            pass
+        return
 
     def on_Color_Background_Hover_clicked(self):
         try:
@@ -1423,373 +1576,429 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
 
     @staticmethod
     def on_Cancel_clicked(self):
-        # Save docked dialogs
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "Docked_Dialogs", self.OriginalValues["Docked_Dialogs"]
-        )
-        # Save backup settings
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "BackupEnabled", self.OriginalValues["BackupEnabled"]
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "BackupFolder", self.OriginalValues["BackupFolder"]
-        )
-        # Save tabBar style
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "TabBar_Style", self.OriginalValues["TabBar_Style"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "Toolbar_Position", self.OriginalValues["Toolbar_Position"]
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "Hide_Titlebar_FC", self.OriginalValues["Hide_Titlebar_FC"]
-        )
-        # Save icon sizes
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "Link_IconSizes", self.OriginalValues["Link_IconSizes"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "IconSize_Small", int(self.OriginalValues["IconSize_Small"])
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "IconSize_Medium", int(self.OriginalValues["IconSize_Medium"])
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "IconSize_Large", int(self.OriginalValues["IconSize_Large"])
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Stylesheet", self.OriginalValues["Stylesheet"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "ApplicationButtonSize", int(self.OriginalValues["ApplicationButtonSize"])
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "QuickAccessButtonSize", int(self.OriginalValues["QuickAccessButtonSize"])
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "TabBarSize", int(self.OriginalValues["TabBarSize"])
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "RightToolbarButtonSize", int(self.OriginalValues["RightToolbarButtonSize"])
-        )
-        # Save text settings
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "ShowIconText_Small", self.OriginalValues["ShowIconText_Small"]
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "ShowIconText_Medium", self.OriginalValues["ShowIconText_Medium"]
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "ShowIconText_Large", self.OriginalValues["ShowIconText_Large"]
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "WrapText_Medium", self.OriginalValues["WrapText_Medium"]
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "WrapText_Large", self.OriginalValues["WrapText_Large"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "FontSize_Menus", self.OriginalValues["FontSize_Menus"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "FontSize_Buttons", self.OriginalValues["FontSize_Buttons"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "FontSize_Tabs", self.OriginalValues["FontSize_Tabs"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "FontSize_Panels", self.OriginalValues["FontSize_Panels"]
-        )
-        # Save No of columns
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "MaxColumnsPerPanel", int(self.OriginalValues["MaxColumnsPerPanel"])
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "DebugMode", self.OriginalValues["DebugMode"]
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "ShowOnHover", self.OriginalValues["ShowOnHover"]
-        )
-        # Save behavior settings
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "TabBar_Scroll", self.OriginalValues["TabBar_Scroll"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "Ribbon_Scroll", self.OriginalValues["Ribbon_Scroll"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "TabBar_Click", self.OriginalValues["TabBar_Click"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "Ribbon_Click", self.OriginalValues["Ribbon_Click"]
-        )
-        # Save the preferred toolbars
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "Preferred_view", self.OriginalValues["Preferred_view"]
-        )
-        # Set the use of the tools panel
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "UseToolsPanel", self.OriginalValues["UseToolsPanel"]
-        )
-        # Set the use of FreeCAD's overlay function
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "OverlayState", self.OriginalValues["OverlayState"]
-        )
-        # Parameters_Ribbon.Settings.SetBoolSetting(
-        #     "UseOverlay", self.OriginalValues["UseOverlay"]
-        # )
-        # Parameters_Ribbon.Settings.SetBoolSetting(
-        #     "UseFCOverlay", self.OriginalValues["UseFCOverlay"]
-        # )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "UseButtonBackGround", self.OriginalValues["UseButtonBackGround"]
-        )
-        # Set the use of custom icons
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "CustomIcons", self.OriginalValues["CustomIcons"]
-        )
-        # Set the use of custom colors
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "CustomColors", self.OriginalValues["CustomColors"]
-        )
-        # Parameters_Ribbon.Settings.SetBoolSetting(
-        #     "BorderTransparant", self.OriginalValues["BorderTransparant"]
-        # )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Color_Borders", self.OriginalValues["Color_Borders"]
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Color_Background_Hover", self.OriginalValues["Color_Background_Hover"]
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Color_Background_App", self.OriginalValues["Color_Background_App"]
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Color_Background_Tabs", self.OriginalValues["Color_Background_Tabs"]
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Color_Background_TitleBar", self.OriginalValues["Color_Background_TitleBar"]
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Color_Font", self.OriginalValues["Color_Font"]
-        )
+        with QScopedCursorOverride():
+            # Save docked dialogs
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Docked_Dialogs", self.OriginalValues["Docked_Dialogs"]
+            )
+            # Save backup settings
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "BackupEnabled", self.OriginalValues["BackupEnabled"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "BackupFolder", self.OriginalValues["BackupFolder"]
+            )
+            # Save tabBar style
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "TabBar_Style", self.OriginalValues["TabBar_Style"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "Toolbar_Position", self.OriginalValues["Toolbar_Position"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Hide_Titlebar_FC", self.OriginalValues["Hide_Titlebar_FC"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "HidePanelTitles", self.OriginalValues["HidePanelTitles"]
+            )
+            # Save icon sizes
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Link_IconSizes", self.OriginalValues["Link_IconSizes"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "IconSize_Small", int(self.OriginalValues["IconSize_Small"])
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "IconSize_Medium", int(self.OriginalValues["IconSize_Medium"])
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "IconSize_Large", int(self.OriginalValues["IconSize_Large"])
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Stylesheet", self.OriginalValues["Stylesheet"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "ApplicationButtonSize", int(self.OriginalValues["ApplicationButtonSize"])
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "QuickAccessButtonSize", int(self.OriginalValues["QuickAccessButtonSize"])
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "TabBarSize", int(self.OriginalValues["TabBarSize"])
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "RightToolbarButtonSize", int(self.OriginalValues["RightToolbarButtonSize"])
+            )
+            # Save text settings
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "ShowIconText_Small", self.OriginalValues["ShowIconText_Small"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "ShowIconText_Medium", self.OriginalValues["ShowIconText_Medium"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "ShowIconText_Large", self.OriginalValues["ShowIconText_Large"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "WrapText_Medium", self.OriginalValues["WrapText_Medium"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "WrapText_Large", self.OriginalValues["WrapText_Large"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "FontSize_Menus", self.OriginalValues["FontSize_Menus"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "FontSize_Buttons", self.OriginalValues["FontSize_Buttons"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "FontSize_Tabs", self.OriginalValues["FontSize_Tabs"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "FontSize_Panels", self.OriginalValues["FontSize_Panels"]
+            )
+            # Save No of columns
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "MaxColumnsPerPanel", int(self.OriginalValues["MaxColumnsPerPanel"])
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "DebugMode", self.OriginalValues["DebugMode"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "ShowOnHover", self.OriginalValues["ShowOnHover"]
+            )
+            # Save behavior settings
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "TabBar_Scroll", self.OriginalValues["TabBar_Scroll"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "Ribbon_Scroll", self.OriginalValues["Ribbon_Scroll"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "TabBar_Click", self.OriginalValues["TabBar_Click"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "Ribbon_Click", self.OriginalValues["Ribbon_Click"]
+            )
+            # Save the preferred toolbars
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "Preferred_view", self.OriginalValues["Preferred_view"]
+            )
+            # Set the use of the tools panel
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "UseToolsPanel", self.OriginalValues["UseToolsPanel"]
+            )
+            # Set the use of FreeCAD's overlay function
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "OverlayState", self.OriginalValues["OverlayState"]
+            )
+            # Parameters_Ribbon.Settings.SetBoolSetting(
+            #     "UseOverlay", self.OriginalValues["UseOverlay"]
+            # )
+            # Parameters_Ribbon.Settings.SetBoolSetting(
+            #     "UseFCOverlay", self.OriginalValues["UseFCOverlay"]
+            # )
+            # Set the use of custom icons
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "HideMenuIcon", self.OriginalValues["HideMenuIcon"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Enable_Tab_Scroll_Icon", self.OriginalValues["Enable_Tab_Scroll_Icon"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Enable_Ribbon_Scroll_Icon", self.OriginalValues["Enable_Ribbon_Scroll_Icon"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Enable_MoreCommands_Icon", self.OriginalValues["Enable_MoreCommands_Icon"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Enable_pinButton_Icon", self.OriginalValues["Enable_pinButton_Icon"]
+            )        
+            # Set the use of custom colors
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableBorderColor", self.OriginalValues["EnableBorderColor"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableBackGroundColor", self.OriginalValues["EnableBackGroundColor"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableBackGroundColor_Hover", self.OriginalValues["EnableBackGroundColor_Hover"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableBackGroundColor_App", self.OriginalValues["EnableBackGroundColor_App"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableBackGroundColor_Tab", self.OriginalValues["EnableBackGroundColor_Tab"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableBackGroundColor_TitleBar", self.OriginalValues["EnableBackGroundColor_TitleBar"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableTextColor", self.OriginalValues["EnableTextColor"]
+            )
+            # Parameters_Ribbon.Settings.SetBoolSetting(
+            #     "BorderTransparant", self.OriginalValues["BorderTransparant"]
+            # )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Color_Borders", self.OriginalValues["Color_Borders"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Color_Background_Hover", self.OriginalValues["Color_Background_Hover"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Color_Background_App", self.OriginalValues["Color_Background_App"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Color_Background_Tabs", self.OriginalValues["Color_Background_Tabs"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Color_Background_TitleBar", self.OriginalValues["Color_Background_TitleBar"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Color_Font", self.OriginalValues["Color_Font"]
+            )
 
-        # Set the size of the window to the previous state
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "SettingsDialog_Height", self.form.height()
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "SettingsDialog_Width", self.form.width()
-        )
-        
-        # Set the advanced size settings to the previous state
-        Parameters_Ribbon.Settings.SetFloatSetting("SizeFactor", self.OriginalValues["SizeFactor"])
-        Parameters_Ribbon.Settings.SetIntSetting("PanelHeightOffset", self.OriginalValues["PanelHeightOffset"])
-        Parameters_Ribbon.Settings.SetIntSetting("RibbonHeightOffset", self.OriginalValues["RibbonHeightOffset"])
-        Parameters_Ribbon.Settings.SetIntSetting("RibbonMinimumHeight", self.OriginalValues["RibbonMinimumHeight"])
-        Parameters_Ribbon.Settings.SetIntSetting("ButtonSpacing", self.OriginalValues["ButtonSpacing"])
+            # Set the size of the window to the previous state
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "SettingsDialog_Height", self.form.height()
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "SettingsDialog_Width", self.form.width()
+            )
+            
+            # Set the advanced size settings to the previous state
+            Parameters_Ribbon.Settings.SetFloatSetting("SizeFactor", self.OriginalValues["SizeFactor"])
+            Parameters_Ribbon.Settings.SetIntSetting("PanelHeightOffset", self.OriginalValues["PanelHeightOffset"])
+            Parameters_Ribbon.Settings.SetIntSetting("RibbonHeightOffset", self.OriginalValues["RibbonHeightOffset"])
+            Parameters_Ribbon.Settings.SetIntSetting("RibbonMinimumHeight", self.OriginalValues["RibbonMinimumHeight"])
+            Parameters_Ribbon.Settings.SetIntSetting("ButtonSpacing", self.OriginalValues["ButtonSpacing"])
 
-        # Close the dockwidget as well, if there is one
-        DockWidget = mw.findChild(QDockWidget, "RibbonSettings")
-        if DockWidget is not None:
-            DockWidget.deleteLater()
-        
-        # Emit a close signal
-        self.closeSignal.emit()
-        # Close the form
-        self.form.close()
+            # Close the dockwidget as well, if there is one
+            DockWidget = mw.findChild(QDockWidget, "RibbonSettings")
+            if DockWidget is not None:
+                DockWidget.deleteLater()
+            
+            # Emit a close signal
+            self.closeSignal.emit()
+            # Close the form
+            self.form.close()
         return
 
     @staticmethod
     def on_Close_clicked(self):
-        # Save docked dialogs
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "Docked_Dialogs", self.ValuesToUpdate["Docked_Dialogs"]
-        )
-        # Save backup settings
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "BackupEnabled", self.ValuesToUpdate["BackupEnabled"]
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "BackupFolder", self.ValuesToUpdate["BackupFolder"]
-        )
-        # Save tabBar style
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "TabBar_Style", self.ValuesToUpdate["TabBar_Style"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "Toolbar_Position", self.ValuesToUpdate["Toolbar_Position"]
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "Hide_Titlebar_FC", self.ValuesToUpdate["Hide_Titlebar_FC"]
-        )
-        # Save icon sizes
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "Link_IconSizes", self.ValuesToUpdate["Link_IconSizes"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "IconSize_Small", int(self.ValuesToUpdate["IconSize_Small"])
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "IconSize_Medium", int(self.ValuesToUpdate["IconSize_Medium"])
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "IconSize_Large", int(self.ValuesToUpdate["IconSize_Large"])
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Stylesheet", self.ValuesToUpdate["Stylesheet"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "ApplicationButtonSize", int(self.ValuesToUpdate["ApplicationButtonSize"])
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "QuickAccessButtonSize", int(self.ValuesToUpdate["QuickAccessButtonSize"])
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "TabBarSize", int(self.ValuesToUpdate["TabBarSize"])
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "RightToolbarButtonSize", int(self.ValuesToUpdate["RightToolbarButtonSize"])
-        )
-        # Save text settings
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "ShowIconText_Small", self.ValuesToUpdate["ShowIconText_Small"]
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "ShowIconText_Medium", self.ValuesToUpdate["ShowIconText_Medium"]
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "ShowIconText_Large", self.ValuesToUpdate["ShowIconText_Large"]
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "WrapText_Medium", self.ValuesToUpdate["WrapText_Medium"]
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "WrapText_Large", self.ValuesToUpdate["WrapText_Large"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "FontSize_Menus", self.ValuesToUpdate["FontSize_Menus"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "FontSize_Buttons", self.ValuesToUpdate["FontSize_Buttons"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "FontSize_Tabs", self.ValuesToUpdate["FontSize_Tabs"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "FontSize_Panels", self.ValuesToUpdate["FontSize_Panels"]
-        )
-        # Save No of columns
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "MaxColumnsPerPanel", int(self.ValuesToUpdate["MaxColumnsPerPanel"])
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "DebugMode", self.ValuesToUpdate["DebugMode"]
-        )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "ShowOnHover", self.ValuesToUpdate["ShowOnHover"]
-        )
-        # Save behavior settings
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "TabBar_Scroll", self.ValuesToUpdate["TabBar_Scroll"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "Ribbon_Scroll", self.ValuesToUpdate["Ribbon_Scroll"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "TabBar_Click", self.ValuesToUpdate["TabBar_Click"]
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "Ribbon_Click", self.ValuesToUpdate["Ribbon_Click"]
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Shortcut_Application", self.ValuesToUpdate["Shortcut_Application"]
-        )
-        # Save the preferred toolbars
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "Preferred_view", self.ValuesToUpdate["Preferred_view"]
-        )
-        # Set the use of the tools panel
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "UseToolsPanel", self.ValuesToUpdate["UseToolsPanel"]
-        )
-        # Set the use of FreeCAD's overlay function
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "OverlayState", self.ValuesToUpdate["OverlayState"]
-        )
-        # Parameters_Ribbon.Settings.SetBoolSetting(
-        #     "UseOverlay", self.ValuesToUpdate["UseOverlay"]
-        # )
-        # Parameters_Ribbon.Settings.SetBoolSetting(
-        #     "UseFCOverlay", self.ValuesToUpdate["UseFCOverlay"]
-        # )
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "UseButtonBackGround", self.ValuesToUpdate["UseButtonBackGround"]
-        )
-        # Set the use of custom icons
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "CustomIcons", self.ValuesToUpdate["CustomIcons"]
-        )
-        # Set the use of custom colors
-        Parameters_Ribbon.Settings.SetBoolSetting(
-            "CustomColors", self.ValuesToUpdate["CustomColors"]
-        )
-        # Parameters_Ribbon.Settings.SetBoolSetting(
-        #     "BorderTransparant", self.ValuesToUpdate["BorderTransparant"]
-        # )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Color_Borders", self.ValuesToUpdate["Color_Borders"]
-        )
-        # Parameters_Ribbon.Settings.SetStringSetting("Color_Background", self.ValuesToUpdate["Color_Background"])
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Color_Background_Hover", self.ValuesToUpdate["Color_Background_Hover"]
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Color_Background_App", self.ValuesToUpdate["Color_Background_App"]
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Color_Background_Tabs", self.ValuesToUpdate["Color_Background_Tabs"]
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Color_Background_TitleBar", self.ValuesToUpdate["Color_Background_TitleBar"]
-        )
-        Parameters_Ribbon.Settings.SetStringSetting(
-            "Color_Font", self.ValuesToUpdate["Color_Font"]
-        )
+        with QScopedCursorOverride():
+            # Save docked dialogs
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Docked_Dialogs", self.ValuesToUpdate["Docked_Dialogs"]
+            )
+            # Save backup settings
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "BackupEnabled", self.ValuesToUpdate["BackupEnabled"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "BackupFolder", self.ValuesToUpdate["BackupFolder"]
+            )
+            # Save tabBar style
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "TabBar_Style", self.ValuesToUpdate["TabBar_Style"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "Toolbar_Position", self.ValuesToUpdate["Toolbar_Position"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Hide_Titlebar_FC", self.ValuesToUpdate["Hide_Titlebar_FC"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "HidePanelTitles", self.ValuesToUpdate["HidePanelTitles"]
+            )
+            # Save icon sizes
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Link_IconSizes", self.ValuesToUpdate["Link_IconSizes"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "IconSize_Small", int(self.ValuesToUpdate["IconSize_Small"])
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "IconSize_Medium", int(self.ValuesToUpdate["IconSize_Medium"])
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "IconSize_Large", int(self.ValuesToUpdate["IconSize_Large"])
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Stylesheet", self.ValuesToUpdate["Stylesheet"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "ApplicationButtonSize", int(self.ValuesToUpdate["ApplicationButtonSize"])
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "QuickAccessButtonSize", int(self.ValuesToUpdate["QuickAccessButtonSize"])
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "TabBarSize", int(self.ValuesToUpdate["TabBarSize"])
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "RightToolbarButtonSize", int(self.ValuesToUpdate["RightToolbarButtonSize"])
+            )
+            # Save text settings
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "ShowIconText_Small", self.ValuesToUpdate["ShowIconText_Small"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "ShowIconText_Medium", self.ValuesToUpdate["ShowIconText_Medium"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "ShowIconText_Large", self.ValuesToUpdate["ShowIconText_Large"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "WrapText_Medium", self.ValuesToUpdate["WrapText_Medium"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "WrapText_Large", self.ValuesToUpdate["WrapText_Large"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "FontSize_Menus", self.ValuesToUpdate["FontSize_Menus"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "FontSize_Buttons", self.ValuesToUpdate["FontSize_Buttons"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "FontSize_Tabs", self.ValuesToUpdate["FontSize_Tabs"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "FontSize_Panels", self.ValuesToUpdate["FontSize_Panels"]
+            )
+            # Save No of columns
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "MaxColumnsPerPanel", int(self.ValuesToUpdate["MaxColumnsPerPanel"])
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "DebugMode", self.ValuesToUpdate["DebugMode"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "ShowOnHover", self.ValuesToUpdate["ShowOnHover"]
+            )
+            # Save behavior settings
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "TabBar_Scroll", self.ValuesToUpdate["TabBar_Scroll"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "Ribbon_Scroll", self.ValuesToUpdate["Ribbon_Scroll"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "TabBar_Click", self.ValuesToUpdate["TabBar_Click"]
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "Ribbon_Click", self.ValuesToUpdate["Ribbon_Click"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Shortcut_Application", self.ValuesToUpdate["Shortcut_Application"]
+            )
+            # Save the preferred toolbars
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "Preferred_view", self.ValuesToUpdate["Preferred_view"]
+            )
+            # Set the use of the tools panel
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "UseToolsPanel", self.ValuesToUpdate["UseToolsPanel"]
+            )
+            # Set the use of FreeCAD's overlay function
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "OverlayState", self.ValuesToUpdate["OverlayState"]
+            )
+            # Parameters_Ribbon.Settings.SetBoolSetting(
+            #     "UseOverlay", self.ValuesToUpdate["UseOverlay"]
+            # )
+            # Parameters_Ribbon.Settings.SetBoolSetting(
+            #     "UseFCOverlay", self.ValuesToUpdate["UseFCOverlay"]
+            # )
+            # Set the use of custom icons
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "HideMenuIcon", self.ValuesToUpdate["HideMenuIcon"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Enable_Tab_Scroll_Icon", self.ValuesToUpdate["Enable_Tab_Scroll_Icon"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Enable_Ribbon_Scroll_Icon", self.ValuesToUpdate["Enable_Ribbon_Scroll_Icon"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Enable_MoreCommands_Icon", self.ValuesToUpdate["Enable_MoreCommands_Icon"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "Enable_pinButton_Icon", self.ValuesToUpdate["Enable_pinButton_Icon"]
+            )   
+            # Set the use of custom colors
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableBorderColor", self.ValuesToUpdate["EnableBorderColor"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableBackGroundColor", self.ValuesToUpdate["EnableBackGroundColor"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableBackGroundColor_Hover", self.ValuesToUpdate["EnableBackGroundColor_Hover"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableBackGroundColor_App", self.ValuesToUpdate["EnableBackGroundColor_App"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableBackGroundColor_Tab", self.ValuesToUpdate["EnableBackGroundColor_Tab"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableBackGroundColor_TitleBar", self.ValuesToUpdate["EnableBackGroundColor_TitleBar"]
+            )
+            Parameters_Ribbon.Settings.SetBoolSetting(
+                "EnableTextColor", self.ValuesToUpdate["EnableTextColor"]
+            )
+            # Parameters_Ribbon.Settings.SetBoolSetting(
+            #     "BorderTransparant", self.ValuesToUpdate["BorderTransparant"]
+            # )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Color_Borders", self.ValuesToUpdate["Color_Borders"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting("Color_Background", self.ValuesToUpdate["Color_Background"])
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Color_Background_Hover", self.ValuesToUpdate["Color_Background_Hover"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Color_Background_App", self.ValuesToUpdate["Color_Background_App"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Color_Background_Tabs", self.ValuesToUpdate["Color_Background_Tabs"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Color_Background_TitleBar", self.ValuesToUpdate["Color_Background_TitleBar"]
+            )
+            Parameters_Ribbon.Settings.SetStringSetting(
+                "Color_Font", self.ValuesToUpdate["Color_Font"]
+            )
 
-        # Set the size of the window to the previous state
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "SettingsDialog_Height", self.form.height()
-        )
-        Parameters_Ribbon.Settings.SetIntSetting(
-            "SettingsDialog_Width", self.form.width()
-        )
-        
-        # Set the advanced size settings to the previous state
-        Parameters_Ribbon.Settings.SetFloatSetting("SizeFactor", self.ValuesToUpdate["SizeFactor"])
-        Parameters_Ribbon.Settings.SetIntSetting("PanelHeightOffset", self.ValuesToUpdate["PanelHeightOffset"])
-        Parameters_Ribbon.Settings.SetIntSetting("RibbonHeightOffset", self.ValuesToUpdate["RibbonHeightOffset"])
-        Parameters_Ribbon.Settings.SetIntSetting("RibbonMinimumHeight", self.ValuesToUpdate["RibbonMinimumHeight"])
-        Parameters_Ribbon.Settings.SetIntSetting("ButtonSpacing", self.ValuesToUpdate["ButtonSpacing"])
-
-        # Close the dockwidget as well, if there is one
-        DockWidget = mw.findChild(QDockWidget, "RibbonSettings")
-        if DockWidget is not None:
-            DockWidget.deleteLater()
+            # Set the size of the window to the previous state
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "SettingsDialog_Height", self.form.height()
+            )
+            Parameters_Ribbon.Settings.SetIntSetting(
+                "SettingsDialog_Width", self.form.width()
+            )
             
-            # RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
-            # mw.centralWidget().setFixedWidth(RibbonBar.CentralWidgetWidth[0])
-            
+            # Set the advanced size settings to the previous state
+            Parameters_Ribbon.Settings.SetFloatSetting("SizeFactor", self.ValuesToUpdate["SizeFactor"])
+            Parameters_Ribbon.Settings.SetIntSetting("PanelHeightOffset", self.ValuesToUpdate["PanelHeightOffset"])
+            Parameters_Ribbon.Settings.SetIntSetting("RibbonHeightOffset", self.ValuesToUpdate["RibbonHeightOffset"])
+            Parameters_Ribbon.Settings.SetIntSetting("RibbonMinimumHeight", self.ValuesToUpdate["RibbonMinimumHeight"])
+            Parameters_Ribbon.Settings.SetIntSetting("ButtonSpacing", self.ValuesToUpdate["ButtonSpacing"])
 
-        # Emit a close signal
-        self.closeSignal.emit()
-        # Close the form
-        self.form.close()
+            # Close the dockwidget as well, if there is one
+            DockWidget = mw.findChild(QDockWidget, "RibbonSettings")
+            if DockWidget is not None:
+                DockWidget.deleteLater()
+
+            # Emit a close signal
+            self.closeSignal.emit()
+            # Close the form
+            self.form.close()
         # show the restart dialog
         if self.settingChanged is True:
             result = StandardFunctions.RestartDialog(includeIcons=True)
-            if result == "yes":
-                StandardFunctions.restart_freecad()
             if result == "no":
                 App.saveParameter()
         return
@@ -1816,6 +2025,10 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
             self.form.HideTitleBarFC.setCheckState(Qt.CheckState.Checked)
         else:
             self.form.HideTitleBarFC.setCheckState(Qt.CheckState.Unchecked)
+        if DefaultSettings["HidePanelTitles"] is True:
+            self.form.HidePanelTitles.setCheckState(Qt.CheckState.Checked)
+        else:
+            self.form.HidePanelTitles.setCheckState(Qt.CheckState.Unchecked)
         
         if DefaultSettings["Link_IconSizes"] is True:
             self.form.LinkIconSizes.setCheckState(Qt.CheckState.Checked)
@@ -1884,15 +2097,19 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
         #     self.form.FCOverlayEnabled.setCheckState(Qt.CheckState.Checked)
         # else:
         #     self.form.FCOverlayEnabled.setCheckState(Qt.CheckState.Unchecked)
-        if DefaultSettings["UseButtonBackGround"] is True:
-            self.form.UseButtonBackGround.setCheckState(Qt.CheckState.Checked)
+        if DefaultSettings["EnableBackGroundColor"] is True:
+            self.form.EnableBackGroundColor.setCheckState(Qt.CheckState.Checked)
         else:
-            self.form.UseButtonBackGround.setCheckState(Qt.CheckState.Unchecked)
+            self.form.EnableBackGroundColor.setCheckState(Qt.CheckState.Unchecked)
 
         self.settingChanged = True
 
         # Set the color and icon buttons
-        self.form.CustomIcons.setCheckState(Qt.CheckState.Unchecked)
+        self.form.HideMenuIcon.setCheckState(Qt.CheckState.Unchecked)
+        self.form.Enable_Tab_Scroll_Icon.setCheckState(Qt.CheckState.Unchecked)
+        self.form.Enable_Ribbon_Scroll_Icon.setCheckState(Qt.CheckState.Unchecked)
+        self.form.Enable_MoreCommands_Icon.setCheckState(Qt.CheckState.Unchecked)
+        self.form.Enable_pinButton_Icon.setCheckState(Qt.CheckState.Unchecked)
 
         self.form.Tab_Scroll_Left.setIcon(
             StyleMapping_Ribbon.ReturnStyleItem("ScrollLeftButton_Tab", False)
@@ -1962,11 +2179,19 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
                 self.form.pinButton_closed.height() - 6,
             )
         )
+        
+        self.form.EnableBorderColor.setCheckState(Qt.CheckState.Unchecked)
+        self.form.EnableBackGroundColor.setCheckState(Qt.CheckState.Unchecked)
+        self.form.EnableBackGroundColor_Hover.setCheckState(Qt.CheckState.Unchecked)
+        self.form.EnableBackGroundColor_App.setCheckState(Qt.CheckState.Unchecked)
+        self.form.EnableBackGroundColor_Tab.setCheckState(Qt.CheckState.Unchecked)
+        self.form.EnableBackGroundColor_TitleBar.setCheckState(Qt.CheckState.Unchecked)
+        self.form.EnableTextColor.setCheckState(Qt.CheckState.Unchecked)
 
         self.form.Color_Borders.setProperty(
             "color", QColor(StyleMapping_Ribbon.ReturnStyleItem("Color_Borders"))
         )
-        # self.form.Color_Background.setProperty("color", QColor(StyleMapping.ReturnStyleItem("Color_Background")))
+        self.form.Color_Background.setProperty("color", QColor(StyleMapping_Ribbon.ReturnStyleItem("Color_Background")))
         self.form.Color_Background_Hover.setProperty(
             "color",
             QColor(StyleMapping_Ribbon.ReturnStyleItem("Color_Background_Hover")),
@@ -1994,12 +2219,12 @@ class LoadDialog(Settings_ui.Ui_Settings, QObject):
     # endregion---------------------------------------------------------------------------------------
 
 
-class EventInspector(QObject):
+class EventInspector_Ribbon_3(QObject):
     form = None
 
     def __init__(self, parent):
         self.form = parent
-        super(EventInspector, self).__init__(parent)
+        super(EventInspector_Ribbon_3, self).__init__(parent)
 
     def eventFilter(self, obj, event):
         import FCBinding

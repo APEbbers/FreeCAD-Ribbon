@@ -40,6 +40,7 @@ from PySide.QtCore import Qt, SIGNAL, Signal, QObject, QThread
 import sys
 import Standard_Functions_Ribbon as StandardFunctions
 from Parameters_Ribbon import Parameters
+import traceback
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
@@ -78,7 +79,7 @@ def GetColorSetting(settingName: str) -> object:
         return result
 
 def DarkMode():
-    import xml.etree.ElementTree as ET
+    import defusedxml.ElementTree as ET
     import os
 
     # Define the standard result
@@ -103,6 +104,22 @@ def DarkMode():
         or "dark theme" in currentOverlay.lower()
     ):
         return True
+    if (
+        currentStyleSheet.lower() == "freecad light.qss"
+        or currentTheme.lower() == "freecad light"
+        or "light theme" in currentOverlay.lower()
+    ):
+        return False
+    if (
+        currentStyleSheet.lower() == "freecad.qss"
+        and currentTheme.lower() == "freecad dark"
+    ):
+        return True
+    if (
+        currentStyleSheet.lower() == "freecad.qss"
+        and currentTheme.lower() == "freecad light"
+    ):
+        return False
 
     # OpenLight and OpenDark are from one addon. Set the currentStyleSheet value to the addon folder
     if "openlight.qss" in currentStyleSheet.lower():
@@ -159,8 +176,7 @@ def DarkMode():
                     else: 
                         if mw.palette().windowText().color().lightness() > mw.palette().window().color().lightness():
                             IsDarkTheme = True
-                        else:
-                            IsDarkTheme = False
+                    
 
     return IsDarkTheme
 
@@ -168,16 +184,16 @@ def DarkMode():
 darkMode = DarkMode()
 
 
-def ReturnStyleItem(ControlName, ShowCustomIcon=False, IgnoreOverlay=False):
+def ReturnStyleItem(ControlName, ShowCustomIcon=False, IgnoreOverlay=False, IgnoreButtonBackground=False):
     """
     Enter one of the names below:
 
     ControlName (string):
         "Background_Color" returns string,
+        "Background_Color_Hover" returns string,
         "Border_Color" returns string,
         "FontColor" returns string,
         "ApplicationButton_Background" returns string,
-        "FontColor" returns string,
         "UpdateColor" returns string,
         "DevelopColor" returns string,
         "ScrollLeftButton_Tab returns QIcon",
@@ -195,14 +211,6 @@ def ReturnStyleItem(ControlName, ShowCustomIcon=False, IgnoreOverlay=False):
     # Get the current stylesheet for FreeCAD
     FreeCAD_preferences = App.ParamGet("User parameter:BaseApp/Preferences/MainWindow")
     currentStyleSheet = FreeCAD_preferences.GetString("StyleSheet")
-    # if currentStyleSheet == "FreeCAD.qss":
-    #     Theme = FreeCAD_preferences.GetString("Theme")
-    #     if str("FreeCAD Light").lower() in Theme.lower():
-    #         currentStyleSheet = "FreeCAD Light.qss"
-    #     if str("FreeCAD Dark").lower() in Theme.lower():
-    #         currentStyleSheet = "FreeCAD Dark.qss"
-    
-    # currentStyleSheet = "FreeCAD.qss"
     
     IsInList = False
     for key, value in StyleMapping_default["Stylesheets"].items():
@@ -233,14 +241,26 @@ def ReturnStyleItem(ControlName, ShowCustomIcon=False, IgnoreOverlay=False):
         if isIcon is True:
             result = None
             PixmapName = ""
-            if Parameters.CUSTOM_ICONS_ENABLED is True or ShowCustomIcon is True:
+            
+            if ControlName == "ScrollLeftButton_Tab" and Parameters.ENABLE_RIBBON_SCROLL_ICON is True:
                 PixmapName = StyleMapping["Stylesheets"][ControlName]
-            else:
-                PixmapName = ""
+            if ControlName == "ScrollRightButton_Tab" and Parameters.ENABLE_RIBBON_SCROLL_ICON is True:
+                PixmapName = StyleMapping["Stylesheets"][ControlName]
+            if ControlName == "ScrollLeftButton_Category" and Parameters.ENABLE_TAB_SCROLL_ICON is True:
+                PixmapName = StyleMapping["Stylesheets"][ControlName]
+            if ControlName == "ScrollRightButton_Category" and Parameters.ENABLE_TAB_SCROLL_ICON is True:
+                PixmapName = StyleMapping["Stylesheets"][ControlName]
+            if ControlName == "OptionButton" and Parameters.ENABLE_MORE_COMMANDS_ICON is True:
+                PixmapName = StyleMapping["Stylesheets"][ControlName]
+            if ControlName == "PinButton_open" and Parameters.ENABLE_PINBUTTON_ICON is True:
+                PixmapName = StyleMapping["Stylesheets"][ControlName]
+            if ControlName == "PinButton_closed" and Parameters.ENABLE_PINBUTTON_ICON is True:
+                PixmapName = StyleMapping["Stylesheets"][ControlName]
+
             if PixmapName == "" or PixmapName is None:
                 PixmapName = StyleMapping_default["Stylesheets"][currentStyleSheet][
                     ControlName
-                ]
+                ]                
                 if PixmapName == "" or PixmapName is None:
                     PixmapName = StyleMapping_default["Stylesheets"][""][ControlName]
             if os.path.exists(PixmapName):
@@ -253,25 +273,35 @@ def ReturnStyleItem(ControlName, ShowCustomIcon=False, IgnoreOverlay=False):
         if isIcon is False:
             result = ""
 
-            if Parameters.CUSTOM_COLORS_ENABLED is True:
+            if ControlName == "Background_Color" and (Parameters.ENABLE_BACKGROUND_COLOR is False or IgnoreButtonBackground is True):
                 result = StyleMapping["Stylesheets"][ControlName]
-            if (
-                Parameters.BUTTON_BACKGROUND_ENABLED is False
-                and Parameters.USE_OVERLAY is True
-                and ControlName == "Background_Color"
-                and IgnoreOverlay is False
-            ):
-                result = "none"
+            if ControlName == "Background_Color" and Parameters.ENABLE_BACKGROUND_COLOR is True:
+                result = Parameters.COLOR_BACKGROUND
+            if ControlName == "Background_Color_Hover" and Parameters.ENABLE_BACKGROUND_COLOR_HOVER is False:
+                result = StyleMapping["Stylesheets"][ControlName]
+            if ControlName == "Background_Color_Hover" and Parameters.ENABLE_BACKGROUND_COLOR_HOVER is True:
+                result = Parameters.COLOR_BACKGROUND_HOVER
+            if ControlName == "Border_Color" and Parameters.ENABLE_BORDER_COLOR is False:
+                result = StyleMapping["Stylesheets"][ControlName]
+            if ControlName == "Border_Color" and Parameters.ENABLE_BORDER_COLOR is True:
+                result = Parameters.COLOR_BORDERS
+            if ControlName == "FontColor" and Parameters.ENABLE_TEXT_COLOR is False:
+                result = StyleMapping["Stylesheets"][ControlName]
+            if ControlName == "FontColor" and Parameters.ENABLE_TEXT_COLOR is True:
+                result = Parameters.COLOR_FONT
+            if ControlName == "ApplicationButton_Background" and Parameters.ENABLE_BACKGROUND_COLOR_APP is False:
+                result = StyleMapping["Stylesheets"][ControlName]
+            if ControlName == "ApplicationButton_Background" and Parameters.ENABLE_BACKGROUND_COLOR_APP is True:
+                result = Parameters.COLOR_APPLICATION_BUTTON_BACKGROUND
+            
             if result == "" or result is None:
-                result = StyleMapping_default["Stylesheets"][currentStyleSheet][
-                    ControlName
-                ]
+                result = StyleMapping_default["Stylesheets"][currentStyleSheet][ControlName]
                 if result == "" or result is None:
                     result = StyleMapping_default["Stylesheets"][""][ControlName]
             return result
-    except Exception as e:
-        print(e)
-        return None
+    except:  # noqa: E722
+        print(traceback.format_exc())
+        return ""
 
 
 def ReturnStyleSheet(
@@ -294,7 +324,8 @@ def ReturnStyleSheet(
     """
     StyleSheet = ""
     try:
-        BorderColor = ReturnStyleItem("Border_Color")
+        # BorderColor = ReturnStyleItem("Border_Color")
+        BorderColor = "none"
         BackgroundColor = ReturnStyleItem("Background_Color")
         ApplicationButton = ReturnStyleItem("ApplicationButton_Background")
         if HoverColor == "":
@@ -308,13 +339,14 @@ def ReturnStyleSheet(
         AppBorder_2 = BorderColor
         if BackgroundColor is not None and BorderColor is not None:
             if control.lower() == "toolbutton":
-                if Parameters.BORDER_TRANSPARANT is True:
+                if Parameters.ENABLE_BORDER_COLOR is False:
                     BorderColor = BackgroundColor
                 StyleSheet = (
                     """QLayout {spacing: 0px}"""
                     + """QToolButton, QLabel {
                         margin: 0px;
                         padding: 0px;
+                        image: none;
                         color: """
                     + FontColor
                     + """;background: """
@@ -409,6 +441,35 @@ def ReturnStyleSheet(
                     + """px;"""
                     + """;}"""
                 )
+            if control.lower() == "checkbox":
+                borderColor = "black"
+                if DarkMode() is True:
+                    borderColor = "#c6c6c6"
+                StyleSheet = (""
+                        + "QCheckBox { "
+                        + "border: none;"                            
+                        + "text-align:left;"
+                        + "background: none;"
+                        + "border-radius: 0px;"
+                        + "spacing: 6px;"
+                        + "padding: 3px;"
+                        + "padding-left: 6px;"
+                        + ";}"
+                        + " QCheckBox:hover { "
+                        + "background-color: "
+                        + ReturnStyleItem("Background_Color_Hover")
+                        + ";}"
+                        + "QCheckBox::indicator {"
+                        + "border: 1px solid;"
+                        + "padding: -0.5px;"
+                        + "border-color: " + borderColor + ";}" 
+                        + "\nQToolTip { "
+                        + "background-color: #FFFFE1;"
+                        + "color: black;"
+                        + "border: black solid 1px;"
+                        + "border-radius: 2px;"
+                        + "}"
+                        )
             return StyleSheet
     except Exception as e:
         print(e)
@@ -457,7 +518,7 @@ def ReturnFontColor():
     if IsDarkTheme is True:
         fontColor = "#ffffff"
     
-    if Parameters.CUSTOM_COLORS_ENABLED:
+    if Parameters.ENABLE_TEXT_COLOR:
         if Parameters.COLOR_FONT != "":
             fontColor = Parameters.COLOR_FONT
 
@@ -491,6 +552,13 @@ def ReturnTitleBarIcons():
         "restore_default.svg",
         "minimize_default.svg",
     ]
+    IconNames_OverLay = [
+        "transparent.svg",
+        "overlay.svg",
+        "float.svg",
+        "mode.svg",
+        "close"
+    ]
     IsDarkTheme = ReturnFontColor()
 
     if IsDarkTheme == "#ffffff":
@@ -500,10 +568,23 @@ def ReturnTitleBarIcons():
             "restore_default_white.svg",
             "minimize_default_white.svg",
         ]
+        IconNames_OverLay = [
+        "transparent_lighter.svg",
+        "overlay_lighter.svg",
+        "float_lighter.svg",
+        "mode_lighter.svg",
+        "close_lighter"
+    ]
 
     Icons = []
     for name in IconNames:
         pixMap = QPixmap(os.path.join(pathIcons, name))
+        Icon = QIcon()
+        Icon.addPixmap(pixMap)
+        Icons.append(Icon)
+    FreeCAD_Icons = os.path.abspath(os.path.join(os.path.dirname(__file__), "Resources", "FreeCAD Icons"))
+    for name in IconNames_OverLay:
+        pixMap = QPixmap(os.path.join(FreeCAD_Icons, name))
         Icon = QIcon()
         Icon.addPixmap(pixMap)
         Icons.append(Icon)
@@ -518,7 +599,8 @@ def ReturnIcons_ThemeEditor():
         "OptionButton": "more_default.svg",
         "PinButton_open": "pin-icon-open.svg",
         "PinButton_closed": "pin-icon-default.svg",
-        "TitleBarButtons": ["maximize_default.svg", "restore_default.svg", "minimize_default.svg"]
+        "TitleBarButtons": ["maximize_default.svg", "restore_default.svg", "minimize_default.svg"],
+        "WhatsNew": "WhatsNew_Light.svg"
     }
     
     darkIcons = {
@@ -529,7 +611,8 @@ def ReturnIcons_ThemeEditor():
         "OptionButton": "more_default_white.svg",
         "PinButton_open": "pin-icon-open_white.svg",
         "PinButton_closed": "pin-icon-default_white.svg",
-        "TitleBarButtons": ["maximize_default_white.svg", "restore_default_white.svg", "minimize_default_white.svg"]
+        "TitleBarButtons": ["maximize_default_white.svg", "restore_default_white.svg", "minimize_default_white.svg"],
+        "WhatsNew": "WhatsNew_Dark.svg"
     }
     color = GetColorSetting('TextForegroundColor')
     # if StandardFunctions.LightOrDark(color) == "dark":
@@ -543,9 +626,9 @@ def ReturnIcons_ThemeEditor():
 StyleMapping = {
     "Stylesheets": {
         "Background_Color": "",
-        "Background_Color_Hover": Parameters.COLOR_BACKGROUND_HOVER,
-        "Border_Color": Parameters.COLOR_BORDERS,
-        "ApplicationButton_Background": Parameters.COLOR_APPLICATION_BUTTON_BACKGROUND,
+        "Background_Color_Hover": "",
+        "Border_Color": "",
+        "ApplicationButton_Background": "",
         "FontColor": ReturnFontColor(),  
         "UpdateColor": ReturnUpdateColor(),
         "DevelopColor": ReturnDevelopColor(),
@@ -565,7 +648,7 @@ StyleMapping_default = {
         "": {
             "Background_Color": "none",
             "Background_Color_Hover": StandardFunctions.ColorConvertor(mw.palette().highlight().color().toTuple(), 1, True, False),
-            "Border_Color": StandardFunctions.ColorConvertor(mw.palette().text().color().toTuple(), 1, True, False),
+            "Border_Color": "",
             "ApplicationButton_Background": StandardFunctions.ColorConvertor(mw.palette().highlight().color().toTuple(), 1, True, False),
             "FontColor": ReturnFontColor(),
             "UpdateColor": ReturnUpdateColor(),

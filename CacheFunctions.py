@@ -39,6 +39,7 @@ from PySide.QtWidgets import (
     QRadioButton,
     QLabel,
     QProgressBar,
+    QWidgetAction,
 )
 from PySide.QtCore import Qt, SIGNAL, Signal, QObject, QThread, QSize, QEvent
 import sys
@@ -55,6 +56,9 @@ import Serialize_Ribbon
 import webbrowser
 import StyleMapping_Ribbon
 import requests
+import FCBinding
+import traceback
+import subprocess
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
@@ -80,7 +84,9 @@ ReproAdress: str = ""
 IsChanged = False
 
 # Set the data file version. Triggeres an question if an update is needed
-DataFileVersion = "1.5"
+DataFileVersion = "1.6"
+
+ribbonStructure = {}
 
 # Define list of the workbenches, toolbars and commands on class level
 List_Workbenches = []
@@ -108,11 +114,40 @@ List_WorkBenchIcons = []
 newDDBList = []
 
 def CreateCache(RestartFreeCAD=False):
+    ribbonStructure = {}
+    # Get the main window and the ribbon
+    mw = Gui.getMainWindow()
+    RibbonBar: FCBinding.ModernMenu = mw.findChild(FCBinding.ModernMenu, "Ribbon")
+    if RibbonBar is not None:
+        ribbonStructure = RibbonBar.ribbonStructure
+    else:
+        # read ribbon structure from JSON file
+        if os.path.exists(Parameters.RIBBON_STRUCTURE_JSON) is False:
+            #Create the new folder for the data
+            if not os.path.exists(ConfigDirectory):
+                os.makedirs(ConfigDirectory)
+            Parameters.RIBBON_STRUCTURE_JSON = os.path.join(ConfigDirectory, "RibbonStructure.json")        
+        with open(Parameters.RIBBON_STRUCTURE_JSON, "r") as file:
+            ribbonStructure.update(json.load(file))
+    if bool(ribbonStructure) is False:
+        StandardFunctions.Print(translate("FreeCAD Ribbon", "No file named ribbonStructur.json present.\nNo cache is created!"), "Warning")
+        return
+    
     # Create a progressbar
     progressBar = QProgressBar(minimum=0, value=0)
-    progressBar.setWindowFlags(
-        Qt.WindowType.Dialog | Qt.WindowType.WindowStaysOnTopHint
-    )
+    progressBar.setParent(mw)
+    # Make sure that the dialog stays on top
+    session_id = ""
+    try:
+        session_id = subprocess.getoutput("env | grep -E -i 'x11|xorg|wayland'").split()[1].split("=")[1]
+    except Exception:
+        pass
+    progressBar.raise_()
+    if session_id == "wayland":
+        progressBar.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
+        progressBar.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
+    else:
+        progressBar.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
     progressBar.setWindowFlag(Qt.WindowType.CustomizeWindowHint, True)
     progressBar.setWindowFlag(Qt.WindowType.WindowMinMaxButtonsHint, False)
     progressBar.setWindowFlag(Qt.WindowType.WindowMinimizeButtonHint, True)
@@ -134,9 +169,7 @@ def CreateCache(RestartFreeCAD=False):
 
     # Load the workbenches
     loadAllWorkbenches(
-        FinishMessage=translate(
-            "FreeCAD Ribbon", "Ribbon UI: Data file is created."
-        ),
+        FinishMessage=translate("FreeCAD Ribbon", "Ribbon UI: Data file is created."),
         progressBar=progressBar,
         maximum=progressBar.maximum(),
     )
@@ -190,6 +223,9 @@ def CreateCache(RestartFreeCAD=False):
     # --- Toolbars ----------------------------------------------------------------------------------------------
     #
     # Go through the list of workbenches
+    #
+    tempDict = {}
+    #
     progressBar.setFormat(translate("FreeCAD Ribbon", "Create toolbar list"))
     progressBar.setValue(progressBar.value() + 1)
     #
@@ -242,56 +278,57 @@ def CreateCache(RestartFreeCAD=False):
             for j in range(len(value)):
                 if value[j] != "Std_Workbench":
                     CommandName = GetCommand(value[j])
-                    if CommandName.startswith("Std_"):
-                        Item = [CommandName, "Standard"]
-                    else:
-                        Item = [CommandName, WorkBenchName]
-                    IsInList = False
-                    for CommandNamesItem in CommandNames:
-                        if CommandNamesItem == Item:
-                            IsInList = True
-                            break
-                    if IsInList is False:
-                        CommandNames.append(Item)
+                    if CommandName != "":
+                        if CommandName.startswith("Std_"):
+                            Item = [CommandName, "Standard"]
+                        else:
+                            Item = [CommandName, WorkBenchName]
+                        IsInList = False
+                        for CommandNamesItem in CommandNames:
+                            if CommandNamesItem == Item:
+                                IsInList = True
+                                break
+                        if IsInList is False:
+                            CommandNames.append(Item)
         # Add commands that are not in any toolbars
         for commandNamesItem in Gui.listCommands():
-            CommandName_2 = GetCommand(commandNamesItem)          
-            if CommandName_2.lower().startswith("std_"):
-                inList = False
-                for CommandName in CommandNames:
-                    if CommandName[0] == CommandName_2:
-                        inList = True
-                
-                # Skip "Std_Workbench".
-                if commandNamesItem == "Std_Workbench":
-                    continue
-                
-                if inList is False:                    
-                    CommandNames.append([CommandName_2, "Standard"])
-            else:
-                inList = False
-                for CommandName in CommandNames:
-                    if CommandName[0] == commandNamesItem:
-                        inList = True
-                
-                if inList is False:
-                    WorkBench = ""
-                    for WorkBenchName in List_Workbenches:
-                        if CommandName_2.startswith(WorkBenchName[0]) or WorkBenchName[0].startswith(CommandName_2.split("_")[0]):
-                            WorkBench = WorkBenchName[0]
-                            break
-                    Icon = StandardFunctions.returnQiCons_Commands(CommandName_2)
-                    if Icon is not None or Icon.isNull() is False:
-                        CommandNames.append([CommandName_2, WorkBench])
+            CommandName_2 = GetCommand(commandNamesItem)
+            if CommandName_2 != "":
+                if CommandName_2.lower().startswith("std_"):
+                    inList = False
+                    for CommandName in CommandNames:
+                        if CommandName[0] == CommandName_2:
+                            inList = True
+                    
+                    # Skip "Std_Workbench".
+                    if commandNamesItem == "Std_Workbench":
+                        continue
+                    
+                    if inList is False:                    
+                        CommandNames.append([CommandName_2, "Standard"])
+                else:
+                    inList = False
+                    for CommandName in CommandNames:
+                        if CommandName[0] == commandNamesItem:
+                            inList = True
+                    
+                    if inList is False:
+                        WorkBench = ""
+                        for WorkBenchName in List_Workbenches:
+                            if CommandName_2.startswith(WorkBenchName[0]) or WorkBenchName[0].startswith(CommandName_2.split("_")[0]):
+                                WorkBench = WorkBenchName[0]
+                                break
+                        Icon = StandardFunctions.returnQiCons_Commands(CommandName_2)
+                        if Icon is not None or Icon.isNull() is False:
+                            CommandNames.append([CommandName_2, WorkBench])
 
     # Go through the list
     shadowList = []
     for CommandName in CommandNames:
         # get the command with this name
-        command = Gui.Command.get(CommandName[0])
         ChildCommands = returnDropDownCommands(CommandName[0])
         WorkBenchName = CommandName[1]
-        if command is not None and WorkBenchName != "":
+        if CommandName is not None and WorkBenchName != "":
             # get the icon for this command
             if CommandInfoCorrections(CommandName[0])["pixmap"] != "":
                 IconName = CommandInfoCorrections(CommandName[0])["pixmap"]
@@ -349,7 +386,7 @@ def CreateCache(RestartFreeCAD=False):
                 WorkBenchName = WorkBench[0]
                 for CustomCommand in Toolbar[2]:
                     if CustomCommand not in shadowList:
-                        command = Gui.Command.get(CustomCommand)
+                        CommandName = Gui.Command.get(CustomCommand)
                         if CommandInfoCorrections(CustomCommand)["pixmap"] != "":
                             IconName = CommandInfoCorrections(CustomCommand)["pixmap"]
                         else:
@@ -375,7 +412,7 @@ def CreateCache(RestartFreeCAD=False):
     for Toolbar in Toolbars:
         for CustomCommand in Toolbar[2]:
             if CustomCommand not in shadowList:
-                command = Gui.Command.get(CustomCommand)
+                CommandName = Gui.Command.get(CustomCommand)
                 if CommandInfoCorrections(CustomCommand)["pixmap"] != "":
                     IconName = CommandInfoCorrections(CustomCommand)["pixmap"]
                 else:
@@ -405,7 +442,6 @@ def CreateCache(RestartFreeCAD=False):
         ]
         for CommandName in ListCommands:
             if CommandName not in shadowList:
-                command = Gui.Command.get(CommandName)
                 if CommandInfoCorrections(CommandName)["pixmap"] != "":
                     IconName = CommandInfoCorrections(CommandName)["pixmap"]
                 else:
@@ -420,6 +456,37 @@ def CreateCache(RestartFreeCAD=False):
                     [CommandName, IconName, MenuName, "Standard", MenuNameTranslated]
                 )
                 shadowList.append(CommandName)
+    # Add any command from QToolbars that are not present yet
+    buttons = mw.findChildren(QToolButton)
+    CommandName = ""
+    for button in buttons:
+        if button.defaultAction() is not None:
+            CommandName = button.defaultAction().data()
+        else:
+            try:
+                CommandName = button.actions()[0].data()
+            except Exception:
+                try:
+                    CommandName = button.actions().data()
+                except Exception:
+                    pass
+
+                if CommandName != "" and CommandName not in shadowList:
+                    if CommandInfoCorrections(CommandName)["pixmap"] != "":
+                        IconName = CommandInfoCorrections(CommandName)["pixmap"]
+                    else:
+                        IconName = ""
+                    MenuName = CommandInfoCorrections(CommandName)["menuText"].replace(
+                        "&", ""
+                    )
+                    MenuNameTranslated = CommandInfoCorrections(CommandName)[
+                        "ActionText"
+                    ].replace("&", "")
+                    List_Commands.append(
+                        [CommandName, IconName, MenuName, "Standard", MenuNameTranslated]
+                    )
+                    shadowList.append(CommandName)
+                    
 
     # # re-activate the workbench that was stored.
     # Gui.activateWorkbench(ActiveWB)
@@ -487,25 +554,13 @@ def CreateCache(RestartFreeCAD=False):
         json.dump(Data, outfile, indent=4)
     outfile.close()
 
-    # Write a second data file with the list of commands, Language and data version only
-    Data2 = {}
-    Data2["dataVersion"] = DataFileVersion
-    Data2["Language"] = FCLanguage
-    Data2["List_Commands"] = List_Commands
-    # Write to the data file
-    DataFile2 = os.path.join(ConfigDirectory, "RibbonDataFile2.dat")
-    with open(DataFile2, "w") as outfile:
-        json.dump(Data2, outfile, indent=4)
-    outfile.close()
-
     # Write a time stamp to preferences
     TimeStamp = datetime.now().strftime("%m-%d-%Y, %H:%M:%S")
     Parameters_Ribbon.Settings.SetStringSetting("ReloadTimeStamp", TimeStamp)
 
     if RestartFreeCAD is True:
-        result = StandardFunctions.RestartDialog(includeIcons=True)
-        if result == "yes":
-            StandardFunctions.restart_freecad()
+        # StandardFunctions.RestartDialog(includeIcons=True)
+        StandardFunctions.restart_freecad(True)
     # show the dialog
     progressBar.close()
     return True
@@ -533,7 +588,7 @@ def GetCommand(CommandName):
         message = f"The command {CommandName} resulted in an error"
         if Parameters.DEBUG_MODE:
             message = message + ".\ntraceback:\n" + traceback.format_exc()
-            print(message)
+        print(message)
         return ""
     return CommandName
 
@@ -822,7 +877,7 @@ def DownLoadIcons():
     url = 'https://raw.githubusercontent.com/FreeCAD/FreeCAD/main/src/Gui/Icons/3dx_pivot.png'
     
     
-    response = requests.get(url)
+    response = requests.get(url, timeout=10)
     response.raise_for_status() # proper handle HTTP errors
 
     file_content = response.text
@@ -832,8 +887,8 @@ def DownLoadIcons():
         file.write(file_content)
 
         
-def CheckDataFileVersion():
-    DataFileIsUpToDate = False
+def CheckDataFileVersion(Restart = True):
+    DataFileIsUpToDate = True
     
     # Check if there is a datafile. if not, ask the user to create one.
     DataFile = os.path.join(ConfigDirectory, "RibbonDataFile.dat")
@@ -845,9 +900,10 @@ def CheckDataFileVersion():
         )
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
-            CreateCache()
+            DataFileIsUpToDate = CreateCache(RestartFreeCAD=Restart)
+            return True
         else:
-            return
+            return DataFileIsUpToDate
 
     # region - Load data------------------------------------------------------------------
     #
@@ -875,7 +931,10 @@ def CheckDataFileVersion():
 
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
-            CreateCache()
+            DataFileIsUpToDate = CreateCache(RestartFreeCAD=Restart)
+            return False
+    if DataUpdateNeeded is False:
+        return True
 
     # get the system language
     FreeCAD_preferences = App.ParamGet("User parameter:BaseApp/Preferences/General")
@@ -898,7 +957,11 @@ def CheckDataFileVersion():
                 Question, "FreeCAD Ribbon", 1, "Question"
             )
             if Answer == "yes":
-                CreateCache()                    
+                DataFileIsUpToDate = CreateCache(RestartFreeCAD=Restart)
+                return False
+        else:
+            return True
+                 
     except Exception:
         pass
 
@@ -918,6 +981,9 @@ def CheckDataFileVersion():
         )
         Answer = StandardFunctions.Mbox(Question, "FreeCAD Ribbon", 1, "Question")
         if Answer == "yes":
-            DataFileIsUpToDate = CreateCache()
+            DataFileIsUpToDate = CreateCache(RestartFreeCAD=Restart)
+            return False
+    else:
+        return True
     
     return DataFileIsUpToDate

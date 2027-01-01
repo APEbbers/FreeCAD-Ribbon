@@ -1,7 +1,7 @@
 import typing
 
 from PySide.QtGui import QColor
-from PySide.QtWidgets import QTabBar
+from PySide.QtWidgets import QTabBar, QStyle, QStyleOptionTab, QStylePainter
 from PySide.QtCore import Qt
 
 
@@ -102,3 +102,4 @@ class RibbonTabBar(QTabBar):
                 )
             else:
                 self.setStyleSheet("RibbonTabBar::tab:selected {color: black;}")
+

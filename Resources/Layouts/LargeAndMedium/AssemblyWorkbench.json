@@ -1,0 +1,374 @@
+{
+    "workbenches": {
+        "AssemblyWorkbench": {
+            "toolbars": {
+                "Assembly": {
+                    "order": [
+                        "Assembly_CreateAssembly",
+                        "Assembly_Insert",
+                        "Assembly_SolveAssembly",
+                        "Assembly_CreateView",
+                        "Assembly_CreateSimulation",
+                        "Assembly_CreateBom",
+                        "Assembly_CreateSnapshot"
+                    ],
+                    "commands": {
+                        "Assembly_CreateAssembly": {
+                            "size": "large",
+                            "text": "",
+                            "icon": "Geoassembly"
+                        },
+                        "Assembly_SolveAssembly": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Assembly_Insert": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Assembly_CreateView": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Assembly_CreateSimulation": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Assembly_CreateBom": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Assembly_CreateSnapshot": {
+                            "size": ""
+                        },
+                        "Part_LinkArrays": {
+                            "size": ""
+                        }
+                    },
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "Assembly Joints": {
+                    "order": [
+                        "Assembly_CreateJointFixed",
+                        "Assembly_CreateJointPerpendicular",
+                        "Assembly_CreateJointRevolute",
+                        "Assembly_CreateJointCylindrical",
+                        "Assembly_CreateJointAngle",
+                        "Assembly_CreateJointParallel",
+                        "Assembly_CreateJointDistance",
+                        "Assembly_ToggleGrounded",
+                        "Assembly_CreateJointRigidGroup",
+                        "5_separator_AssemblyWorkbench",
+                        "Assembly_CreateJointSlider",
+                        "Assembly_CreateJointBall",
+                        "Assembly_CreateJointRackPinion",
+                        "Assembly_CreateJointScrew",
+                        "Assembly_CreateJointGearBelt"
+                    ],
+                    "commands": {
+                        "Assembly_ToggleGrounded": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "Assembly_ToggleGrounded"
+                        },
+                        "Assembly_CreateJointFixed": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Assembly_CreateJointRevolute": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Assembly_CreateJointCylindrical": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Assembly_CreateJointSlider": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Assembly_CreateJointBall": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Assembly_CreateJointDistance": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Assembly_CreateJointParallel": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Assembly_CreateJointPerpendicular": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Assembly_CreateJointAngle": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Assembly_CreateJointRackPinion": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Assembly_CreateJointScrew": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Assembly_CreateJointGearBelt": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Assembly_CreateJointRigidGroup": {
+                            "size": "medium"
+                        }
+                    },
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "Individual Views": {
+                    "order": [
+                        "All",
+                        "Std_ViewIsometric",
+                        "Std_ViewFront",
+                        "Std_ViewTop",
+                        "Std_ViewRight",
+                        "Std_ViewRear",
+                        "Std_ViewBottom",
+                        "Std_ViewLeft"
+                    ],
+                    "commands": {
+                        "Std_ViewIsometric": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-axonometric"
+                        },
+                        "Std_ViewFront": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-front"
+                        },
+                        "Std_ViewTop": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-top"
+                        },
+                        "Std_ViewRight": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-right"
+                        },
+                        "Std_ViewRear": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-rear"
+                        },
+                        "Std_ViewBottom": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-bottom"
+                        },
+                        "Std_ViewLeft": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-left"
+                        }
+                    },
+                    "IsGlobal": false
+                },
+                "Structure": {
+                    "commands": {
+                        "Std_Part": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Part_Datums": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_Group": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_LinkActions": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_VarSet": {
+                            "size": "medium",
+                            "text": ""
+                        }
+                    },
+                    "order": [
+                        "Part_Datums",
+                        "Std_Part",
+                        "Std_Group",
+                        "Std_LinkActions",
+                        "Std_VarSet"
+                    ],
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "Tools_newPanel": {
+                    "commands": {
+                        "Std_Measure": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_UnitsCalculator": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_Properties": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_BoxElementSelection": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_BoxSelection": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_WhatsThis": {
+                            "size": "medium",
+                            "text": ""
+                        }
+                    },
+                    "order": [
+                        "Std_Measure",
+                        "Std_UnitsCalculator",
+                        "Std_Properties",
+                        "Std_BoxElementSelection",
+                        "Std_BoxSelection",
+                        "Std_WhatsThis"
+                    ],
+                    "Enabled": true,
+                    "IsGlobal": true
+                },
+                "Arrays_newPanel": {
+                    "order": [
+                        "Part_LinkArrayLinear",
+                        "Part_LinkArrayCircular",
+                        "Part_LinkArrayPolar",
+                        "Part_LinkArrayPoint",
+                        "Part_LinkArrayPath"
+                    ],
+                    "commands": {
+                        "Part_LinkArrayCircular": {
+                            "size": "large",
+                            "text": "Circular Link Array",
+                            "icon": "",
+                            "IsExtra": true
+                        },
+                        "Part_LinkArrayLinear": {
+                            "size": "large",
+                            "text": "Linear Link Array",
+                            "icon": "",
+                            "IsExtra": true
+                        },
+                        "Part_LinkArrayPolar": {
+                            "size": "medium",
+                            "text": "Polar Link Array",
+                            "icon": "",
+                            "IsExtra": true
+                        },
+                        "Part_LinkArrayPoint": {
+                            "size": "medium",
+                            "text": "Point Link Array",
+                            "icon": "",
+                            "IsExtra": true
+                        },
+                        "Part_LinkArrayPath": {
+                            "size": "medium",
+                            "text": "Path Link Array",
+                            "icon": "",
+                            "IsExtra": true
+                        }
+                    },
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "Assembly Tools_newPanel": {
+                    "Enabled": true,
+                    "order": [
+                        "Assembly_CreateView",
+                        "Assembly_SolveAssembly",
+                        "Assembly_CreateSimulation",
+                        "Assembly_CreateBom",
+                        "Assembly_CreateSnapshot"
+                    ],
+                    "commands": {
+                        "Assembly_CreateView": {
+                            "size": "large",
+                            "text": "Exploded View",
+                            "icon": "",
+                            "IsExtra": true
+                        },
+                        "Assembly_CreateBom": {
+                            "size": "medium",
+                            "text": "Bill of Materials",
+                            "icon": "",
+                            "IsExtra": true
+                        },
+                        "Assembly_CreateSnapshot": {
+                            "size": "medium",
+                            "text": "Snapshot",
+                            "icon": "",
+                            "IsExtra": true
+                        },
+                        "Assembly_SolveAssembly": {
+                            "size": "large",
+                            "text": "Solve Assembly",
+                            "icon": "",
+                            "IsExtra": true
+                        },
+                        "Assembly_CreateSimulation": {
+                            "size": "medium",
+                            "text": "Simulation",
+                            "icon": "",
+                            "IsExtra": true
+                        }
+                    },
+                    "IsGlobal": false
+                },
+                "order": [
+                    "Structure",
+                    "Assembly",
+                    "Assembly Joints",
+                    "Arrays_newPanel",
+                    "Assembly Tools_newPanel",
+                    "Tools_newPanel"
+                ]
+            }
+        }
+    },
+    "newPanels": {
+        "AssemblyWorkbench": {
+            "Arrays_newPanel": [
+                [
+                    "Part_LinkArrayCircular",
+                    "PartWorkbench"
+                ],
+                [
+                    "Part_LinkArrayLinear",
+                    "PartWorkbench"
+                ],
+                [
+                    "Part_LinkArrayPath",
+                    "PartWorkbench"
+                ],
+                [
+                    "Part_LinkArrayPoint",
+                    "PartWorkbench"
+                ],
+                [
+                    "Part_LinkArrayPolar",
+                    "PartWorkbench"
+                ]
+            ]
+        }
+    }
+}

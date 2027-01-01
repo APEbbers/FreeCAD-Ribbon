@@ -1,0 +1,1084 @@
+{
+    "workbenches": {
+        "BIMWorkbench": {
+            "toolbars": {
+                "Drafting Tools": {
+                    "commands": {
+                        "BIM_Sketch": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Draft_Line": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Wire": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Circle": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Arc": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Arc_3Points": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Fillet": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Ellipse": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Polygon": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Rectangle": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_BSpline": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_BezCurve": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_CubicBezCurve": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Point": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_ArcTools": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_SplineTools": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft Snap_ddb": {
+                            "size": "large",
+                            "text": "Draft Snap",
+                            "icon": "",
+                            "IsExtra": true
+                        },
+                        "Draft_ToggleGrid": {
+                            "size": "medium",
+                            "text": "Toggle Grid",
+                            "icon": "",
+                            "IsExtra": true
+                        },
+                        "Working Planes_ddb": {
+                            "size": "large",
+                            "text": "Working Planes",
+                            "icon": "",
+                            "IsExtra": true
+                        }
+                    },
+                    "order": [
+                        "BIM_Sketch",
+                        "BIM_ArcTools",
+                        "BIM_SplineTools",
+                        "Draft_Line",
+                        "Draft_Wire",
+                        "Draft_Rectangle",
+                        "Draft_Circle",
+                        "Draft_Ellipse",
+                        "Draft_Polygon",
+                        "Draft_Point",
+                        "Draft_Fillet",
+                        "12_separator_BIMWorkbench",
+                        "Draft Snap_ddb",
+                        "Working Planes_ddb",
+                        "Draft_ToggleGrid"
+                    ],
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "Draft Snap": {
+                    "commands": {
+                        "Draft_Snap_Lock": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Draft_Snap_Endpoint": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_Midpoint": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_Center": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_Angle": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_Intersection": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_Perpendicular": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_Extension": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_Parallel": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_Special": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_Near": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_Ortho": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_Grid": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_WorkingPlane": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Snap_Dimensions": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_ToggleGrid": {
+                            "size": "medium",
+                            "text": ""
+                        }
+                    },
+                    "order": [
+                        "Draft_Snap_Lock",
+                        "Draft_Snap_Endpoint",
+                        "Draft_Snap_Midpoint",
+                        "Draft_Snap_Center",
+                        "Draft_Snap_Angle",
+                        "Draft_Snap_Intersection",
+                        "Draft_Snap_Perpendicular",
+                        "Draft_Snap_Extension",
+                        "Draft_Snap_Parallel",
+                        "Draft_Snap_Special",
+                        "Draft_Snap_Near",
+                        "Draft_Snap_Ortho",
+                        "Draft_Snap_Grid",
+                        "Draft_Snap_WorkingPlane",
+                        "Draft_Snap_Dimensions",
+                        "Draft_ToggleGrid"
+                    ],
+                    "Enabled": false,
+                    "IsGlobal": false
+                },
+                "3D/BIM Tools": {
+                    "commands": {
+                        "Arch_Site": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Arch_Building": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Arch_Level": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Arch_Space": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Arch_Wall": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Arch_CurtainWall": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "BIM_Column": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "BIM_Beam": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "BIM_Slab": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "BIM_Door": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_Window": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_Pipe": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Arch_PipeConnector": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Arch_Stairs": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_Roof": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Arch_Panel": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_Frame": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "Arch_Fence": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_Truss": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_Equipment": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_Rebar": {
+                            "size": "",
+                            "text": ""
+                        },
+                        "BIM_GenericTools": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "BIM_Covering": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM Container_ddb": {
+                            "size": "large",
+                            "text": "BIM Container",
+                            "icon": "",
+                            "IsExtra": true
+                        },
+                        "BIM Wall_ddb": {
+                            "size": "large",
+                            "text": "BIM Wall",
+                            "icon": "",
+                            "IsExtra": true
+                        },
+                        "BIM Pipe_ddb": {
+                            "size": "large",
+                            "text": "BIM Pipe",
+                            "icon": "",
+                            "IsExtra": true
+                        }
+                    },
+                    "order": [
+                        "BIM Container_ddb",
+                        "BIM Wall_ddb",
+                        "BIM_GenericTools",
+                        "BIM Pipe_ddb",
+                        "6_separator_BIMWorkbench",
+                        "Arch_Panel",
+                        "Arch_Truss",
+                        "BIM_Door",
+                        "Arch_Window",
+                        "Arch_Stairs",
+                        "Arch_Fence",
+                        "BIM_Covering",
+                        "Arch_Equipment"
+                    ],
+                    "Enabled": true,
+                    "title": "Building Tools",
+                    "IsGlobal": false
+                },
+                "Annotation Tools": {
+                    "commands": {
+                        "BIM_Text": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Draft_ShapeString": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_DimensionAligned": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_DimensionHorizontal": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_DimensionVertical": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Leader": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Label": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Hatch": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_Axis": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_AxisSystem": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_Grid": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_SectionPlane": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Create2DViews": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "BIM_TDPage": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_TDView": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_AxisTools": {
+                            "size": "large",
+                            "text": ""
+                        }
+                    },
+                    "order": [
+                        "BIM_Text",
+                        "BIM_Create2DViews",
+                        "BIM_AxisTools",
+                        "3_separator_BIMWorkbench",
+                        "BIM_DimensionAligned",
+                        "BIM_DimensionHorizontal",
+                        "BIM_DimensionVertical",
+                        "Draft_Label",
+                        "BIM_Leader",
+                        "Draft_Hatch",
+                        "9_separator_BIMWorkbench",
+                        "Arch_Grid",
+                        "Arch_SectionPlane",
+                        "BIM_TDView",
+                        "BIM_TDPage"
+                    ],
+                    "title": "Annotation Tools",
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "General Tools": {
+                    "commands": {
+                        "Draft_Move": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "BIM_Copy": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Draft_Rotate": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Clone": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_SimpleCopy": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Compound": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Scale": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Mirror": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_CloneTools": {
+                            "size": "medium",
+                            "text": ""
+                        }
+                    },
+                    "order": [
+                        "BIM_Copy",
+                        "Draft_Move",
+                        "Draft_Rotate",
+                        "Draft_Scale",
+                        "Draft_Mirror",
+                        "BIM_SimpleCopy",
+                        "BIM_Compound",
+                        "BIM_CloneTools"
+                    ],
+                    "title": "General Tools",
+                    "Enabled": false,
+                    "IsGlobal": false
+                },
+                "2D Tools": {
+                    "commands": {
+                        "Draft_Offset": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "BIM_Offset2D": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Trimex": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Join": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Split": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Scale": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Stretch": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Draft2Sketch": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_OffsetTools": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Draft_Edit": {
+                            "size": "medium"
+                        },
+                        "BIM_Trimex": {
+                            "size": "medium"
+                        }
+                    },
+                    "order": [
+                        "BIM_OffsetTools",
+                        "Draft_Join",
+                        "Draft_Split",
+                        "Draft_Stretch",
+                        "Draft_Draft2Sketch",
+                        "Draft_Edit",
+                        "BIM_Trimex"
+                    ],
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "Object Tools": {
+                    "commands": {
+                        "Draft_Upgrade": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Downgrade": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_Add": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_Remove": {
+                            "size": "medium",
+                            "text": ""
+                        }
+                    },
+                    "order": [
+                        "Draft_Upgrade",
+                        "Draft_Downgrade",
+                        "Arch_Add",
+                        "Arch_Remove"
+                    ],
+                    "Enabled": false,
+                    "IsGlobal": false
+                },
+                "3D Tools": {
+                    "commands": {
+                        "Draft_OrthoArray": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "Draft_PathArray": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_PolarArray": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_PointArray": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_CutPlane": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_Mirror": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Extrude": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Cut": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Fuse": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Common": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_ArrayTools": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_BooleanTools": {
+                            "size": "large",
+                            "text": ""
+                        },
+                        "BIM_ExtrudeTools": {
+                            "size": "medium"
+                        }
+                    },
+                    "order": [
+                        "BIM_BooleanTools",
+                        "Arch_CutPlane",
+                        "BIM_ArrayTools",
+                        "BIM_ExtrudeTools"
+                    ],
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "Manage Tools": {
+                    "commands": {
+                        "BIM_Setup": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Views": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_ProjectManager": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Windows": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_IfcElements": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_IfcQuantities": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_IfcProperties": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Classification": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Layers": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Material": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Arch_Schedule": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_Preflight": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Draft_AnnotationStyleEditor": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_IfcManageTools": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "BIM_ReportTools": {
+                            "size": "medium",
+                            "text": ""
+                        }
+                    },
+                    "order": [
+                        "BIM_Setup",
+                        "BIM_ProjectManager",
+                        "BIM_Windows",
+                        "BIM_Layers",
+                        "BIM_Material",
+                        "BIM_Preflight",
+                        "BIM_IfcManageTools",
+                        "BIM_ReportTools",
+                        "Draft_AnnotationStyleEditor"
+                    ],
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "Individual Views": {
+                    "order": [
+                        "Isometric",
+                        "Front",
+                        "Top",
+                        "Right",
+                        "Rear",
+                        "Bottom",
+                        "Left"
+                    ],
+                    "commands": {
+                        "Std_ViewIsometric": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-axonometric"
+                        },
+                        "Std_ViewFront": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-front"
+                        },
+                        "Std_ViewTop": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-top"
+                        },
+                        "Std_ViewRight": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-right"
+                        },
+                        "Std_ViewRear": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-rear"
+                        },
+                        "Std_ViewBottom": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-bottom"
+                        },
+                        "Std_ViewLeft": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "view-left"
+                        }
+                    },
+                    "IsGlobal": false
+                },
+                "Structure": {
+                    "order": [
+                        "Part_Datums",
+                        "Std_Part",
+                        "Std_Group",
+                        "Std_LinkActions",
+                        "Std_VarSet"
+                    ],
+                    "commands": {
+                        "Std_Part": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "Geofeaturegroup"
+                        },
+                        "Std_Group": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "folder"
+                        },
+                        "Std_LinkActions": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": ""
+                        },
+                        "Std_VarSet": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": "VarSet"
+                        },
+                        "Part_Datums": {
+                            "size": "medium",
+                            "text": ""
+                        }
+                    },
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "Tools_newPanel": {
+                    "commands": {
+                        "Std_Measure": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_UnitsCalculator": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_Properties": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_BoxElementSelection": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_BoxSelection": {
+                            "size": "medium",
+                            "text": ""
+                        },
+                        "Std_WhatsThis": {
+                            "size": "medium",
+                            "text": ""
+                        }
+                    },
+                    "order": [
+                        "Std_Measure",
+                        "Std_UnitsCalculator",
+                        "Std_Properties",
+                        "Std_BoxElementSelection",
+                        "Std_BoxSelection",
+                        "Std_WhatsThis"
+                    ],
+                    "Enabled": true,
+                    "IsGlobal": true
+                },
+                "Object Tools_custom": {
+                    "commands": {
+                        "Draft_Move": {
+                            "size": "large",
+                            "text": "",
+                            "icon": ""
+                        },
+                        "Draft_Rotate": {
+                            "size": "large",
+                            "text": "",
+                            "icon": ""
+                        },
+                        "Draft_Scale": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": ""
+                        },
+                        "Draft_Mirror": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": ""
+                        },
+                        "BIM_CloneTools": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": ""
+                        },
+                        "BIM_Copy": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": ""
+                        },
+                        "BIM_SimpleCopy": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": ""
+                        },
+                        "BIM_Compound": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": ""
+                        },
+                        "Draft_Upgrade": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": ""
+                        },
+                        "Draft_Downgrade": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": ""
+                        },
+                        "Arch_Add": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": ""
+                        },
+                        "Arch_Remove": {
+                            "size": "medium",
+                            "text": "",
+                            "icon": ""
+                        }
+                    },
+                    "order": [
+                        "Draft_Move",
+                        "Draft_Rotate",
+                        "Draft_Scale",
+                        "Draft_Mirror",
+                        "BIM_Copy",
+                        "4_separator_BIMWorkbench",
+                        "BIM_CloneTools",
+                        "BIM_SimpleCopy",
+                        "BIM_Compound",
+                        "Arch_Add",
+                        "Arch_Remove",
+                        "11_separator_BIMWorkbench",
+                        "Draft_Upgrade",
+                        "Draft_Downgrade"
+                    ],
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "order": [
+                    "Structure",
+                    "Drafting Tools",
+                    "Draft Snap",
+                    "3D/BIM Tools",
+                    "Annotation Tools",
+                    "Object Tools_custom",
+                    "2D Tools",
+                    "3D Tools",
+                    "Manage Tools",
+                    "Tools_newPanel",
+                    "General Tools",
+                    "Object Tools"
+                ]
+            },
+            "Enabled": true
+        }
+    },
+    "dropdownButtons": {
+        "Draft Snap_ddb": [
+            [
+                "Draft_Snap_Angle",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Center",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Dimensions",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Endpoint",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Extension",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Grid",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Intersection",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Lock",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Midpoint",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Near",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Ortho",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Parallel",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Perpendicular",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_Special",
+                "DraftWorkbench"
+            ],
+            [
+                "Draft_Snap_WorkingPlane",
+                "DraftWorkbench"
+            ]
+        ],
+        "BIM Container_ddb": [
+            [
+                "Arch_Building",
+                "BIMWorkbench"
+            ],
+            [
+                "Arch_Level",
+                "BIMWorkbench"
+            ],
+            [
+                "Arch_Site",
+                "BIMWorkbench"
+            ],
+            [
+                "BIM_Slab",
+                "BIMWorkbench"
+            ],
+            [
+                "Arch_Space",
+                "BIMWorkbench"
+            ]
+        ],
+        "BIM Wall_ddb": [
+            [
+                "Arch_Wall",
+                "BIMWorkbench"
+            ],
+            [
+                "Arch_CurtainWall",
+                "BIMWorkbench"
+            ],
+            [
+                "BIM_Beam",
+                "BIMWorkbench"
+            ],
+            [
+                "BIM_Column",
+                "BIMWorkbench"
+            ],
+            [
+                "Arch_Frame",
+                "BIMWorkbench"
+            ],
+            [
+                "Arch_Roof",
+                "BIMWorkbench"
+            ],
+            [
+                "Arch_Rebar",
+                "BIMWorkbench"
+            ]
+        ],
+        "BIM Pipe_ddb": [
+            [
+                "Arch_Pipe",
+                "BIMWorkbench"
+            ],
+            [
+                "Arch_PipeConnector",
+                "BIMWorkbench"
+            ]
+        ],
+        "Working Planes_ddb": [
+            [
+                "BIM_SetWPFront",
+                "BIMWorkbench"
+            ],
+            [
+                "BIM_SetWPSide",
+                "BIMWorkbench"
+            ],
+            [
+                "BIM_SetWPTop",
+                "BIMWorkbench"
+            ],
+            [
+                "Draft_SelectPlane",
+                "DraftWorkbench"
+            ]
+        ]
+    },
+    "customToolbars": {
+        "BIMWorkbench": {
+            "Object Tools_custom": {
+                "commands": {
+                    "Draft_Move": "General Tools",
+                    "Draft_Rotate": "General Tools",
+                    "Draft_Scale": "General Tools",
+                    "Draft_Mirror": "General Tools",
+                    "BIM_CloneTools": "General Tools",
+                    "BIM_Copy": "General Tools",
+                    "BIM_SimpleCopy": "General Tools",
+                    "BIM_Compound": "General Tools",
+                    "Draft_Upgrade": "Object Tools",
+                    "Draft_Downgrade": "Object Tools",
+                    "Arch_Add": "Object Tools",
+                    "Arch_Remove": "Object Tools"
+                }
+            }
+        }
+    }
+}

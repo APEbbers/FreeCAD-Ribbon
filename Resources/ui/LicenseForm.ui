@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>about FreeCAD Ribbon</string>
+   <string>about RibbonUI</string>
   </property>
   <layout class="QGridLayout" name="gridLayout_5">
    <item row="5" column="0">
@@ -107,14 +107,6 @@
          <bool>true</bool>
         </property>
         <widget class="QWidget" name="scrollAreaWidgetContents_2">
-         <property name="geometry">
-          <rect>
-           <x>0</x>
-           <y>0</y>
-           <width>533</width>
-           <height>114</height>
-          </rect>
-         </property>
          <layout class="QGridLayout" name="gridLayout_7">
           <item row="0" column="0">
            <widget class="QLabel" name="ContributersText">
@@ -138,7 +130,7 @@ Contributers:
 - </string>
             </property>
             <property name="alignment">
-             <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+             <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -191,7 +183,7 @@ Contributers:
         </font>
        </property>
        <property name="text">
-        <string>FreeCAD Ribbon</string>
+        <string>RibbonUI</string>
        </property>
       </widget>
      </item>
@@ -214,14 +206,6 @@ Contributers:
          <bool>true</bool>
         </property>
         <widget class="QWidget" name="scrollAreaWidgetContents">
-         <property name="geometry">
-          <rect>
-           <x>0</x>
-           <y>0</y>
-           <width>533</width>
-           <height>9858</height>
-          </rect>
-         </property>
          <layout class="QGridLayout" name="gridLayout_3">
           <item row="0" column="0">
            <widget class="QLabel" name="LicenseText">

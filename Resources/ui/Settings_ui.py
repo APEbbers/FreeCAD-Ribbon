@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'SettingsXBjWnK.ui'
+## Form generated from reading UI file 'SettingsxQcJxS.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.11.1
+## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -26,7 +26,7 @@ class Ui_Settings(object):
         if not Settings.objectName():
             Settings.setObjectName(u"Settings")
         Settings.setWindowModality(Qt.WindowModality.WindowModal)
-        Settings.resize(736, 847)
+        Settings.resize(773, 655)
         sizePolicy = QSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
@@ -111,6 +111,7 @@ class Ui_Settings(object):
         sizePolicy1.setVerticalStretch(0)
         sizePolicy1.setHeightForWidth(self.tabWidget.sizePolicy().hasHeightForWidth())
         self.tabWidget.setSizePolicy(sizePolicy1)
+        self.tabWidget.setMinimumSize(QSize(0, 0))
         self.tabWidget.setAutoFillBackground(False)
         self.tabWidget.setStyleSheet(u"")
         self.tabWidget.setElideMode(Qt.TextElideMode.ElideRight)
@@ -126,7 +127,6 @@ class Ui_Settings(object):
         self.scrollArea_4.setWidgetResizable(True)
         self.scrollAreaWidgetContents_4 = QWidget()
         self.scrollAreaWidgetContents_4.setObjectName(u"scrollAreaWidgetContents_4")
-        self.scrollAreaWidgetContents_4.setGeometry(QRect(0, 0, 681, 1278))
         self.gridLayout_44 = QGridLayout(self.scrollAreaWidgetContents_4)
         self.gridLayout_44.setObjectName(u"gridLayout_44")
         self.groupBox = QGroupBox(self.scrollAreaWidgetContents_4)
@@ -152,14 +152,11 @@ class Ui_Settings(object):
         self.gridLayout_25.setObjectName(u"gridLayout_25")
         self.gridLayout_24 = QGridLayout()
         self.gridLayout_24.setObjectName(u"gridLayout_24")
-        self.ToolbarPositions = QComboBox(self.groupBox_10)
-        self.ToolbarPositions.addItem("")
-        self.ToolbarPositions.addItem("")
-        self.ToolbarPositions.setObjectName(u"ToolbarPositions")
-        self.ToolbarPositions.setMinimumSize(QSize(180, 0))
-        self.ToolbarPositions.setFont(font)
+        self.label_24 = QLabel(self.groupBox_10)
+        self.label_24.setObjectName(u"label_24")
+        self.label_24.setFont(font)
 
-        self.gridLayout_24.addWidget(self.ToolbarPositions, 1, 1, 1, 1)
+        self.gridLayout_24.addWidget(self.label_24, 0, 0, 1, 1)
 
         self.HideTitleBarFC = QCheckBox(self.groupBox_10)
         self.HideTitleBarFC.setObjectName(u"HideTitleBarFC")
@@ -168,21 +165,14 @@ class Ui_Settings(object):
 
         self.gridLayout_24.addWidget(self.HideTitleBarFC, 2, 0, 1, 2)
 
-        self.TabbarStyle = QComboBox(self.groupBox_10)
-        self.TabbarStyle.addItem("")
-        self.TabbarStyle.addItem("")
-        self.TabbarStyle.addItem("")
-        self.TabbarStyle.setObjectName(u"TabbarStyle")
-        self.TabbarStyle.setMinimumSize(QSize(180, 0))
-        self.TabbarStyle.setFont(font)
+        self.ToolbarPositions = QComboBox(self.groupBox_10)
+        self.ToolbarPositions.addItem("")
+        self.ToolbarPositions.addItem("")
+        self.ToolbarPositions.setObjectName(u"ToolbarPositions")
+        self.ToolbarPositions.setMinimumSize(QSize(180, 0))
+        self.ToolbarPositions.setFont(font)
 
-        self.gridLayout_24.addWidget(self.TabbarStyle, 0, 1, 1, 1)
-
-        self.label_24 = QLabel(self.groupBox_10)
-        self.label_24.setObjectName(u"label_24")
-        self.label_24.setFont(font)
-
-        self.gridLayout_24.addWidget(self.label_24, 0, 0, 1, 1)
+        self.gridLayout_24.addWidget(self.ToolbarPositions, 1, 1, 1, 1)
 
         self.label_36 = QLabel(self.groupBox_10)
         self.label_36.setObjectName(u"label_36")
@@ -197,7 +187,22 @@ class Ui_Settings(object):
         self.label_8.setOpenExternalLinks(True)
         self.label_8.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
 
-        self.gridLayout_24.addWidget(self.label_8, 3, 0, 1, 2)
+        self.gridLayout_24.addWidget(self.label_8, 4, 0, 1, 2)
+
+        self.TabbarStyle = QComboBox(self.groupBox_10)
+        self.TabbarStyle.addItem("")
+        self.TabbarStyle.addItem("")
+        self.TabbarStyle.addItem("")
+        self.TabbarStyle.setObjectName(u"TabbarStyle")
+        self.TabbarStyle.setMinimumSize(QSize(180, 0))
+        self.TabbarStyle.setFont(font)
+
+        self.gridLayout_24.addWidget(self.TabbarStyle, 0, 1, 1, 1)
+
+        self.HidePanelTitles = QCheckBox(self.groupBox_10)
+        self.HidePanelTitles.setObjectName(u"HidePanelTitles")
+
+        self.gridLayout_24.addWidget(self.HidePanelTitles, 3, 0, 1, 1)
 
 
         self.gridLayout_25.addLayout(self.gridLayout_24, 0, 0, 1, 1)
@@ -455,20 +460,22 @@ class Ui_Settings(object):
         self.groupBox_14 = QGroupBox(self.groupBox)
         self.groupBox_14.setObjectName(u"groupBox_14")
         self.groupBox_14.setFont(font)
-        self.gridLayout_39 = QGridLayout(self.groupBox_14)
-        self.gridLayout_39.setObjectName(u"gridLayout_39")
-        self.gridLayout_38 = QGridLayout()
-        self.gridLayout_38.setObjectName(u"gridLayout_38")
-        self.label_32 = QLabel(self.groupBox_14)
-        self.label_32.setObjectName(u"label_32")
-        self.label_32.setMinimumSize(QSize(191, 0))
+        self.gridLayout_33 = QGridLayout(self.groupBox_14)
+        self.gridLayout_33.setObjectName(u"gridLayout_33")
+        self.TextSize_Panels = QSpinBox(self.groupBox_14)
+        self.TextSize_Panels.setObjectName(u"TextSize_Panels")
+        self.TextSize_Panels.setFont(font)
+        self.TextSize_Panels.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.TextSize_Panels.setMinimum(8)
+        self.TextSize_Panels.setMaximum(24)
+        self.TextSize_Panels.setValue(11)
 
-        self.gridLayout_38.addWidget(self.label_32, 0, 0, 1, 1)
+        self.gridLayout_33.addWidget(self.TextSize_Panels, 4, 1, 1, 1)
 
-        self.label_34 = QLabel(self.groupBox_14)
-        self.label_34.setObjectName(u"label_34")
+        self.label_33 = QLabel(self.groupBox_14)
+        self.label_33.setObjectName(u"label_33")
 
-        self.gridLayout_38.addWidget(self.label_34, 2, 0, 1, 1)
+        self.gridLayout_33.addWidget(self.label_33, 1, 0, 1, 1)
 
         self.TextSize_Menus = QSpinBox(self.groupBox_14)
         self.TextSize_Menus.setObjectName(u"TextSize_Menus")
@@ -488,17 +495,21 @@ class Ui_Settings(object):
         self.TextSize_Menus.setValue(11)
         self.TextSize_Menus.setDisplayIntegerBase(10)
 
-        self.gridLayout_38.addWidget(self.TextSize_Menus, 0, 1, 1, 1)
+        self.gridLayout_33.addWidget(self.TextSize_Menus, 0, 1, 1, 1)
 
-        self.label_35 = QLabel(self.groupBox_14)
-        self.label_35.setObjectName(u"label_35")
+        self.TextSize_Tabs = QSpinBox(self.groupBox_14)
+        self.TextSize_Tabs.setObjectName(u"TextSize_Tabs")
+        self.TextSize_Tabs.setFont(font)
+        self.TextSize_Tabs.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.TextSize_Tabs.setMinimum(8)
+        self.TextSize_Tabs.setMaximum(24)
+        self.TextSize_Tabs.setValue(14)
 
-        self.gridLayout_38.addWidget(self.label_35, 3, 0, 1, 1)
+        self.gridLayout_33.addWidget(self.TextSize_Tabs, 3, 1, 1, 1)
 
-        self.label_33 = QLabel(self.groupBox_14)
-        self.label_33.setObjectName(u"label_33")
+        self.horizontalSpacer_12 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.gridLayout_38.addWidget(self.label_33, 1, 0, 1, 1)
+        self.gridLayout_33.addItem(self.horizontalSpacer_12, 1, 4, 1, 1)
 
         self.TextSize_Buttons = QSpinBox(self.groupBox_14)
         self.TextSize_Buttons.setObjectName(u"TextSize_Buttons")
@@ -509,34 +520,38 @@ class Ui_Settings(object):
         self.TextSize_Buttons.setMaximum(24)
         self.TextSize_Buttons.setValue(11)
 
-        self.gridLayout_38.addWidget(self.TextSize_Buttons, 1, 1, 1, 1)
+        self.gridLayout_33.addWidget(self.TextSize_Buttons, 1, 1, 2, 1)
 
-        self.TextSize_Tabs = QSpinBox(self.groupBox_14)
-        self.TextSize_Tabs.setObjectName(u"TextSize_Tabs")
-        self.TextSize_Tabs.setFont(font)
-        self.TextSize_Tabs.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.TextSize_Tabs.setMinimum(8)
-        self.TextSize_Tabs.setMaximum(24)
-        self.TextSize_Tabs.setValue(14)
+        self.label_32 = QLabel(self.groupBox_14)
+        self.label_32.setObjectName(u"label_32")
+        self.label_32.setMinimumSize(QSize(191, 0))
 
-        self.gridLayout_38.addWidget(self.TextSize_Tabs, 2, 1, 1, 1)
+        self.gridLayout_33.addWidget(self.label_32, 0, 0, 1, 1)
 
-        self.TextSize_Panels = QSpinBox(self.groupBox_14)
-        self.TextSize_Panels.setObjectName(u"TextSize_Panels")
-        self.TextSize_Panels.setFont(font)
-        self.TextSize_Panels.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.TextSize_Panels.setMinimum(8)
-        self.TextSize_Panels.setMaximum(24)
-        self.TextSize_Panels.setValue(11)
+        self.label_35 = QLabel(self.groupBox_14)
+        self.label_35.setObjectName(u"label_35")
 
-        self.gridLayout_38.addWidget(self.TextSize_Panels, 3, 1, 1, 1)
+        self.gridLayout_33.addWidget(self.label_35, 4, 0, 1, 1)
 
+        self.label_34 = QLabel(self.groupBox_14)
+        self.label_34.setObjectName(u"label_34")
 
-        self.gridLayout_39.addLayout(self.gridLayout_38, 0, 0, 1, 1)
+        self.gridLayout_33.addWidget(self.label_34, 3, 0, 1, 1)
 
-        self.horizontalSpacer_12 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.label_49 = QLabel(self.groupBox_14)
+        self.label_49.setObjectName(u"label_49")
+        font2 = QFont()
+        font2.setPointSize(8)
+        font2.setBold(False)
+        font2.setItalic(True)
+        self.label_49.setFont(font2)
+        self.label_49.setWordWrap(True)
 
-        self.gridLayout_39.addItem(self.horizontalSpacer_12, 0, 1, 1, 1)
+        self.gridLayout_33.addWidget(self.label_49, 3, 2, 1, 1)
+
+        self.horizontalSpacer_17 = QSpacerItem(140, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout_33.addItem(self.horizontalSpacer_17, 0, 2, 1, 1)
 
 
         self.gridLayout_3.addWidget(self.groupBox_14, 4, 0, 1, 1)
@@ -620,7 +635,7 @@ class Ui_Settings(object):
         self.label_7.setFrameShape(QFrame.Shape.Box)
         self.label_7.setText(u"...\\")
         self.label_7.setScaledContents(True)
-        self.label_7.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
+        self.label_7.setAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayout_12.addWidget(self.label_7, 0, 0, 1, 1)
 
@@ -675,7 +690,7 @@ class Ui_Settings(object):
         self.label_4.setFrameShape(QFrame.Shape.Box)
         self.label_4.setText(u"...\\")
         self.label_4.setScaledContents(True)
-        self.label_4.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
+        self.label_4.setAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
 
         self.gridLayout_13.addWidget(self.label_4, 0, 0, 1, 1)
 
@@ -712,7 +727,6 @@ class Ui_Settings(object):
         self.scrollArea_3.setWidgetResizable(True)
         self.scrollAreaWidgetContents_3 = QWidget()
         self.scrollAreaWidgetContents_3.setObjectName(u"scrollAreaWidgetContents_3")
-        self.scrollAreaWidgetContents_3.setGeometry(QRect(0, 0, 681, 646))
         self.gridLayout_43 = QGridLayout(self.scrollAreaWidgetContents_3)
         self.gridLayout_43.setObjectName(u"gridLayout_43")
         self.groupBox_6 = QGroupBox(self.scrollAreaWidgetContents_3)
@@ -847,9 +861,9 @@ class Ui_Settings(object):
 
         self.label_41 = QLabel(self.groupBox_7)
         self.label_41.setObjectName(u"label_41")
-        font2 = QFont()
-        font2.setItalic(True)
-        self.label_41.setFont(font2)
+        font3 = QFont()
+        font3.setItalic(True)
+        self.label_41.setFont(font3)
 
         self.gridLayout_18.addWidget(self.label_41, 1, 0, 1, 2)
 
@@ -875,7 +889,6 @@ class Ui_Settings(object):
         self.scrollArea.setWidgetResizable(True)
         self.scrollAreaWidgetContents = QWidget()
         self.scrollAreaWidgetContents.setObjectName(u"scrollAreaWidgetContents")
-        self.scrollAreaWidgetContents.setGeometry(QRect(0, 0, 681, 844))
         self.gridLayout_36 = QGridLayout(self.scrollAreaWidgetContents)
         self.gridLayout_36.setObjectName(u"gridLayout_36")
         self.groupBox_8 = QGroupBox(self.scrollAreaWidgetContents)
@@ -887,19 +900,9 @@ class Ui_Settings(object):
         self.groupBox_8.setSizePolicy(sizePolicy10)
         self.gridLayout_21 = QGridLayout(self.groupBox_8)
         self.gridLayout_21.setObjectName(u"gridLayout_21")
-        self.CustomColors = QCheckBox(self.groupBox_8)
-        self.CustomColors.setObjectName(u"CustomColors")
-
-        self.gridLayout_21.addWidget(self.CustomColors, 0, 0, 1, 1)
-
-        self.BorderTransparant = QCheckBox(self.groupBox_8)
-        self.BorderTransparant.setObjectName(u"BorderTransparant")
-
-        self.gridLayout_21.addWidget(self.BorderTransparant, 1, 0, 1, 1)
-
         self.ColorS = QFrame(self.groupBox_8)
         self.ColorS.setObjectName(u"ColorS")
-        self.ColorS.setEnabled(False)
+        self.ColorS.setEnabled(True)
         sizePolicy3.setHeightForWidth(self.ColorS.sizePolicy().hasHeightForWidth())
         self.ColorS.setSizePolicy(sizePolicy3)
         self.gridLayout_35 = QGridLayout(self.ColorS)
@@ -908,97 +911,156 @@ class Ui_Settings(object):
         self.gridLayout_20.setObjectName(u"gridLayout_20")
         self.label_47 = QLabel(self.ColorS)
         self.label_47.setObjectName(u"label_47")
-        self.label_47.setMinimumSize(QSize(0, 50))
+        self.label_47.setEnabled(False)
+        self.label_47.setMinimumSize(QSize(0, 0))
 
-        self.gridLayout_20.addWidget(self.label_47, 4, 0, 1, 1)
-
-        self.Color_Background_Hover = Gui.ColorButton(self.ColorS)
-        self.Color_Background_Hover.setObjectName(u"Color_Background_Hover")
-        sizePolicy4.setHeightForWidth(self.Color_Background_Hover.sizePolicy().hasHeightForWidth())
-        self.Color_Background_Hover.setSizePolicy(sizePolicy4)
-        self.Color_Background_Hover.setMinimumSize(QSize(20, 40))
-        self.Color_Background_Hover.setText(u"")
-        self.Color_Background_Hover.setAllowTransparency(True)
-
-        self.gridLayout_20.addWidget(self.Color_Background_Hover, 1, 1, 1, 1)
-
-        self.Color_Borders = Gui.ColorButton(self.ColorS)
-        self.Color_Borders.setObjectName(u"Color_Borders")
-        sizePolicy4.setHeightForWidth(self.Color_Borders.sizePolicy().hasHeightForWidth())
-        self.Color_Borders.setSizePolicy(sizePolicy4)
-        self.Color_Borders.setMinimumSize(QSize(20, 40))
-        self.Color_Borders.setText(u"")
-        self.Color_Borders.setAllowTransparency(True)
-
-        self.gridLayout_20.addWidget(self.Color_Borders, 0, 1, 1, 1)
-
-        self.label_46 = QLabel(self.ColorS)
-        self.label_46.setObjectName(u"label_46")
-        self.label_46.setMinimumSize(QSize(0, 50))
-
-        self.gridLayout_20.addWidget(self.label_46, 3, 0, 1, 1)
-
-        self.Color_Background_App = Gui.ColorButton(self.ColorS)
-        self.Color_Background_App.setObjectName(u"Color_Background_App")
-        sizePolicy4.setHeightForWidth(self.Color_Background_App.sizePolicy().hasHeightForWidth())
-        self.Color_Background_App.setSizePolicy(sizePolicy4)
-        self.Color_Background_App.setMinimumSize(QSize(20, 40))
-        self.Color_Background_App.setText(u"")
-        self.Color_Background_App.setAllowTransparency(True)
-
-        self.gridLayout_20.addWidget(self.Color_Background_App, 2, 1, 1, 1)
-
-        self.label_31 = QLabel(self.ColorS)
-        self.label_31.setObjectName(u"label_31")
-
-        self.gridLayout_20.addWidget(self.label_31, 5, 0, 1, 1)
-
-        self.Color_Font = Gui.ColorButton(self.ColorS)
-        self.Color_Font.setObjectName(u"Color_Font")
-
-        self.gridLayout_20.addWidget(self.Color_Font, 5, 1, 1, 1)
-
-        self.label_30 = QLabel(self.ColorS)
-        self.label_30.setObjectName(u"label_30")
-        self.label_30.setMinimumSize(QSize(200, 50))
-        self.label_30.setMaximumSize(QSize(200, 16777215))
-        self.label_30.setWordWrap(True)
-
-        self.gridLayout_20.addWidget(self.label_30, 1, 0, 1, 1)
+        self.gridLayout_20.addWidget(self.label_47, 5, 1, 1, 1)
 
         self.label_9 = QLabel(self.ColorS)
         self.label_9.setObjectName(u"label_9")
-        self.label_9.setMinimumSize(QSize(200, 0))
-        self.label_9.setMaximumSize(QSize(200, 16777215))
+        self.label_9.setEnabled(False)
+        self.label_9.setMinimumSize(QSize(0, 0))
+        self.label_9.setMaximumSize(QSize(250, 16777215))
         self.label_9.setWordWrap(True)
 
-        self.gridLayout_20.addWidget(self.label_9, 2, 0, 1, 1)
+        self.gridLayout_20.addWidget(self.label_9, 3, 1, 1, 1)
+
+        self.label_30 = QLabel(self.ColorS)
+        self.label_30.setObjectName(u"label_30")
+        self.label_30.setEnabled(False)
+        self.label_30.setMinimumSize(QSize(250, 0))
+        self.label_30.setMaximumSize(QSize(250, 16777215))
+        self.label_30.setWordWrap(True)
+
+        self.gridLayout_20.addWidget(self.label_30, 2, 1, 1, 1)
+
+        self.Color_Font = Gui.ColorButton(self.ColorS)
+        self.Color_Font.setObjectName(u"Color_Font")
+        self.Color_Font.setEnabled(False)
+
+        self.gridLayout_20.addWidget(self.Color_Font, 6, 2, 1, 1)
+
+        self.EnableBackGroundColor_TitleBar = QCheckBox(self.ColorS)
+        self.EnableBackGroundColor_TitleBar.setObjectName(u"EnableBackGroundColor_TitleBar")
+
+        self.gridLayout_20.addWidget(self.EnableBackGroundColor_TitleBar, 5, 0, 1, 1)
+
+        self.EnableBackGroundColor_Hover = QCheckBox(self.ColorS)
+        self.EnableBackGroundColor_Hover.setObjectName(u"EnableBackGroundColor_Hover")
+
+        self.gridLayout_20.addWidget(self.EnableBackGroundColor_Hover, 2, 0, 1, 1)
+
+        self.Color_Background_Hover = Gui.ColorButton(self.ColorS)
+        self.Color_Background_Hover.setObjectName(u"Color_Background_Hover")
+        self.Color_Background_Hover.setEnabled(False)
+        sizePolicy4.setHeightForWidth(self.Color_Background_Hover.sizePolicy().hasHeightForWidth())
+        self.Color_Background_Hover.setSizePolicy(sizePolicy4)
+        self.Color_Background_Hover.setMinimumSize(QSize(0, 0))
+        self.Color_Background_Hover.setText(u"")
+        self.Color_Background_Hover.setAllowTransparency(True)
+
+        self.gridLayout_20.addWidget(self.Color_Background_Hover, 2, 2, 1, 1)
+
+        self.Color_Borders = Gui.ColorButton(self.ColorS)
+        self.Color_Borders.setObjectName(u"Color_Borders")
+        self.Color_Borders.setEnabled(False)
+        sizePolicy4.setHeightForWidth(self.Color_Borders.sizePolicy().hasHeightForWidth())
+        self.Color_Borders.setSizePolicy(sizePolicy4)
+        self.Color_Borders.setMinimumSize(QSize(0, 0))
+        self.Color_Borders.setText(u"")
+        self.Color_Borders.setAllowTransparency(True)
+
+        self.gridLayout_20.addWidget(self.Color_Borders, 0, 2, 1, 1)
+
+        self.EnableBorderColor = QCheckBox(self.ColorS)
+        self.EnableBorderColor.setObjectName(u"EnableBorderColor")
+
+        self.gridLayout_20.addWidget(self.EnableBorderColor, 0, 0, 1, 1)
+
+        self.label_31 = QLabel(self.ColorS)
+        self.label_31.setObjectName(u"label_31")
+        self.label_31.setEnabled(False)
+
+        self.gridLayout_20.addWidget(self.label_31, 6, 1, 1, 1)
+
+        self.Color_Background_App = Gui.ColorButton(self.ColorS)
+        self.Color_Background_App.setObjectName(u"Color_Background_App")
+        self.Color_Background_App.setEnabled(False)
+        sizePolicy4.setHeightForWidth(self.Color_Background_App.sizePolicy().hasHeightForWidth())
+        self.Color_Background_App.setSizePolicy(sizePolicy4)
+        self.Color_Background_App.setMinimumSize(QSize(0, 0))
+        self.Color_Background_App.setText(u"")
+        self.Color_Background_App.setAllowTransparency(True)
+
+        self.gridLayout_20.addWidget(self.Color_Background_App, 3, 2, 1, 1)
 
         self.Color_Background_TitleBar = Gui.ColorButton(self.ColorS)
         self.Color_Background_TitleBar.setObjectName(u"Color_Background_TitleBar")
+        self.Color_Background_TitleBar.setEnabled(False)
         sizePolicy4.setHeightForWidth(self.Color_Background_TitleBar.sizePolicy().hasHeightForWidth())
         self.Color_Background_TitleBar.setSizePolicy(sizePolicy4)
-        self.Color_Background_TitleBar.setMinimumSize(QSize(20, 40))
+        self.Color_Background_TitleBar.setMinimumSize(QSize(0, 0))
         self.Color_Background_TitleBar.setAllowTransparency(True)
 
-        self.gridLayout_20.addWidget(self.Color_Background_TitleBar, 4, 1, 1, 1)
+        self.gridLayout_20.addWidget(self.Color_Background_TitleBar, 5, 2, 1, 1)
 
-        self.label_6 = QLabel(self.ColorS)
-        self.label_6.setObjectName(u"label_6")
-        self.label_6.setMinimumSize(QSize(200, 50))
-        self.label_6.setMaximumSize(QSize(300, 16777215))
-        self.label_6.setWordWrap(True)
+        self.label_46 = QLabel(self.ColorS)
+        self.label_46.setObjectName(u"label_46")
+        self.label_46.setEnabled(False)
+        self.label_46.setMinimumSize(QSize(0, 0))
 
-        self.gridLayout_20.addWidget(self.label_6, 0, 0, 1, 1)
+        self.gridLayout_20.addWidget(self.label_46, 4, 1, 1, 1)
+
+        self.EnableTextColor = QCheckBox(self.ColorS)
+        self.EnableTextColor.setObjectName(u"EnableTextColor")
+
+        self.gridLayout_20.addWidget(self.EnableTextColor, 6, 0, 1, 1)
 
         self.Color_Background_Tabs = Gui.ColorButton(self.ColorS)
         self.Color_Background_Tabs.setObjectName(u"Color_Background_Tabs")
+        self.Color_Background_Tabs.setEnabled(False)
         sizePolicy4.setHeightForWidth(self.Color_Background_Tabs.sizePolicy().hasHeightForWidth())
         self.Color_Background_Tabs.setSizePolicy(sizePolicy4)
-        self.Color_Background_Tabs.setMinimumSize(QSize(20, 40))
+        self.Color_Background_Tabs.setMinimumSize(QSize(0, 0))
         self.Color_Background_Tabs.setAllowTransparency(True)
 
-        self.gridLayout_20.addWidget(self.Color_Background_Tabs, 3, 1, 1, 1)
+        self.gridLayout_20.addWidget(self.Color_Background_Tabs, 4, 2, 1, 1)
+
+        self.EnableBackGroundColor_App = QCheckBox(self.ColorS)
+        self.EnableBackGroundColor_App.setObjectName(u"EnableBackGroundColor_App")
+
+        self.gridLayout_20.addWidget(self.EnableBackGroundColor_App, 3, 0, 1, 1)
+
+        self.EnableBackGroundColor_Tab = QCheckBox(self.ColorS)
+        self.EnableBackGroundColor_Tab.setObjectName(u"EnableBackGroundColor_Tab")
+
+        self.gridLayout_20.addWidget(self.EnableBackGroundColor_Tab, 4, 0, 1, 1)
+
+        self.label_6 = QLabel(self.ColorS)
+        self.label_6.setObjectName(u"label_6")
+        self.label_6.setEnabled(False)
+        self.label_6.setMinimumSize(QSize(0, 0))
+        self.label_6.setMaximumSize(QSize(300, 16777215))
+        self.label_6.setWordWrap(True)
+
+        self.gridLayout_20.addWidget(self.label_6, 0, 1, 1, 1)
+
+        self.EnableBackGroundColor = QCheckBox(self.ColorS)
+        self.EnableBackGroundColor.setObjectName(u"EnableBackGroundColor")
+
+        self.gridLayout_20.addWidget(self.EnableBackGroundColor, 1, 0, 1, 1)
+
+        self.label_48 = QLabel(self.ColorS)
+        self.label_48.setObjectName(u"label_48")
+        self.label_48.setEnabled(False)
+
+        self.gridLayout_20.addWidget(self.label_48, 1, 1, 1, 1)
+
+        self.Color_Background = Gui.ColorButton(self.ColorS)
+        self.Color_Background.setObjectName(u"Color_Background")
+        self.Color_Background.setEnabled(False)
+
+        self.gridLayout_20.addWidget(self.Color_Background, 1, 2, 1, 1)
 
 
         self.gridLayout_35.addLayout(self.gridLayout_20, 0, 0, 1, 1)
@@ -1010,120 +1072,38 @@ class Ui_Settings(object):
 
         self.gridLayout_21.addWidget(self.ColorS, 2, 0, 1, 1)
 
+        self.HideMenuIcon = QCheckBox(self.groupBox_8)
+        self.HideMenuIcon.setObjectName(u"HideMenuIcon")
+
+        self.gridLayout_21.addWidget(self.HideMenuIcon, 0, 0, 1, 1)
+
+        self.BorderTransparant = QCheckBox(self.groupBox_8)
+        self.BorderTransparant.setObjectName(u"BorderTransparant")
+
+        self.gridLayout_21.addWidget(self.BorderTransparant, 1, 0, 1, 1)
+
 
         self.gridLayout_36.addWidget(self.groupBox_8, 0, 0, 1, 1)
+
+        self.verticalSpacer_2 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.gridLayout_36.addItem(self.verticalSpacer_2, 2, 0, 1, 1)
 
         self.groupBox_9 = QGroupBox(self.scrollAreaWidgetContents)
         self.groupBox_9.setObjectName(u"groupBox_9")
         self.gridLayout_23 = QGridLayout(self.groupBox_9)
         self.gridLayout_23.setObjectName(u"gridLayout_23")
-        self.IconS = QGroupBox(self.groupBox_9)
-        self.IconS.setObjectName(u"IconS")
-        self.IconS.setEnabled(False)
-        self.gridLayout_33 = QGridLayout(self.IconS)
-        self.gridLayout_33.setObjectName(u"gridLayout_33")
         self.gridLayout_22 = QGridLayout()
         self.gridLayout_22.setObjectName(u"gridLayout_22")
-        self.label_16 = QLabel(self.IconS)
-        self.label_16.setObjectName(u"label_16")
-
-        self.gridLayout_22.addWidget(self.label_16, 0, 0, 1, 1)
-
-        self.Tab_Scroll_Left = QPushButton(self.IconS)
-        self.Tab_Scroll_Left.setObjectName(u"Tab_Scroll_Left")
-        sizePolicy4.setHeightForWidth(self.Tab_Scroll_Left.sizePolicy().hasHeightForWidth())
-        self.Tab_Scroll_Left.setSizePolicy(sizePolicy4)
-        self.Tab_Scroll_Left.setMinimumSize(QSize(10, 20))
-        self.Tab_Scroll_Left.setMaximumSize(QSize(20, 20))
-        self.Tab_Scroll_Left.setBaseSize(QSize(10, 40))
-        self.Tab_Scroll_Left.setText(u"")
-
-        self.gridLayout_22.addWidget(self.Tab_Scroll_Left, 0, 1, 1, 1)
-
-        self.label_17 = QLabel(self.IconS)
-        self.label_17.setObjectName(u"label_17")
-
-        self.gridLayout_22.addWidget(self.label_17, 1, 0, 1, 1)
-
-        self.Tab_Scroll_Right = QPushButton(self.IconS)
-        self.Tab_Scroll_Right.setObjectName(u"Tab_Scroll_Right")
-        sizePolicy4.setHeightForWidth(self.Tab_Scroll_Right.sizePolicy().hasHeightForWidth())
-        self.Tab_Scroll_Right.setSizePolicy(sizePolicy4)
-        self.Tab_Scroll_Right.setMinimumSize(QSize(10, 20))
-        self.Tab_Scroll_Right.setMaximumSize(QSize(20, 20))
-        self.Tab_Scroll_Right.setBaseSize(QSize(10, 40))
-        self.Tab_Scroll_Right.setText(u"")
-
-        self.gridLayout_22.addWidget(self.Tab_Scroll_Right, 1, 1, 1, 1)
-
-        self.label_18 = QLabel(self.IconS)
-        self.label_18.setObjectName(u"label_18")
-
-        self.gridLayout_22.addWidget(self.label_18, 2, 0, 1, 1)
-
-        self.Ribbon_Scroll_Left = QPushButton(self.IconS)
-        self.Ribbon_Scroll_Left.setObjectName(u"Ribbon_Scroll_Left")
-        sizePolicy4.setHeightForWidth(self.Ribbon_Scroll_Left.sizePolicy().hasHeightForWidth())
-        self.Ribbon_Scroll_Left.setSizePolicy(sizePolicy4)
-        self.Ribbon_Scroll_Left.setMinimumSize(QSize(20, 60))
-        self.Ribbon_Scroll_Left.setMaximumSize(QSize(20, 60))
-        self.Ribbon_Scroll_Left.setText(u"")
-
-        self.gridLayout_22.addWidget(self.Ribbon_Scroll_Left, 2, 1, 1, 1)
-
-        self.label_19 = QLabel(self.IconS)
-        self.label_19.setObjectName(u"label_19")
-
-        self.gridLayout_22.addWidget(self.label_19, 3, 0, 1, 1)
-
-        self.Ribbon_Scroll_Right = QPushButton(self.IconS)
-        self.Ribbon_Scroll_Right.setObjectName(u"Ribbon_Scroll_Right")
-        sizePolicy4.setHeightForWidth(self.Ribbon_Scroll_Right.sizePolicy().hasHeightForWidth())
-        self.Ribbon_Scroll_Right.setSizePolicy(sizePolicy4)
-        self.Ribbon_Scroll_Right.setMinimumSize(QSize(20, 60))
-        self.Ribbon_Scroll_Right.setMaximumSize(QSize(20, 60))
-        self.Ribbon_Scroll_Right.setText(u"")
-
-        self.gridLayout_22.addWidget(self.Ribbon_Scroll_Right, 3, 1, 1, 1)
-
-        self.label_20 = QLabel(self.IconS)
-        self.label_20.setObjectName(u"label_20")
-
-        self.gridLayout_22.addWidget(self.label_20, 4, 0, 1, 1)
-
-        self.MoreCommands = QPushButton(self.IconS)
-        self.MoreCommands.setObjectName(u"MoreCommands")
-        sizePolicy4.setHeightForWidth(self.MoreCommands.sizePolicy().hasHeightForWidth())
-        self.MoreCommands.setSizePolicy(sizePolicy4)
-        self.MoreCommands.setMinimumSize(QSize(30, 20))
-        self.MoreCommands.setMaximumSize(QSize(30, 20))
-        self.MoreCommands.setBaseSize(QSize(30, 30))
-        self.MoreCommands.setText(u"")
-
-        self.gridLayout_22.addWidget(self.MoreCommands, 4, 1, 1, 1)
-
-        self.label_28 = QLabel(self.IconS)
-        self.label_28.setObjectName(u"label_28")
-
-        self.gridLayout_22.addWidget(self.label_28, 5, 0, 1, 1)
-
-        self.pinButton_open = QPushButton(self.IconS)
-        self.pinButton_open.setObjectName(u"pinButton_open")
-        sizePolicy4.setHeightForWidth(self.pinButton_open.sizePolicy().hasHeightForWidth())
-        self.pinButton_open.setSizePolicy(sizePolicy4)
-        self.pinButton_open.setMinimumSize(QSize(30, 30))
-        self.pinButton_open.setMaximumSize(QSize(30, 30))
-        self.pinButton_open.setText(u"")
-
-        self.gridLayout_22.addWidget(self.pinButton_open, 5, 1, 1, 1)
-
-        self.label_29 = QLabel(self.IconS)
+        self.label_29 = QLabel(self.groupBox_9)
         self.label_29.setObjectName(u"label_29")
+        self.label_29.setEnabled(False)
 
-        self.gridLayout_22.addWidget(self.label_29, 6, 0, 1, 1)
+        self.gridLayout_22.addWidget(self.label_29, 6, 1, 1, 1)
 
-        self.pinButton_closed = QPushButton(self.IconS)
+        self.pinButton_closed = QPushButton(self.groupBox_9)
         self.pinButton_closed.setObjectName(u"pinButton_closed")
+        self.pinButton_closed.setEnabled(False)
         sizePolicy4.setHeightForWidth(self.pinButton_closed.sizePolicy().hasHeightForWidth())
         self.pinButton_closed.setSizePolicy(sizePolicy4)
         self.pinButton_closed.setMinimumSize(QSize(30, 30))
@@ -1131,29 +1111,142 @@ class Ui_Settings(object):
         self.pinButton_closed.setBaseSize(QSize(30, 30))
         self.pinButton_closed.setText(u"")
 
-        self.gridLayout_22.addWidget(self.pinButton_closed, 6, 1, 1, 1)
+        self.gridLayout_22.addWidget(self.pinButton_closed, 6, 2, 1, 1)
+
+        self.Tab_Scroll_Right = QPushButton(self.groupBox_9)
+        self.Tab_Scroll_Right.setObjectName(u"Tab_Scroll_Right")
+        self.Tab_Scroll_Right.setEnabled(False)
+        sizePolicy4.setHeightForWidth(self.Tab_Scroll_Right.sizePolicy().hasHeightForWidth())
+        self.Tab_Scroll_Right.setSizePolicy(sizePolicy4)
+        self.Tab_Scroll_Right.setMinimumSize(QSize(10, 20))
+        self.Tab_Scroll_Right.setMaximumSize(QSize(20, 20))
+        self.Tab_Scroll_Right.setBaseSize(QSize(10, 40))
+        self.Tab_Scroll_Right.setText(u"")
+
+        self.gridLayout_22.addWidget(self.Tab_Scroll_Right, 1, 2, 1, 1)
+
+        self.Ribbon_Scroll_Left = QPushButton(self.groupBox_9)
+        self.Ribbon_Scroll_Left.setObjectName(u"Ribbon_Scroll_Left")
+        self.Ribbon_Scroll_Left.setEnabled(False)
+        sizePolicy4.setHeightForWidth(self.Ribbon_Scroll_Left.sizePolicy().hasHeightForWidth())
+        self.Ribbon_Scroll_Left.setSizePolicy(sizePolicy4)
+        self.Ribbon_Scroll_Left.setMinimumSize(QSize(20, 60))
+        self.Ribbon_Scroll_Left.setMaximumSize(QSize(20, 60))
+        self.Ribbon_Scroll_Left.setText(u"")
+
+        self.gridLayout_22.addWidget(self.Ribbon_Scroll_Left, 2, 2, 1, 1)
+
+        self.label_19 = QLabel(self.groupBox_9)
+        self.label_19.setObjectName(u"label_19")
+        self.label_19.setEnabled(False)
+
+        self.gridLayout_22.addWidget(self.label_19, 3, 1, 1, 1)
+
+        self.MoreCommands = QPushButton(self.groupBox_9)
+        self.MoreCommands.setObjectName(u"MoreCommands")
+        self.MoreCommands.setEnabled(False)
+        sizePolicy4.setHeightForWidth(self.MoreCommands.sizePolicy().hasHeightForWidth())
+        self.MoreCommands.setSizePolicy(sizePolicy4)
+        self.MoreCommands.setMinimumSize(QSize(30, 20))
+        self.MoreCommands.setMaximumSize(QSize(30, 20))
+        self.MoreCommands.setBaseSize(QSize(30, 30))
+        self.MoreCommands.setText(u"")
+
+        self.gridLayout_22.addWidget(self.MoreCommands, 4, 2, 1, 1)
+
+        self.label_28 = QLabel(self.groupBox_9)
+        self.label_28.setObjectName(u"label_28")
+        self.label_28.setEnabled(False)
+
+        self.gridLayout_22.addWidget(self.label_28, 5, 1, 1, 1)
+
+        self.label_18 = QLabel(self.groupBox_9)
+        self.label_18.setObjectName(u"label_18")
+        self.label_18.setEnabled(False)
+
+        self.gridLayout_22.addWidget(self.label_18, 2, 1, 1, 1)
+
+        self.pinButton_open = QPushButton(self.groupBox_9)
+        self.pinButton_open.setObjectName(u"pinButton_open")
+        self.pinButton_open.setEnabled(False)
+        sizePolicy4.setHeightForWidth(self.pinButton_open.sizePolicy().hasHeightForWidth())
+        self.pinButton_open.setSizePolicy(sizePolicy4)
+        self.pinButton_open.setMinimumSize(QSize(30, 30))
+        self.pinButton_open.setMaximumSize(QSize(30, 30))
+        self.pinButton_open.setText(u"")
+
+        self.gridLayout_22.addWidget(self.pinButton_open, 5, 2, 1, 1)
+
+        self.label_17 = QLabel(self.groupBox_9)
+        self.label_17.setObjectName(u"label_17")
+        self.label_17.setEnabled(False)
+
+        self.gridLayout_22.addWidget(self.label_17, 1, 1, 1, 1)
+
+        self.Tab_Scroll_Left = QPushButton(self.groupBox_9)
+        self.Tab_Scroll_Left.setObjectName(u"Tab_Scroll_Left")
+        self.Tab_Scroll_Left.setEnabled(False)
+        sizePolicy4.setHeightForWidth(self.Tab_Scroll_Left.sizePolicy().hasHeightForWidth())
+        self.Tab_Scroll_Left.setSizePolicy(sizePolicy4)
+        self.Tab_Scroll_Left.setMinimumSize(QSize(10, 20))
+        self.Tab_Scroll_Left.setMaximumSize(QSize(20, 20))
+        self.Tab_Scroll_Left.setBaseSize(QSize(10, 40))
+        self.Tab_Scroll_Left.setText(u"")
+
+        self.gridLayout_22.addWidget(self.Tab_Scroll_Left, 0, 2, 1, 1)
+
+        self.label_20 = QLabel(self.groupBox_9)
+        self.label_20.setObjectName(u"label_20")
+        self.label_20.setEnabled(False)
+
+        self.gridLayout_22.addWidget(self.label_20, 4, 1, 1, 1)
+
+        self.Ribbon_Scroll_Right = QPushButton(self.groupBox_9)
+        self.Ribbon_Scroll_Right.setObjectName(u"Ribbon_Scroll_Right")
+        self.Ribbon_Scroll_Right.setEnabled(False)
+        sizePolicy4.setHeightForWidth(self.Ribbon_Scroll_Right.sizePolicy().hasHeightForWidth())
+        self.Ribbon_Scroll_Right.setSizePolicy(sizePolicy4)
+        self.Ribbon_Scroll_Right.setMinimumSize(QSize(20, 60))
+        self.Ribbon_Scroll_Right.setMaximumSize(QSize(20, 60))
+        self.Ribbon_Scroll_Right.setText(u"")
+
+        self.gridLayout_22.addWidget(self.Ribbon_Scroll_Right, 3, 2, 1, 1)
+
+        self.label_16 = QLabel(self.groupBox_9)
+        self.label_16.setObjectName(u"label_16")
+        self.label_16.setEnabled(False)
+
+        self.gridLayout_22.addWidget(self.label_16, 0, 1, 1, 1)
+
+        self.Enable_MoreCommands_Icon = QCheckBox(self.groupBox_9)
+        self.Enable_MoreCommands_Icon.setObjectName(u"Enable_MoreCommands_Icon")
+
+        self.gridLayout_22.addWidget(self.Enable_MoreCommands_Icon, 4, 0, 1, 1)
+
+        self.Enable_pinButton_Icon = QCheckBox(self.groupBox_9)
+        self.Enable_pinButton_Icon.setObjectName(u"Enable_pinButton_Icon")
+
+        self.gridLayout_22.addWidget(self.Enable_pinButton_Icon, 5, 0, 2, 1)
+
+        self.Enable_Ribbon_Scroll_Icon = QCheckBox(self.groupBox_9)
+        self.Enable_Ribbon_Scroll_Icon.setObjectName(u"Enable_Ribbon_Scroll_Icon")
+
+        self.gridLayout_22.addWidget(self.Enable_Ribbon_Scroll_Icon, 2, 0, 2, 1)
+
+        self.Enable_Tab_Scroll_Icon = QCheckBox(self.groupBox_9)
+        self.Enable_Tab_Scroll_Icon.setObjectName(u"Enable_Tab_Scroll_Icon")
+
+        self.gridLayout_22.addWidget(self.Enable_Tab_Scroll_Icon, 0, 0, 2, 1)
 
 
-        self.gridLayout_33.addLayout(self.gridLayout_22, 0, 0, 1, 1)
-
-
-        self.gridLayout_23.addWidget(self.IconS, 1, 0, 1, 1)
-
-        self.CustomIcons = QCheckBox(self.groupBox_9)
-        self.CustomIcons.setObjectName(u"CustomIcons")
-
-        self.gridLayout_23.addWidget(self.CustomIcons, 0, 0, 1, 1)
+        self.gridLayout_23.addLayout(self.gridLayout_22, 0, 0, 1, 1)
 
         self.horizontalSpacer_6 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.gridLayout_23.addItem(self.horizontalSpacer_6, 1, 1, 1, 1)
+        self.gridLayout_23.addItem(self.horizontalSpacer_6, 0, 1, 1, 1)
 
 
         self.gridLayout_36.addWidget(self.groupBox_9, 1, 0, 1, 1)
-
-        self.verticalSpacer_2 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
-
-        self.gridLayout_36.addItem(self.verticalSpacer_2, 2, 0, 1, 1)
 
         self.scrollArea.setWidget(self.scrollAreaWidgetContents)
 
@@ -1170,7 +1263,6 @@ class Ui_Settings(object):
         self.scrollArea_2.setWidgetResizable(True)
         self.scrollAreaWidgetContents_2 = QWidget()
         self.scrollAreaWidgetContents_2.setObjectName(u"scrollAreaWidgetContents_2")
-        self.scrollAreaWidgetContents_2.setGeometry(QRect(0, 0, 681, 695))
         self.gridLayout_28 = QGridLayout(self.scrollAreaWidgetContents_2)
         self.gridLayout_28.setObjectName(u"gridLayout_28")
         self.groupBox_15 = QGroupBox(self.scrollAreaWidgetContents_2)
@@ -1371,11 +1463,21 @@ class Ui_Settings(object):
         self.OverlaySettings.setCheckable(False)
         self.gridLayout_37 = QGridLayout(self.OverlaySettings)
         self.gridLayout_37.setObjectName(u"gridLayout_37")
-        self.UseButtonBackGround = QCheckBox(self.OverlaySettings)
-        self.UseButtonBackGround.setObjectName(u"UseButtonBackGround")
-        self.UseButtonBackGround.setEnabled(False)
+        self.verticalSpacer_6 = QSpacerItem(20, 5, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
 
-        self.gridLayout_37.addWidget(self.UseButtonBackGround, 1, 0, 1, 1)
+        self.gridLayout_37.addItem(self.verticalSpacer_6, 1, 0, 1, 1)
+
+        self.label_26 = QLabel(self.OverlaySettings)
+        self.label_26.setObjectName(u"label_26")
+        self.label_26.setEnabled(False)
+        sizePolicy3.setHeightForWidth(self.label_26.sizePolicy().hasHeightForWidth())
+        self.label_26.setSizePolicy(sizePolicy3)
+        self.label_26.setMinimumSize(QSize(0, 0))
+        self.label_26.setSizeIncrement(QSize(0, 0))
+        self.label_26.setAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+        self.label_26.setWordWrap(True)
+
+        self.gridLayout_37.addWidget(self.label_26, 2, 0, 1, 1)
 
         self.gridLayout_30 = QGridLayout()
         self.gridLayout_30.setObjectName(u"gridLayout_30")
@@ -1403,22 +1505,6 @@ class Ui_Settings(object):
 
 
         self.gridLayout_37.addLayout(self.gridLayout_30, 0, 0, 1, 1)
-
-        self.label_26 = QLabel(self.OverlaySettings)
-        self.label_26.setObjectName(u"label_26")
-        self.label_26.setEnabled(False)
-        sizePolicy3.setHeightForWidth(self.label_26.sizePolicy().hasHeightForWidth())
-        self.label_26.setSizePolicy(sizePolicy3)
-        self.label_26.setMinimumSize(QSize(0, 0))
-        self.label_26.setSizeIncrement(QSize(0, 0))
-        self.label_26.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
-        self.label_26.setWordWrap(True)
-
-        self.gridLayout_37.addWidget(self.label_26, 3, 0, 1, 1)
-
-        self.verticalSpacer_6 = QSpacerItem(20, 5, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
-
-        self.gridLayout_37.addItem(self.verticalSpacer_6, 2, 0, 1, 1)
 
 
         self.gridLayout_28.addWidget(self.OverlaySettings, 1, 0, 1, 1)
@@ -1463,12 +1549,39 @@ class Ui_Settings(object):
 
         self.retranslateUi(Settings)
         self.EnableBackup.toggled.connect(self.groupBox_Backup.setEnabled)
-        self.CustomIcons.toggled.connect(self.IconS.setEnabled)
         self.ShowText_Medium.toggled.connect(self.EnableWrap_Medium.setEnabled)
         self.ShowText_Large.toggled.connect(self.EnableWrap_Large.setEnabled)
-        self.CustomColors.toggled.connect(self.ColorS.setEnabled)
+        self.EnableBorderColor.toggled.connect(self.label_6.setEnabled)
+        self.EnableBorderColor.toggled.connect(self.Color_Borders.setEnabled)
+        self.EnableBackGroundColor_Hover.toggled.connect(self.Color_Background_Hover.setEnabled)
+        self.EnableBackGroundColor_Hover.toggled.connect(self.label_30.setEnabled)
+        self.EnableBackGroundColor_App.toggled.connect(self.Color_Background_App.setEnabled)
+        self.EnableBackGroundColor_App.toggled.connect(self.label_9.setEnabled)
+        self.EnableBackGroundColor_Tab.toggled.connect(self.Color_Background_Tabs.setEnabled)
+        self.EnableBackGroundColor_Tab.toggled.connect(self.label_46.setEnabled)
+        self.EnableBackGroundColor_TitleBar.toggled.connect(self.Color_Background_TitleBar.setEnabled)
+        self.EnableBackGroundColor_TitleBar.toggled.connect(self.label_47.setEnabled)
+        self.EnableTextColor.toggled.connect(self.Color_Font.setEnabled)
+        self.EnableTextColor.toggled.connect(self.label_31.setEnabled)
+        self.Enable_Tab_Scroll_Icon.toggled.connect(self.label_16.setEnabled)
+        self.Enable_Tab_Scroll_Icon.toggled.connect(self.label_17.setEnabled)
+        self.Enable_Tab_Scroll_Icon.toggled.connect(self.Tab_Scroll_Left.setEnabled)
+        self.Enable_Tab_Scroll_Icon.toggled.connect(self.Tab_Scroll_Right.setEnabled)
+        self.Enable_Ribbon_Scroll_Icon.toggled.connect(self.label_18.setEnabled)
+        self.Enable_Ribbon_Scroll_Icon.toggled.connect(self.label_19.setEnabled)
+        self.Enable_Ribbon_Scroll_Icon.toggled.connect(self.Ribbon_Scroll_Left.setEnabled)
+        self.Enable_Ribbon_Scroll_Icon.toggled.connect(self.Ribbon_Scroll_Right.setEnabled)
+        self.Enable_MoreCommands_Icon.toggled.connect(self.label_20.setEnabled)
+        self.Enable_MoreCommands_Icon.toggled.connect(self.MoreCommands.setEnabled)
+        self.Enable_pinButton_Icon.toggled.connect(self.label_28.setEnabled)
+        self.Enable_pinButton_Icon.toggled.connect(self.label_29.setEnabled)
+        self.Enable_pinButton_Icon.toggled.connect(self.pinButton_open.setEnabled)
+        self.Enable_pinButton_Icon.toggled.connect(self.pinButton_closed.setEnabled)
+        self.HideTitleBarFC.toggled.connect(self.HideMenuIcon.toggle)
+        self.EnableBackGroundColor.toggled.connect(self.label_48.setEnabled)
+        self.EnableBackGroundColor.toggled.connect(self.Color_Background.setEnabled)
 
-        self.tabWidget.setCurrentIndex(2)
+        self.tabWidget.setCurrentIndex(3)
 
 
         QMetaObject.connectSlotsByName(Settings)
@@ -1496,19 +1609,20 @@ class Ui_Settings(object):
         self.LoadDialogs.setText(QCoreApplication.translate("Settings", u"Load dialogs as panels", None))
         self.groupBox.setTitle(QCoreApplication.translate("Settings", u"Ribbon settings", None))
         self.groupBox_10.setTitle(QCoreApplication.translate("Settings", u"Tab style", None))
+        self.label_24.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the tab style: </p></body></html>", None))
+        self.HideTitleBarFC.setText(QCoreApplication.translate("Settings", u"Hide the titlebar of FreeCAD", None))
         self.ToolbarPositions.setItemText(0, QCoreApplication.translate("Settings", u"Toolbars above tabbar", None))
         self.ToolbarPositions.setItemText(1, QCoreApplication.translate("Settings", u"Toolbars inline with tabbar", None))
 
         self.ToolbarPositions.setCurrentText(QCoreApplication.translate("Settings", u"Toolbars above tabbar", None))
-        self.HideTitleBarFC.setText(QCoreApplication.translate("Settings", u"Hide the titlebar of FreeCAD", None))
+        self.label_36.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the toolbar positions: </p></body></html>", None))
+        self.label_8.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p><span style=\" font-size:8pt; font-style:italic;\">For linux users: When running under Wayland, you have to set a window rule to hide the titlebar or change your theme! See &quot; </span><a href=\"https://codeberg.org/apebbers/FreeCAD-Ribbon/wiki/Workarounds#wayland\"><span style=\" text-decoration: underline; color:#926ee4;\">Wayland workaround</span></a><span style=\" font-size:8pt; font-style:italic;\">&quot; for an example. </span></p></body></html>", None))
         self.TabbarStyle.setItemText(0, QCoreApplication.translate("Settings", u"Icon + text", None))
         self.TabbarStyle.setItemText(1, QCoreApplication.translate("Settings", u"Icon only", None))
         self.TabbarStyle.setItemText(2, QCoreApplication.translate("Settings", u"Text only", None))
 
         self.TabbarStyle.setCurrentText(QCoreApplication.translate("Settings", u"Icon + text", None))
-        self.label_24.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the tab style: </p></body></html>", None))
-        self.label_36.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the toolbar positions: </p></body></html>", None))
-        self.label_8.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p><span style=\" font-size:8pt; font-style:italic;\">For linux users: When running under Wayland, you have to set a window rule to hide the titlebar or change your theme! See &quot; </span><a href=\"https://codeberg.org/apebbers/FreeCAD-Ribbon/wiki/Workarounds#wayland\"><span style=\" text-decoration: underline; color:#926ee4;\">Wayland workaround</span></a><span style=\" font-size:8pt; font-style:italic;\">&quot; for an example. </span></p></body></html>", None))
+        self.HidePanelTitles.setText(QCoreApplication.translate("Settings", u"Hide panel titles", None))
         self.groupBox_5.setTitle(QCoreApplication.translate("Settings", u"Panels", None))
         self.label.setText(QCoreApplication.translate("Settings", u"No. of columns per panel:", None))
         self.label_2.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p><span style=\" font-style:italic;\">Set to '0'  to disable the maximum of columns</span></p></body></html>", None))
@@ -1522,10 +1636,11 @@ class Ui_Settings(object):
         self.label_23.setText(QCoreApplication.translate("Settings", u"Size of tabbar tabs:", None))
         self.label_25.setText(QCoreApplication.translate("Settings", u"Size of large buttons:", None))
         self.groupBox_14.setTitle(QCoreApplication.translate("Settings", u"Text size", None))
-        self.label_32.setText(QCoreApplication.translate("Settings", u"Text size of menus", None))
-        self.label_34.setText(QCoreApplication.translate("Settings", u"Text size of tabs", None))
-        self.label_35.setText(QCoreApplication.translate("Settings", u"Text size of panel titles", None))
         self.label_33.setText(QCoreApplication.translate("Settings", u"Text size of buttons", None))
+        self.label_32.setText(QCoreApplication.translate("Settings", u"Text size of menus", None))
+        self.label_35.setText(QCoreApplication.translate("Settings", u"Text size of panel titles", None))
+        self.label_34.setText(QCoreApplication.translate("Settings", u"Text size of tabs", None))
+        self.label_49.setText(QCoreApplication.translate("Settings", u"This will also set the icon size for the tabs incase the tab style is set to icon only", None))
         self.groupBox_3.setTitle(QCoreApplication.translate("Settings", u"Show text", None))
         self.ShowText_Medium.setText(QCoreApplication.translate("Settings", u"Medium buttons", None))
         self.EnableWrap_Large.setText(QCoreApplication.translate("Settings", u"Enable text wrap", None))
@@ -1549,23 +1664,34 @@ class Ui_Settings(object):
         self.label_41.setText(QCoreApplication.translate("Settings", u"Use the \"Tools->Customize...\" menu to set shortcuts.", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab), QCoreApplication.translate("Settings", u"Navigation", None))
         self.groupBox_8.setTitle(QCoreApplication.translate("Settings", u"Colors", None))
-        self.CustomColors.setText(QCoreApplication.translate("Settings", u"Enable custom colors", None))
-        self.BorderTransparant.setText(QCoreApplication.translate("Settings", u"Set border invisible for ribbon buttons", None))
         self.label_47.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the background color for titlebar:</p></body></html>", None))
-        self.label_46.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the background color for the tabs:</p></body></html>", None))
-        self.label_31.setText(QCoreApplication.translate("Settings", u"Set the text color", None))
-        self.label_30.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the background color for buttons when hovering over them:</p></body></html>", None))
         self.label_9.setText(QCoreApplication.translate("Settings", u"Set the background color for the application button:", None))
-        self.label_6.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the border color for buttons when hovering over them:</p></body></html>", None))
+        self.label_30.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the background color for buttons and menus when hovering over them:</p></body></html>", None))
+        self.EnableBackGroundColor_TitleBar.setText("")
+        self.EnableBackGroundColor_Hover.setText("")
+        self.EnableBorderColor.setText("")
+        self.label_31.setText(QCoreApplication.translate("Settings", u"Set the text color", None))
+        self.label_46.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the background color for the tabs:</p></body></html>", None))
+        self.EnableTextColor.setText("")
+        self.EnableBackGroundColor_App.setText("")
+        self.EnableBackGroundColor_Tab.setText("")
+        self.label_6.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the border color for buttons:</p></body></html>", None))
+        self.EnableBackGroundColor.setText("")
+        self.label_48.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Set the background color for buttons:</p></body></html>", None))
+        self.HideMenuIcon.setText(QCoreApplication.translate("Settings", u"Hide FreeCAD icon for menu button", None))
+        self.BorderTransparant.setText(QCoreApplication.translate("Settings", u"Set border invisible for ribbon buttons", None))
         self.groupBox_9.setTitle(QCoreApplication.translate("Settings", u"Icons", None))
-        self.label_16.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Tab bar scroll left:</p></body></html>", None))
-        self.label_17.setText(QCoreApplication.translate("Settings", u"Tab bar scroll right:", None))
-        self.label_18.setText(QCoreApplication.translate("Settings", u"Ribbon bar scroll left:", None))
-        self.label_19.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Ribbon bar scroll right:</p></body></html>", None))
-        self.label_20.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>More commands button:</p></body></html>", None))
-        self.label_28.setText(QCoreApplication.translate("Settings", u"Pin button - unpinned:", None))
         self.label_29.setText(QCoreApplication.translate("Settings", u"Pin button - pinned:", None))
-        self.CustomIcons.setText(QCoreApplication.translate("Settings", u"Enable custom icons", None))
+        self.label_19.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Ribbon bar scroll right:</p></body></html>", None))
+        self.label_28.setText(QCoreApplication.translate("Settings", u"Pin button - unpinned:", None))
+        self.label_18.setText(QCoreApplication.translate("Settings", u"Ribbon bar scroll left:", None))
+        self.label_17.setText(QCoreApplication.translate("Settings", u"Tab bar scroll right:", None))
+        self.label_20.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>More commands button:</p></body></html>", None))
+        self.label_16.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p>Tab bar scroll left:</p></body></html>", None))
+        self.Enable_MoreCommands_Icon.setText("")
+        self.Enable_pinButton_Icon.setText("")
+        self.Enable_Ribbon_Scroll_Icon.setText("")
+        self.Enable_Tab_Scroll_Icon.setText("")
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_2), QCoreApplication.translate("Settings", u"Colors and icons", None))
         self.groupBox_15.setTitle(QCoreApplication.translate("Settings", u"Advanced size settings", None))
         self.label_43.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p><span style=\" font-size:8pt; font-style:italic;\">Extra settings that might be usefull if there are issues with your display and FreeCAD. Normally, it should not be needed to change these. </span></p><p><span style=\" font-size:8pt; font-style:italic;\">The settings might not work on all systems!</span></p></body></html>", None))
@@ -1584,14 +1710,13 @@ class Ui_Settings(object):
         self.PreferedViewPanel.setItemText(3, QCoreApplication.translate("Settings", u"None", None))
 
         self.EnableToolsPanel.setText(QCoreApplication.translate("Settings", u"Use standard Tools panel", None))
-        self.OverlaySettings.setTitle(QCoreApplication.translate("Settings", u"Ovelay settings", None))
-        self.UseButtonBackGround.setText(QCoreApplication.translate("Settings", u"Use background on buttons", None))
+        self.OverlaySettings.setTitle(QCoreApplication.translate("Settings", u"Overlay settings", None))
+        self.label_26.setText(QCoreApplication.translate("Settings", u"<span style=\" font-size:8pt; font-weight:700; font-style:italic;\">Warning:</span><br><span style=\" font-size:8pt; font-style:italic;\">When overlay is enabled by default, the ribbon is hidden until you open or create a document. Use &quot;ctrl+N&quot; (Linux, Windows) or &quot;meta+N&quot; (macOs) to create a new document.</span></p><p><span style=\" font-size:8pt; font-style:italic;\">The pin button does not work with FreeCAD's overlay function. Enabling this, replaces the pin button with a overlay button.</span></p></body></html>", None))
         self.OverlayState.setItemText(0, QCoreApplication.translate("Settings", u"Visible", None))
         self.OverlayState.setItemText(1, QCoreApplication.translate("Settings", u"Hidden", None))
         self.OverlayState.setItemText(2, QCoreApplication.translate("Settings", u"Last saved state", None))
 
         self.label_45.setText(QCoreApplication.translate("Settings", u"Set the default state of the Ribbon:", None))
-        self.label_26.setText(QCoreApplication.translate("Settings", u"<span style=\" font-size:8pt; font-weight:700; font-style:italic;\">Warning:</span><br><span style=\" font-size:8pt; font-style:italic;\">When overlay is enabled by default, the ribbon is hidden until you open or create a document. Use &quot;ctrl+N&quot; (Linux, Windows) or &quot;meta+N&quot; (macOs) to create a new document.</span></p><p><span style=\" font-size:8pt; font-style:italic;\">The pin button does not work with FreeCAD's overlay function. Enabling this, replaces the pin button with a overlay button.</span></p></body></html>", None))
         self.DebugMode.setText(QCoreApplication.translate("Settings", u"Debug mode", None))
         self.label_3.setText(QCoreApplication.translate("Settings", u"<html><head/><body><p><span style=\" font-style:italic;\">Debug mode enables extra reports in the report view for debugging purposes.</span></p></body></html>", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_3), QCoreApplication.translate("Settings", u"Advanced", None))

@@ -79,17 +79,26 @@ DefaultSettings = {
     # "UseFCOverlay": bool(False),
     "OverlayState": int(0),
     "StoredOverlayState": "",
-    "UseButtonBackGround": bool(False),
-    "CustomColors": bool(False),
+    "EnableBackGroundColor": bool(False),
     "BorderTransparant": bool(True),
-    "Color_Borders": "",
-    # "Color_Background": "",
+    "EnableBorderColor": bool(False),
+    "EnableBackGroundColor_Hover": bool(False),
+    "EnableBackGroundColor_App": bool(False),
+    "EnableBackGroundColor_Tab": bool(False),
+    "EnableBackGroundColor_TitleBar": bool(False),
+    "EnableTextColor": bool(False),
+    "Color_Background": "",
     "Color_Background_Hover": "",
     "Color_Background_App": "",
     "Color_Background_Tabs": "",
     "Color_Background_TitleBar": "",
+    "Color_Borders": "",
     "Color_Font": "",
-    "CustomIcons": bool(False),
+    "HideMenuIcon": bool(False),
+    "Enable_Tab_Scroll_Icon": bool(False),
+    "Enable_Ribbon_Scroll_Icon": bool(False),
+    "Enable_MoreCommands_Icon": bool(False),
+    "Enable_pinButton_Icon": bool(False),
     "ScrollLeftButton_Tab": "",
     "ScrollRightButton_Tab": "",
     "ScrollLeftButton_Category": "",
@@ -105,12 +114,14 @@ DefaultSettings = {
     "FontSize_Panels": int(11),
     "Toolbar_Position": int(0),
     "Hide_Titlebar_FC": bool(True),
-    "BetaFunctions": bool(True),
+    "HidePanelTitles": bool(False),
+    "BetaFunctions": bool(False),
     "SizeFactor": float(1.3),
     "PanelHeightOffset": int(24),
     "RibbonHeightOffset": int(0),
     "RibbonMinimumHeight": int(16),
     "ButtonSpacing": int(3),
+    "CurrentTabGroup": "All",
 }
 
 class Settings:
@@ -312,6 +323,11 @@ class Parameters:
         HIDE_TITLEBAR_FC = bool(DefaultSettings["Hide_Titlebar_FC"])
         Settings.SetBoolSetting("Hide_Titlebar_FC", HIDE_TITLEBAR_FC)
     HIDE_TITLEBAR_FC = Settings.GetBoolSetting("Hide_Titlebar_FC")
+    
+    if Settings.GetBoolSetting("HidePanelTitles") is None:
+        HIDE_PANEL_TITLES = bool(DefaultSettings["HidePanelTitles"])
+        Settings.SetBoolSetting("HidePanelTitles", HIDE_PANEL_TITLES)
+    HIDE_PANEL_TITLES = Settings.GetBoolSetting("HidePanelTitles")
     # endregion ------------------------------------------------------------------------------------------------------------
 
     # region - Define the icon sizes ---------------------------------------------------------------------------------------
@@ -393,9 +409,10 @@ class Parameters:
     # endregion ------------------------------------------------------------------------------------------------------------
 
     # region - Ribbon settings ---------------------------------------------------------------------------------------------
-    WorkbenchOrderParam = "User parameter:BaseApp/Preferences/Workbenches/"
-    TAB_ORDER = str(App.ParamGet(WorkbenchOrderParam).GetString("Ordered"))
-    Settings.SetStringSetting("TabOrder", TAB_ORDER)
+    if Settings.GetStringSetting("TabOrder") == "":
+        TAB_ORDER = str(DefaultSettings["TabOrder"])
+        Settings.SetStringSetting("TabOrder", TAB_ORDER)
+    TAB_ORDER = Settings.GetStringSetting("TabOrder")
 
     if Settings.GetBoolSetting("AutoHideRibbon") is None:
         AUTOHIDE_RIBBON = bool(False)
@@ -550,17 +567,33 @@ class Parameters:
         Settings.SetIntSetting("OverlayState", OVERLAYSTATE)
     OVERLAYSTATE = Settings.GetIntSetting("OverlayState")
 
-    if Settings.GetBoolSetting("UseButtonBackGround") is None:
-        BUTTON_BACKGROUND_ENABLED = bool(DefaultSettings["UseButtonBackGround"])
-        Settings.SetBoolSetting("UseButtonBackGround", BUTTON_BACKGROUND_ENABLED)
-    BUTTON_BACKGROUND_ENABLED = Settings.GetBoolSetting("UseButtonBackGround")
     # endregion ------------------------------------------------------------------------------------------------------------
 
-    # region - Color and icon settings -------------------------------------------------------------------------------------
-    if Settings.GetBoolSetting("CustomIcons") is None:
-        CUSTOM_ICONS_ENABLED = bool(DefaultSettings["CustomIcons"])
-        Settings.SetBoolSetting("CustomIcons", CUSTOM_ICONS_ENABLED)
-    CUSTOM_ICONS_ENABLED = Settings.GetBoolSetting("CustomIcons")
+    # region - Icon settings -------------------------------------------------------------------------------------
+    if Settings.GetBoolSetting("HideMenuIcon") is None:
+        HIDE_MENU_ICON = bool(DefaultSettings["HideMenuIcon"])
+        Settings.SetBoolSetting("HideMenuIcon", HIDE_MENU_ICON)
+    HIDE_MENU_ICON = Settings.GetBoolSetting("HideMenuIcon")
+    
+    if Settings.GetBoolSetting("Enable_Tab_Scroll_Icon") is None:
+        ENABLE_TAB_SCROLL_ICON = bool(DefaultSettings["Enable_Tab_Scroll_Icon"])
+        Settings.SetBoolSetting("Enable_Tab_Scroll_Icon", ENABLE_TAB_SCROLL_ICON)
+    ENABLE_TAB_SCROLL_ICON = Settings.GetBoolSetting("Enable_Tab_Scroll_Icon")
+    
+    if Settings.GetBoolSetting("Enable_Ribbon_Scroll_Icon") is None:
+        ENABLE_RIBBON_SCROLL_ICON = bool(DefaultSettings["Enable_Ribbon_Scroll_Icon"])
+        Settings.SetBoolSetting("Enable_Ribbon_Scroll_Icon", ENABLE_RIBBON_SCROLL_ICON)
+    ENABLE_RIBBON_SCROLL_ICON = Settings.GetBoolSetting("Enable_Ribbon_Scroll_Icon")
+    
+    if Settings.GetBoolSetting("Enable_MoreCommands_Icon") is None:
+        ENABLE_MORE_COMMANDS_ICON = bool(DefaultSettings["Enable_MoreCommands_Icon"])
+        Settings.SetBoolSetting("Enable_MoreCommands_Icon", ENABLE_MORE_COMMANDS_ICON)
+    ENABLE_MORE_COMMANDS_ICON = Settings.GetBoolSetting("Enable_MoreCommands_Icon")
+    
+    if Settings.GetBoolSetting("Enable_pinButton_Icon") is None:
+        ENABLE_PINBUTTON_ICON = bool(DefaultSettings["Enable_pinButton_Icon"])
+        Settings.SetBoolSetting("Enable_pinButton_Icon", ENABLE_PINBUTTON_ICON)
+    ENABLE_PINBUTTON_ICON = Settings.GetBoolSetting("Enable_pinButton_Icon")
 
     if Settings.GetStringSetting("ScrollLeftButton_Tab") == "":
         SCROLL_LEFT_BUTTON_TAB = str(DefaultSettings["ScrollLeftButton_Tab"])
@@ -599,11 +632,44 @@ class Parameters:
         Settings.SetStringSetting("PinButton_closed", PIN_BUTTON_CLOSED)
     PIN_BUTTON_CLOSED = Settings.GetStringSetting("PinButton_closed")
 
-    if Settings.GetBoolSetting("CustomColors") is None:
-        CUSTOM_COLORS_ENABLED = bool(DefaultSettings["CustomColors"])
-        Settings.SetBoolSetting("CustomColors", CUSTOM_COLORS_ENABLED)
-    CUSTOM_COLORS_ENABLED = Settings.GetBoolSetting("CustomColors")
+    # endregion ------------------------------------------------------------------------------------------------------------
+    
+     # region - Color settings -------------------------------------------------------------------------------------
+    if Settings.GetBoolSetting("EnableBorderColor") is None:
+        ENABLE_BORDER_COLOR = bool(DefaultSettings["EnableBorderColor"])
+        Settings.SetBoolSetting("EnableBorderColor", ENABLE_BORDER_COLOR)
+    ENABLE_BORDER_COLOR = Settings.GetBoolSetting("EnableBorderColor")
+    
+    if Settings.GetBoolSetting("EnableBackGroundColor") is None:
+        ENABLE_BACKGROUND_COLOR = bool(DefaultSettings["EnableBackGroundColor"])
+        Settings.SetBoolSetting("EnableBackGroundColor", ENABLE_BACKGROUND_COLOR)
+    ENABLE_BACKGROUND_COLOR = Settings.GetBoolSetting("EnableBackGroundColor")
+    
+    if Settings.GetBoolSetting("EnableBackGroundColor_Hover") is None:
+        ENABLE_BACKGROUND_COLOR_HOVER = bool(DefaultSettings["EnableBackGroundColor_Hover"])
+        Settings.SetBoolSetting("EnableBackGroundColor_Hover", ENABLE_BACKGROUND_COLOR_HOVER)
+    ENABLE_BACKGROUND_COLOR_HOVER = Settings.GetBoolSetting("EnableBackGroundColor_Hover")
+    
+    if Settings.GetBoolSetting("EnableBackGroundColor_App") is None:
+        ENABLE_BACKGROUND_COLOR_APP = bool(DefaultSettings["EnableBackGroundColor_App"])
+        Settings.SetBoolSetting("EnableBackGroundColor_App", ENABLE_BACKGROUND_COLOR_APP)
+    ENABLE_BACKGROUND_COLOR_APP = Settings.GetBoolSetting("EnableBackGroundColor_App")
 
+    if Settings.GetBoolSetting("EnableBackGroundColor_Tab") is None:
+        ENABLE_BACKGROUND_COLOR_TAB = bool(DefaultSettings["EnableBackGroundColor_Tab"])
+        Settings.SetBoolSetting("EnableBackGroundColor_Tab", ENABLE_BACKGROUND_COLOR_TAB)
+    ENABLE_BACKGROUND_COLOR_TAB = Settings.GetBoolSetting("EnableBackGroundColor_Tab")
+    
+    if Settings.GetBoolSetting("EnableBackGroundColor_TitleBar") is None:
+        ENABLE_BACKGROUND_COLOR_TITLEBAR = bool(DefaultSettings["EnableBackGroundColor_TitleBar"])
+        Settings.SetBoolSetting("EnableBackGroundColor_TitleBar", ENABLE_BACKGROUND_COLOR_TITLEBAR)
+    ENABLE_BACKGROUND_COLOR_TITLEBAR = Settings.GetBoolSetting("EnableBackGroundColor_TitleBar")
+    
+    if Settings.GetBoolSetting("EnableTextColor") is None:
+        ENABLE_TEXT_COLOR = bool(DefaultSettings["EnableTextColor"])
+        Settings.SetBoolSetting("EnableTextColor", ENABLE_TEXT_COLOR)
+    ENABLE_TEXT_COLOR = Settings.GetBoolSetting("EnableTextColor")
+    
     if Settings.GetBoolSetting("BorderTransparant") is None:
         BORDER_TRANSPARANT = bool(DefaultSettings["BorderTransparant"])
         Settings.SetBoolSetting("BorderTransparant", BORDER_TRANSPARANT)
@@ -613,6 +679,11 @@ class Parameters:
         COLOR_BORDERS = str(DefaultSettings["Color_Borders"])
         Settings.SetStringSetting("Color_Borders", COLOR_BORDERS)
     COLOR_BORDERS = Settings.GetStringSetting("Color_Borders")    
+    
+    if Settings.GetStringSetting("Color_Background") == "":
+        COLOR_BACKGROUND = str(DefaultSettings["Color_Background"])
+        Settings.SetStringSetting("Color_Background", COLOR_BACKGROUND)
+    COLOR_BACKGROUND = Settings.GetStringSetting("Color_Background")
 
     if Settings.GetStringSetting("Color_Background_Hover") == "":
         COLOR_BACKGROUND_HOVER = str(DefaultSettings["Color_Background_Hover"])
@@ -648,6 +719,11 @@ class Parameters:
         BETA_FUNCTIONS_ENABLED = bool(DefaultSettings["BetaFunctions"])
         Settings.SetBoolSetting("BetaFunctions", BETA_FUNCTIONS_ENABLED)
     BETA_FUNCTIONS_ENABLED = Settings.GetBoolSetting("BetaFunctions")
+    
+    if Settings.GetStringSetting("CurrentTabGroup") == "":
+        CURRENT_TABGROUP = str(DefaultSettings["CurrentTabGroup"])
+        Settings.SetStringSetting("CurrentTabGroup", CURRENT_TABGROUP)
+    CURRENT_TABGROUP = Settings.GetStringSetting("CurrentTabGroup")
     # endregion
 
     # region - Advanced size settings ------------------------------------------------------------------------------------------------

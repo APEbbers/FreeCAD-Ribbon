@@ -20,9 +20,11 @@
 # *                                                                       *
 # *************************************************************************
 
-from xml.etree.ElementTree import Element
+from contextlib import contextmanager
+
 from PySide.QtGui import QIcon
-from PySide.QtCore import QSize
+from PySide.QtCore import QSize, QEventLoop, Qt, QTimer
+from PySide.QtWidgets import QApplication
 
 import FreeCAD as App
 import FreeCADGui as Gui
@@ -34,14 +36,46 @@ translate = App.Qt.translate
 
 mw = Gui.getMainWindow()
 
+@contextmanager
+def contextManager():
+    QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+    QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
+    
+    try:
+        yield
+    finally:
+        while QApplication.overrideCursor() is not None:
+            QApplication.restoreOverrideCursor()
+    return
+    
 
-def Mbox(
+class QScopedCursorOverride:
+    def __enter__(self):
+        QTimer.singleShot(0, self.onTimeout_Start)
+        return
+        
+    def __exit__(self, exception_type, exception_value, traceback):
+        QTimer.singleShot(0, self.onTimeout_End)
+        return
+    
+    def onTimeout_Start(self):
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
+        return
+    
+    def onTimeout_End(self):
+        while QApplication.overrideCursor() is not None:
+            QApplication.restoreOverrideCursor()
+        return
+
+def Mbox(    
     text,
     title="",
     style=0,
     IconType="Information",
     default="",
-    stringList="[,]",
+    stringList=[],
+    parent = None,
 ):
     """
     Message Styles:\n
@@ -56,6 +90,11 @@ def Mbox(
     from PySide.QtWidgets import QMessageBox, QInputDialog
     from PySide.QtCore import Qt
     from PySide import QtWidgets
+    
+    overrideCursor = False
+    while QApplication.overrideCursor() is not None:
+        QApplication.restoreOverrideCursor()
+        overrideCursor = True
 
     Icon = QMessageBox.Icon.Information
     if IconType == "NoIcon":
@@ -69,13 +108,16 @@ def Mbox(
 
     if style == 0:
         # Set the messagebox
-        msgBox = QMessageBox()
+        msgBox = QMessageBox(parent=parent)
         msgBox.setIcon(Icon)
         msgBox.setText(text)
         msgBox.setWindowTitle(title)
-
+        
         reply = msgBox.exec()
         if reply == QMessageBox.StandardButton.Ok:
+            if overrideCursor:
+                QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
             return "ok"
     if style == 1:
         # Set the messagebox
@@ -91,8 +133,14 @@ def Mbox(
 
         reply = msgBox.exec_()
         if reply == QMessageBox.StandardButton.Yes:
+            if overrideCursor:
+                QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
             return "yes"
         if reply == QMessageBox.StandardButton.No:
+            if overrideCursor:
+                QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
             return "no"
     if style == 2:
         # Set the messagebox
@@ -108,8 +156,14 @@ def Mbox(
 
         reply = msgBox.exec_()
         if reply == QMessageBox.StandardButton.Ok:
+            if overrideCursor:
+                QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
             return "ok"
         if reply == QMessageBox.StandardButton.Cancel:
+            if overrideCursor:
+                QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
             return "cancel"
     if style == 20:
         Dialog = QInputDialog()
@@ -125,6 +179,9 @@ def Mbox(
         else:
             # user clicked Cancel
             replyText = reply[0]  # which will be "" if they clicked Cancel
+        if overrideCursor:
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
         return str(replyText)
     if style == 21:
         Dialog = QInputDialog()
@@ -141,7 +198,10 @@ def Mbox(
             replyText = reply[0]
         else:
             # user clicked Cancel
-            replyText = reply[0]  # which will be "" if they clicked Cancel
+            replyText = ""
+        if overrideCursor:
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
         return str(replyText)
     if style == 30:
         # Set the messagebox
@@ -153,17 +213,27 @@ def Mbox(
         msgBox.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Dialog)
 
         reply = msgBox.show()
+        if overrideCursor:
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
         return
 
 
-def RestartDialog(message="", includeIcons=False):
+def RestartDialog(message="", includeIcons=False, enableLog = False, HandleCursor = True):
     """_summary_
         shows a restart dialog
     Returns:
         string: returns 'yes' if restart now is clicked.
         otherwise returns 'no'
     """
-    from PySide.QtWidgets import QMessageBox
+    from PySide.QtWidgets import QMessageBox, QApplication
+    from PySide.QtCore import Qt
+    
+    overrideCursor = False
+    if HandleCursor is True:
+        while QApplication.overrideCursor() is not None:
+            QApplication.restoreOverrideCursor()
+            overrideCursor = True
 
     # Save the preferences before restarting
     App.saveParameter()
@@ -180,43 +250,55 @@ def RestartDialog(message="", includeIcons=False):
     msgBox.setIcon(QMessageBox.Icon.Warning)
     msgBox.setText(message)
     msgBox.setWindowTitle("FreeCAD Ribbon")
+    
     # Set the buttons and default button
     msgBox.setStandardButtons(
-        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+        QMessageBox.StandardButton.Cancel | QMessageBox.StandardButton.Ok
     )
-    msgBox.setDefaultButton(QMessageBox.StandardButton.No)
-    msgBox.button(QMessageBox.StandardButton.Yes).setText(
+    msgBox.setDefaultButton(QMessageBox.StandardButton.Ok)
+    msgBox.button(QMessageBox.StandardButton.Ok).setText(
         translate("FreeCAD Ribbon", "Restart now")
     )
-    msgBox.button(QMessageBox.StandardButton.No).setText(
+    msgBox.button(QMessageBox.StandardButton.Cancel).setText(
         translate("FreeCAD Ribbon", "Restart later")
     )
     if includeIcons is True:
-        msgBox.button(QMessageBox.StandardButton.No).setIcon(
+        msgBox.button(QMessageBox.StandardButton.Cancel).setIcon(
             Gui.getIcon("edit_Cancel.svg")
         )
-        msgBox.button(QMessageBox.StandardButton.Yes).setIcon(
+        msgBox.button(QMessageBox.StandardButton.Ok).setIcon(
             Gui.getIcon("edit_OK.svg")
         )
+    msgBox.setCursor(Qt.CursorShape.ArrowCursor)
 
     reply = msgBox.exec_()
-    if reply == QMessageBox.StandardButton.Yes:
-        return "yes"
-    if reply == QMessageBox.StandardButton.No:
+    if reply == QMessageBox.StandardButton.Cancel:
+        msgBox.close()
+        if overrideCursor and HandleCursor:
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
         return "no"
+    if reply == QMessageBox.StandardButton.Ok:
+        restart_freecad(enableLog)
+        msgBox.close()
+        if overrideCursor and HandleCursor:
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
+        return "yes"
+    return
 
-
-def restart_freecad():
+def restart_freecad(enableLog = False):
     from PySide import QtWidgets, QtCore
 
     """Shuts down and restarts FreeCAD"""
 
     args = QtWidgets.QApplication.arguments()[1:]
+    if enableLog is True and "-l" not in args:
+        args.append("-l")
     if Gui.getMainWindow().close():
         QtCore.QProcess.startDetached(
             QtWidgets.QApplication.applicationFilePath(), args
         )
-
     return
 
 
@@ -311,6 +393,14 @@ def ColorConvertor(ColorRGB: [], Alpha: float = 1, Hex=False, KeepHexAlpha=True)
         result = mcolors.to_hex((ColorRed, colorGreen, colorBlue, Alpha), KeepHexAlpha)
 
     return result
+
+def hex_to_rgb(hexa):
+    if hexa.startswith("#"): hexa = hexa.replace("#", "")
+    
+    return tuple(int(hexa[i:i+2], 16)  for i in (0, 2, 4))
+
+def rgb_to_hex(rgba):
+    return '%02x%02x%02x%02x' % rgba
 
 
 def OpenFile(FileName: str):
@@ -489,7 +579,7 @@ def RemoveWorkBenchToolbars(Name: str, WorkBenchName: str = "Global") -> None:
 def ReturnXML_Value(
     path: str, ElementName: str, attribKey: str = "", attribValue: str = ""
 ):
-    import xml.etree.ElementTree as ET
+    import defusedxml.ElementTree as ET
     import os
 
     # Passing the path of the
@@ -526,7 +616,7 @@ def ReturnXML_Value_Git(
     host="https://codeberg.org",
 ):
     # import requests_local as requests
-    import xml.etree.ElementTree as ET
+    import defusedxml.ElementTree as ET
     from urllib import request
 
     result = ""
@@ -538,21 +628,25 @@ def ReturnXML_Value_Git(
         if host == "https://codeberg.org":
            url = f"{host}/{User}/{Repository}/src/branch/{Branch}/{File}" 
         if host == "https://github.com":
-            url = f"{host}/{User}/{Repository}/blob/{Branch}/{File}" 
-        url = "https://raw.githubusercontent.com/APEbbers/FreeCAD-Ribbon/refs/heads/main/package.xml"
-        response = request.urlopen(url)
-        data = response.read()
-        root: Element[str] = ET.fromstring(data)
-        result = ""
-        for child in root:
-            if str(child.tag).split("}")[1] == ElementName:
-                if attribKey != "" and attribValue != "":
-                    for key, value in child.attrib.items():
-                        if key == attribKey and value == attribValue:
-                            result = child.text
-                            return result
-                else:
-                    result = child.text
+            url = f"https://raw.githubusercontent.com/{User}/{Repository}/refs/heads/{Branch}/{File}" 
+        if not url.startswith("https:"):
+            raise ValueError("URL must start with 'https:'")
+        
+        req = request.Request(url)
+        # url is validated above
+        with request.urlopen(req) as response: #nosec
+            data = response.read()
+            root = ET.fromstring(data)
+            result = ""
+            for child in root:
+                if str(child.tag).split("}")[1] == ElementName:
+                    if attribKey != "" and attribValue != "":
+                        for key, value in child.attrib.items():
+                            if key == attribKey and value == attribValue:
+                                result = child.text
+                                return result
+                    else:
+                        result = child.text
     except Exception as e:
         # raise e
         pass
@@ -562,13 +656,7 @@ def ReturnXML_Value_Git(
 
 
 def GetGitData(PrintErrors=False):
-    GitInstalled = True
     import os
-
-    try:
-        import git
-    except ImportError:
-        GitInstalled = False
 
     commit = None
     branch = None
@@ -603,47 +691,7 @@ def GetGitData(PrintErrors=False):
         line = fd.readlines()[0]
         commit = line.strip()
 
-    # If gitpython is installed, get the list of contributors
-    if GitInstalled is True:
-        repo = git.Repo(git_root)
-        Git = repo.git
-        List = Git.execute(
-            ["git", "shortlog", "-sn", "-e", "--all"],
-            as_process=False,
-            stdout_as_string=True,
-        )
-        UserList = []
-        for line in List.splitlines():
-            Commits = str(line)[: len("  1418  ") - 1]
-            Commits = int(Commits.strip())
-            User = str(line)[len("  1418  ") - 1 :].split("<")[0].strip()
-            email = (
-                str(line)[len("  1418  ") - 1 :].split("<")[1].replace(">", "").strip()
-            )
-
-            UserList.append([Commits, User, email])
-
-        tempList = []
-        for i in range(len(UserList) - 1):
-            User = UserList[i]
-            if User[1] not in Contributers and User[1] != "pre-commit-ci[bot]":
-                Contributers.append(User[1])
-                tempList.append(User)
-            if User[1] in Contributers:
-                for j in range(len(UserList) - 1):
-                    tempUser = UserList[j]
-                    if tempUser[2] == User[2] and tempUser[0] > User[0]:
-                        Contributers.pop()
-                        if (
-                            tempUser[1] not in Contributers
-                            and tempUser[1] != "pre-commit-ci[bot]"
-                        ):
-                            Contributers.append(tempUser[1])
-
-        # get the short commit id
-        commit = repo.git.rev_parse(repo.head, short=True)
-
-    result = [commit, branch, Contributers]
+    result = [commit, branch]
     return result
 
 
@@ -730,20 +778,24 @@ def TranslationsMapping(WorkBenchName: str, string: str):
     return result
 
 
-# # Add or update the dict for the Ribbon command panel
-#         self.add_keys_nested_dict(
-#             self.Dict_RibbonCommandPanel,
-#             ["workbenches", WorkBenchName, "toolbars", Toolbar, "order"],
-#         )
+def lowercase_keys(obj):
+  if isinstance(obj, dict):
+    obj = {key.lower(): value for key, value in obj.items()}
+    for key, value in obj.items():         
+      if isinstance(value, list):
+        for idx, item in enumerate(value):
+          value[idx] = lowercase_keys(item)
+      obj[key] = lowercase_keys(value)
+  return obj 
+
+
+# https://stackoverflow.com/questions/764235/dictionary-to-lowercase-in-python
 def add_keys_nested_dict(dict, keys, default=1, endEmpty = False):
-    """_summary_
-
-    Args:
-        dict (_type_): Enter dict to create or modify
-        keys (_type_): Enter key or list of keys
-
-    Returns:
-        bool: True if a new dict is created or modified. Otherwise False
+    """Add or update the dict for the Ribbon command panel
+        self.add_keys_nested_dict(
+            self.Dict_RibbonCommandPanel,
+            ["workbenches", WorkBenchName, "toolbars", Toolbar, "order"],
+        )
     """
     for key in keys:
         result = False
@@ -792,7 +844,11 @@ def CommandInfoCorrections(CommandName):
         Command = Gui.Command.get(CommandName)
         if Command is not None:
             CommandInfo = Command.getInfo()
-
+            
+            # About FreeCAD
+            if CommandName == "Std_About":
+                CommandInfo["menuText"] = CommandInfo["menuText"].replace("%1", "FreeCAD").replace("&", "")
+                                
             # Part Design
             if CommandName == "PartDesign_CompSketches":
                 CommandInfo["menuText"] = "Create sketch..."
@@ -821,6 +877,8 @@ def CommandInfoCorrections(CommandName):
             
             if CommandName == "Std_RecentFiles":
                 CommandInfo["ActionText"] = CommandInfo["menuText"]
+            if CommandName == "Std_About":
+                    CommandInfo["ActionText"] = CommandInfo["menuText"]
 
             ChildCommands = returnDropDownCommands(Command)
             if len(ChildCommands) > 1:
@@ -886,6 +944,7 @@ def addMissingCommands(CommandList: list):
 
     for Item in CommandList:
         isInList = False
+        MissingCommand = []
         for MissingCommand in MissingCommands:
             if Item[0] == MissingCommand:
                 isInList = True
@@ -918,9 +977,10 @@ def returnQiCons_Commands(CommandName, pixmap=""):
     if pixmap != "":
         if icon is None or (icon is not None and icon.isNull()):
             try:
-                icon = Gui.getIcon(pixmap)
-                if icon is not None and icon.isNull() is False:
-                    return icon
+                if Gui.Command.get(pixmap.rsplit(".")[0]) is not None:
+                    icon = Gui.getIcon(pixmap)
+                    if icon is not None and icon.isNull() is False:
+                        return icon
             except Exception:
                 pass
         
@@ -1003,7 +1063,11 @@ def ReturnWrappedText(text: str, max_length: int = 50, max_Lines=0, returnList=F
                     wrapped_text.pop(i)
                 except Exception:
                     continue
-
+                if len(wrapped_text[1]) >= max_length:
+                    wrapped_text[1]= wrapped_text[1][:-3] + "..."
+                else:
+                    wrapped_text[1]= wrapped_text[1] + "..."
+                
     # return the desired result
     if returnList is False:
         result = "\n".join(wrapped_text)
@@ -1069,3 +1133,16 @@ def TimeDeltaToDict(timeDelta:datetime.timedelta) -> dict:
 def CompareIcons(icon1: QIcon, icon2: QIcon):
     icon1 = Gui.getIcon("Std_OnlineHelp")
     return (icon1.pixmap(icon1.actualSize(QSize(16,16))).toImage() == icon2.pixmap(icon2.actualSize(QSize(16,16))).toImage())
+
+def isWorkbenchActive(WorkBenchName = ""):
+    result = False
+    if WorkBenchName != "":
+        try:
+            wb = Gui.getWorkbench("PartDesignWorkbench")
+            wb.listToolbars()
+            result = True
+        except Exception:
+            pass
+    
+    return result
+

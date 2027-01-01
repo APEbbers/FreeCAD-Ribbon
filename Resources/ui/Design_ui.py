@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'DesigneZfioc.ui'
+## Form generated from reading UI file 'DesignjKKYGh.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.11.1
+## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -17,18 +17,18 @@ from PySide.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide.QtWidgets import (QAbstractItemView, QAbstractScrollArea, QApplication, QCheckBox,
     QComboBox, QFrame, QGridLayout, QGroupBox,
-    QHeaderView, QLabel, QLayout, QLineEdit,
-    QListView, QListWidget, QListWidgetItem, QPushButton,
-    QRadioButton, QScrollArea, QSizePolicy, QSpacerItem,
-    QTabWidget, QTableWidget, QTableWidgetItem, QToolButton,
-    QVBoxLayout, QWidget)
+    QHBoxLayout, QHeaderView, QLabel, QLayout,
+    QLineEdit, QListView, QListWidget, QListWidgetItem,
+    QPushButton, QRadioButton, QScrollArea, QSizePolicy,
+    QSpacerItem, QTabWidget, QTableWidget, QTableWidgetItem,
+    QToolButton, QVBoxLayout, QWidget)
 
 class Ui_Form(object):
     def setupUi(self, Form):
         if not Form.objectName():
             Form.setObjectName(u"Form")
         Form.setWindowModality(Qt.WindowModality.WindowModal)
-        Form.resize(1205, 787)
+        Form.resize(878, 794)
         sizePolicy = QSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.MinimumExpanding)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
@@ -45,51 +45,51 @@ class Ui_Form(object):
         self.DockedButtonFrame.setObjectName(u"DockedButtonFrame")
         self.gridLayout_49 = QGridLayout(self.DockedButtonFrame)
         self.gridLayout_49.setObjectName(u"gridLayout_49")
-        self.horizontalSpacer_11 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.gridLayout_49.addItem(self.horizontalSpacer_11, 0, 6, 1, 1)
-
         self.horizontalSpacer_10 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.gridLayout_49.addItem(self.horizontalSpacer_10, 0, 0, 1, 1)
 
-        self.verticalSpacer_22 = QSpacerItem(20, 10, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
-
-        self.gridLayout_49.addItem(self.verticalSpacer_22, 1, 4, 1, 1)
-
-        self.Close_2 = QPushButton(self.DockedButtonFrame)
-        self.Close_2.setObjectName(u"Close_2")
-
-        self.gridLayout_49.addWidget(self.Close_2, 0, 2, 1, 1)
-
         self.Cancel_2 = QPushButton(self.DockedButtonFrame)
         self.Cancel_2.setObjectName(u"Cancel_2")
 
-        self.gridLayout_49.addWidget(self.Cancel_2, 0, 4, 1, 1)
+        self.gridLayout_49.addWidget(self.Cancel_2, 0, 5, 1, 1)
+
+        self.horizontalSpacer_11 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout_49.addItem(self.horizontalSpacer_11, 0, 7, 1, 1)
 
         self.UpdateJson_2 = QPushButton(self.DockedButtonFrame)
         self.UpdateJson_2.setObjectName(u"UpdateJson_2")
 
         self.gridLayout_49.addWidget(self.UpdateJson_2, 0, 1, 1, 1)
 
+        self.verticalSpacer_22 = QSpacerItem(20, 10, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+
+        self.gridLayout_49.addItem(self.verticalSpacer_22, 1, 5, 1, 1)
+
+        self.Close_2 = QPushButton(self.DockedButtonFrame)
+        self.Close_2.setObjectName(u"Close_2")
+
+        self.gridLayout_49.addWidget(self.Close_2, 0, 3, 1, 1)
+
+        self.SaveCurrentLayout_2 = QPushButton(self.DockedButtonFrame)
+        self.SaveCurrentLayout_2.setObjectName(u"SaveCurrentLayout_2")
+
+        self.gridLayout_49.addWidget(self.SaveCurrentLayout_2, 0, 2, 1, 1)
+
 
         self.gridLayout_53.addWidget(self.DockedButtonFrame, 0, 0, 1, 1)
 
         self.gridLayout_6 = QGridLayout()
         self.gridLayout_6.setObjectName(u"gridLayout_6")
+        self.horizontalSpacer_2 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout_6.addItem(self.horizontalSpacer_2, 3, 4, 1, 1)
+
         self.UpdateJson = QPushButton(Form)
         self.UpdateJson.setObjectName(u"UpdateJson")
 
-        self.gridLayout_6.addWidget(self.UpdateJson, 3, 4, 1, 1)
-
-        self.Close = QPushButton(Form)
-        self.Close.setObjectName(u"Close")
-
-        self.gridLayout_6.addWidget(self.Close, 3, 5, 1, 1)
-
-        self.horizontalSpacer_2 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.gridLayout_6.addItem(self.horizontalSpacer_2, 3, 3, 1, 1)
+        self.gridLayout_6.addWidget(self.UpdateJson, 3, 5, 1, 1)
 
         self.scrollArea = QScrollArea(Form)
         self.scrollArea.setObjectName(u"scrollArea")
@@ -102,7 +102,6 @@ class Ui_Form(object):
         self.scrollArea.setWidgetResizable(True)
         self.scrollAreaWidgetContents = QWidget()
         self.scrollAreaWidgetContents.setObjectName(u"scrollAreaWidgetContents")
-        self.scrollAreaWidgetContents.setGeometry(QRect(0, 0, 1187, 621))
         self.gridLayout_26 = QGridLayout(self.scrollAreaWidgetContents)
         self.gridLayout_26.setObjectName(u"gridLayout_26")
         self.tabWidget = QTabWidget(self.scrollAreaWidgetContents)
@@ -301,7 +300,12 @@ class Ui_Form(object):
         self.gridLayout_30.addWidget(self.groupBox_4, 1, 0, 1, 1)
 
 
-        self.gridLayout_32.addLayout(self.gridLayout_30, 0, 0, 1, 1)
+        self.gridLayout_32.addLayout(self.gridLayout_30, 1, 0, 1, 1)
+
+        self.label_37 = QLabel(self.InItialSetup)
+        self.label_37.setObjectName(u"label_37")
+
+        self.gridLayout_32.addWidget(self.label_37, 0, 0, 1, 1)
 
         self.tabWidget.addTab(self.InItialSetup, "")
         self.QAToolbars = QWidget()
@@ -410,6 +414,7 @@ class Ui_Form(object):
         __qlistwidgetitem1.setCheckState(Qt.Checked)
         self.CommandsSelected_QC.setObjectName(u"CommandsSelected_QC")
         self.CommandsSelected_QC.setDefaultDropAction(Qt.DropAction.MoveAction)
+        self.CommandsSelected_QC.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.CommandsSelected_QC.setMovement(QListView.Movement.Free)
         self.CommandsSelected_QC.setSortingEnabled(False)
 
@@ -449,7 +454,12 @@ class Ui_Form(object):
         self.gridLayout_2.addLayout(self.gridLayout_51, 4, 2, 1, 1)
 
 
-        self.gridLayout_52.addWidget(self.frame, 0, 0, 1, 1)
+        self.gridLayout_52.addWidget(self.frame, 1, 0, 1, 1)
+
+        self.label_38 = QLabel(self.QAToolbars)
+        self.label_38.setObjectName(u"label_38")
+
+        self.gridLayout_52.addWidget(self.label_38, 0, 0, 1, 1)
 
         self.tabWidget.addTab(self.QAToolbars, "")
         self.Toolbars = QWidget()
@@ -537,7 +547,12 @@ class Ui_Form(object):
         self.gridLayout_17.addWidget(self.SearchBar_EP, 0, 0, 1, 3)
 
 
-        self.gridLayout_22.addWidget(self.frame_6, 0, 0, 1, 1)
+        self.gridLayout_22.addWidget(self.frame_6, 1, 0, 1, 1)
+
+        self.label_39 = QLabel(self.Toolbars)
+        self.label_39.setObjectName(u"label_39")
+
+        self.gridLayout_22.addWidget(self.label_39, 0, 0, 1, 1)
 
         self.tabWidget.addTab(self.Toolbars, "")
         self.Workbenches = QWidget()
@@ -558,7 +573,12 @@ class Ui_Form(object):
         self.WorkbenchesAvailable_IW.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.WorkbenchesAvailable_IW.setSortingEnabled(False)
 
-        self.gridLayout_3.addWidget(self.WorkbenchesAvailable_IW, 1, 0, 1, 1)
+        self.gridLayout_3.addWidget(self.WorkbenchesAvailable_IW, 2, 0, 1, 1)
+
+        self.label_6 = QLabel(self.frame1)
+        self.label_6.setObjectName(u"label_6")
+
+        self.gridLayout_3.addWidget(self.label_6, 1, 0, 1, 3)
 
         self.WorkbenchesSelected_IW = QListWidget(self.frame1)
         __qlistwidgetitem5 = QListWidgetItem(self.WorkbenchesSelected_IW)
@@ -569,7 +589,7 @@ class Ui_Form(object):
         self.WorkbenchesSelected_IW.setMovement(QListView.Movement.Free)
         self.WorkbenchesSelected_IW.setSortingEnabled(False)
 
-        self.gridLayout_3.addWidget(self.WorkbenchesSelected_IW, 1, 2, 1, 1)
+        self.gridLayout_3.addWidget(self.WorkbenchesSelected_IW, 2, 2, 1, 1)
 
         self.gridLayout_4 = QGridLayout()
         self.gridLayout_4.setObjectName(u"gridLayout_4")
@@ -578,33 +598,49 @@ class Ui_Form(object):
         self.RemoveWorkbench_IW.setText(u"...")
         self.RemoveWorkbench_IW.setArrowType(Qt.ArrowType.LeftArrow)
 
-        self.gridLayout_4.addWidget(self.RemoveWorkbench_IW, 2, 0, 1, 1)
+        self.gridLayout_4.addWidget(self.RemoveWorkbench_IW, 5, 0, 1, 1)
+
+        self.verticalSpacer_5 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.gridLayout_4.addItem(self.verticalSpacer_5, 9, 0, 1, 1)
+
+        self.verticalSpacer_4 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.gridLayout_4.addItem(self.verticalSpacer_4, 0, 0, 1, 1)
 
         self.AddWorkbench_IW = QToolButton(self.frame1)
         self.AddWorkbench_IW.setObjectName(u"AddWorkbench_IW")
         self.AddWorkbench_IW.setText(u"...")
         self.AddWorkbench_IW.setArrowType(Qt.ArrowType.RightArrow)
 
-        self.gridLayout_4.addWidget(self.AddWorkbench_IW, 1, 0, 1, 1)
+        self.gridLayout_4.addWidget(self.AddWorkbench_IW, 4, 0, 1, 1)
 
-        self.verticalSpacer_4 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.verticalSpacer_23 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
 
-        self.gridLayout_4.addItem(self.verticalSpacer_4, 0, 0, 1, 1)
+        self.gridLayout_4.addItem(self.verticalSpacer_23, 6, 0, 1, 1)
 
-        self.verticalSpacer_5 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.MoveUpWorkbench_IW = QToolButton(self.frame1)
+        self.MoveUpWorkbench_IW.setObjectName(u"MoveUpWorkbench_IW")
+        self.MoveUpWorkbench_IW.setArrowType(Qt.ArrowType.UpArrow)
 
-        self.gridLayout_4.addItem(self.verticalSpacer_5, 3, 0, 1, 1)
+        self.gridLayout_4.addWidget(self.MoveUpWorkbench_IW, 7, 0, 1, 1)
+
+        self.MoveDownWorkbench_IW = QToolButton(self.frame1)
+        self.MoveDownWorkbench_IW.setObjectName(u"MoveDownWorkbench_IW")
+        self.MoveDownWorkbench_IW.setArrowType(Qt.ArrowType.DownArrow)
+
+        self.gridLayout_4.addWidget(self.MoveDownWorkbench_IW, 8, 0, 1, 1)
 
 
-        self.gridLayout_3.addLayout(self.gridLayout_4, 1, 1, 1, 1)
-
-        self.label_6 = QLabel(self.frame1)
-        self.label_6.setObjectName(u"label_6")
-
-        self.gridLayout_3.addWidget(self.label_6, 0, 0, 1, 3)
+        self.gridLayout_3.addLayout(self.gridLayout_4, 2, 1, 1, 1)
 
 
-        self.gridLayout_23.addWidget(self.frame1, 0, 0, 1, 1)
+        self.gridLayout_23.addWidget(self.frame1, 1, 0, 1, 1)
+
+        self.label_40 = QLabel(self.Workbenches)
+        self.label_40.setObjectName(u"label_40")
+
+        self.gridLayout_23.addWidget(self.label_40, 0, 0, 1, 1)
 
         self.tabWidget.addTab(self.Workbenches, "")
         self.CombineToolbars = QWidget()
@@ -621,25 +657,24 @@ class Ui_Form(object):
         self.gridLayout_8.setObjectName(u"gridLayout_8")
         self.gridLayout_8.setSizeConstraint(QLayout.SizeConstraint.SetDefaultConstraint)
         self.gridLayout_8.setContentsMargins(6, 6, 6, 6)
-        self.CustomToolbarSelector_CP = QComboBox(self.CombineToolbars)
-        self.CustomToolbarSelector_CP.setObjectName(u"CustomToolbarSelector_CP")
-        sizePolicy5 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        self.label_9 = QLabel(self.CombineToolbars)
+        self.label_9.setObjectName(u"label_9")
+        sizePolicy2.setHeightForWidth(self.label_9.sizePolicy().hasHeightForWidth())
+        self.label_9.setSizePolicy(sizePolicy2)
+
+        self.gridLayout_8.addWidget(self.label_9, 0, 0, 1, 1)
+
+        self.RemovePanel_CP = QPushButton(self.CombineToolbars)
+        self.RemovePanel_CP.setObjectName(u"RemovePanel_CP")
+        sizePolicy5 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         sizePolicy5.setHorizontalStretch(0)
         sizePolicy5.setVerticalStretch(0)
-        sizePolicy5.setHeightForWidth(self.CustomToolbarSelector_CP.sizePolicy().hasHeightForWidth())
-        self.CustomToolbarSelector_CP.setSizePolicy(sizePolicy5)
-        self.CustomToolbarSelector_CP.setMinimumSize(QSize(150, 0))
-        self.CustomToolbarSelector_CP.setInsertPolicy(QComboBox.InsertPolicy.InsertAlphabetically)
+        sizePolicy5.setHeightForWidth(self.RemovePanel_CP.sizePolicy().hasHeightForWidth())
+        self.RemovePanel_CP.setSizePolicy(sizePolicy5)
+        self.RemovePanel_CP.setMinimumSize(QSize(100, 0))
+        self.RemovePanel_CP.setBaseSize(QSize(15, 0))
 
-        self.gridLayout_8.addWidget(self.CustomToolbarSelector_CP, 0, 1, 1, 2)
-
-        self.PanelName_CP = QLineEdit(self.CombineToolbars)
-        self.PanelName_CP.setObjectName(u"PanelName_CP")
-        sizePolicy5.setHeightForWidth(self.PanelName_CP.sizePolicy().hasHeightForWidth())
-        self.PanelName_CP.setSizePolicy(sizePolicy5)
-        self.PanelName_CP.setMinimumSize(QSize(120, 0))
-
-        self.gridLayout_8.addWidget(self.PanelName_CP, 2, 1, 2, 2)
+        self.gridLayout_8.addWidget(self.RemovePanel_CP, 0, 3, 1, 1)
 
         self.label_7 = QLabel(self.CombineToolbars)
         self.label_7.setObjectName(u"label_7")
@@ -648,33 +683,17 @@ class Ui_Form(object):
 
         self.gridLayout_8.addWidget(self.label_7, 1, 0, 1, 1)
 
-        self.label_9 = QLabel(self.CombineToolbars)
-        self.label_9.setObjectName(u"label_9")
-        sizePolicy2.setHeightForWidth(self.label_9.sizePolicy().hasHeightForWidth())
-        self.label_9.setSizePolicy(sizePolicy2)
-
-        self.gridLayout_8.addWidget(self.label_9, 0, 0, 1, 1)
-
         self.WorkbenchList_CP = QComboBox(self.CombineToolbars)
         self.WorkbenchList_CP.setObjectName(u"WorkbenchList_CP")
-        sizePolicy5.setHeightForWidth(self.WorkbenchList_CP.sizePolicy().hasHeightForWidth())
-        self.WorkbenchList_CP.setSizePolicy(sizePolicy5)
+        sizePolicy6 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        sizePolicy6.setHorizontalStretch(0)
+        sizePolicy6.setVerticalStretch(0)
+        sizePolicy6.setHeightForWidth(self.WorkbenchList_CP.sizePolicy().hasHeightForWidth())
+        self.WorkbenchList_CP.setSizePolicy(sizePolicy6)
         self.WorkbenchList_CP.setMinimumSize(QSize(0, 0))
         self.WorkbenchList_CP.setInsertPolicy(QComboBox.InsertPolicy.InsertAlphabetically)
 
         self.gridLayout_8.addWidget(self.WorkbenchList_CP, 1, 1, 1, 2)
-
-        self.RemovePanel_CP = QPushButton(self.CombineToolbars)
-        self.RemovePanel_CP.setObjectName(u"RemovePanel_CP")
-        sizePolicy6 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
-        sizePolicy6.setHorizontalStretch(0)
-        sizePolicy6.setVerticalStretch(0)
-        sizePolicy6.setHeightForWidth(self.RemovePanel_CP.sizePolicy().hasHeightForWidth())
-        self.RemovePanel_CP.setSizePolicy(sizePolicy6)
-        self.RemovePanel_CP.setMinimumSize(QSize(100, 0))
-        self.RemovePanel_CP.setBaseSize(QSize(15, 0))
-
-        self.gridLayout_8.addWidget(self.RemovePanel_CP, 0, 3, 1, 1)
 
         self.label_10 = QLabel(self.CombineToolbars)
         self.label_10.setObjectName(u"label_10")
@@ -683,8 +702,25 @@ class Ui_Form(object):
 
         self.gridLayout_8.addWidget(self.label_10, 2, 0, 2, 1)
 
+        self.CustomToolbarSelector_CP = QComboBox(self.CombineToolbars)
+        self.CustomToolbarSelector_CP.setObjectName(u"CustomToolbarSelector_CP")
+        sizePolicy6.setHeightForWidth(self.CustomToolbarSelector_CP.sizePolicy().hasHeightForWidth())
+        self.CustomToolbarSelector_CP.setSizePolicy(sizePolicy6)
+        self.CustomToolbarSelector_CP.setMinimumSize(QSize(150, 0))
+        self.CustomToolbarSelector_CP.setInsertPolicy(QComboBox.InsertPolicy.InsertAlphabetically)
 
-        self.gridLayout_21.addLayout(self.gridLayout_8, 0, 0, 1, 1)
+        self.gridLayout_8.addWidget(self.CustomToolbarSelector_CP, 0, 1, 1, 2)
+
+        self.PanelName_CP = QLineEdit(self.CombineToolbars)
+        self.PanelName_CP.setObjectName(u"PanelName_CP")
+        sizePolicy6.setHeightForWidth(self.PanelName_CP.sizePolicy().hasHeightForWidth())
+        self.PanelName_CP.setSizePolicy(sizePolicy6)
+        self.PanelName_CP.setMinimumSize(QSize(120, 0))
+
+        self.gridLayout_8.addWidget(self.PanelName_CP, 2, 1, 2, 2)
+
+
+        self.gridLayout_21.addLayout(self.gridLayout_8, 1, 0, 1, 1)
 
         self.groupBox_31 = QGroupBox(self.CombineToolbars)
         self.groupBox_31.setObjectName(u"groupBox_31")
@@ -774,22 +810,22 @@ class Ui_Form(object):
         self.gridLayout_9.addLayout(self.gridLayout_12, 1, 1, 1, 1)
 
 
-        self.gridLayout_21.addWidget(self.groupBox_31, 1, 0, 1, 1)
+        self.gridLayout_21.addWidget(self.groupBox_31, 2, 0, 1, 1)
+
+        self.label_34 = QLabel(self.CombineToolbars)
+        self.label_34.setObjectName(u"label_34")
+
+        self.gridLayout_21.addWidget(self.label_34, 0, 0, 1, 1)
 
         self.tabWidget.addTab(self.CombineToolbars, "")
-        self.tab = QWidget()
-        self.tab.setObjectName(u"tab")
-        self.gridLayout_43 = QGridLayout(self.tab)
+        self.DropDownButtons = QWidget()
+        self.DropDownButtons.setObjectName(u"DropDownButtons")
+        self.gridLayout_43 = QGridLayout(self.DropDownButtons)
         self.gridLayout_43.setObjectName(u"gridLayout_43")
-        self.groupBox_5 = QGroupBox(self.tab)
+        self.groupBox_5 = QGroupBox(self.DropDownButtons)
         self.groupBox_5.setObjectName(u"groupBox_5")
         self.gridLayout_50 = QGridLayout(self.groupBox_5)
         self.gridLayout_50.setObjectName(u"gridLayout_50")
-        self.label_23 = QLabel(self.groupBox_5)
-        self.label_23.setObjectName(u"label_23")
-
-        self.gridLayout_50.addWidget(self.label_23, 0, 0, 1, 1)
-
         self.gridLayout_40 = QGridLayout()
         self.gridLayout_40.setObjectName(u"gridLayout_40")
         self.SearchBar_DDB = QLineEdit(self.groupBox_5)
@@ -874,6 +910,14 @@ class Ui_Form(object):
 
         self.gridLayout_36 = QGridLayout()
         self.gridLayout_36.setObjectName(u"gridLayout_36")
+        self.RemoveControl_DDB = QPushButton(self.groupBox_5)
+        self.RemoveControl_DDB.setObjectName(u"RemoveControl_DDB")
+        sizePolicy5.setHeightForWidth(self.RemoveControl_DDB.sizePolicy().hasHeightForWidth())
+        self.RemoveControl_DDB.setSizePolicy(sizePolicy5)
+        self.RemoveControl_DDB.setMinimumSize(QSize(120, 0))
+
+        self.gridLayout_36.addWidget(self.RemoveControl_DDB, 0, 1, 1, 1)
+
         self.NewControl_DDB = QListWidget(self.groupBox_5)
         __qlistwidgetitem9 = QListWidgetItem(self.NewControl_DDB)
         __qlistwidgetitem9.setCheckState(Qt.Checked)
@@ -884,30 +928,22 @@ class Ui_Form(object):
         self.NewControl_DDB.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.NewControl_DDB.setSortingEnabled(False)
 
-        self.gridLayout_36.addWidget(self.NewControl_DDB, 2, 0, 1, 2)
+        self.gridLayout_36.addWidget(self.NewControl_DDB, 3, 0, 1, 2)
 
         self.CreateControl_DDB = QPushButton(self.groupBox_5)
         self.CreateControl_DDB.setObjectName(u"CreateControl_DDB")
 
-        self.gridLayout_36.addWidget(self.CreateControl_DDB, 3, 0, 1, 2)
-
-        self.ControlName_DDB = QLineEdit(self.groupBox_5)
-        self.ControlName_DDB.setObjectName(u"ControlName_DDB")
-
-        self.gridLayout_36.addWidget(self.ControlName_DDB, 1, 0, 1, 2)
-
-        self.RemoveControl_DDB = QPushButton(self.groupBox_5)
-        self.RemoveControl_DDB.setObjectName(u"RemoveControl_DDB")
-        sizePolicy6.setHeightForWidth(self.RemoveControl_DDB.sizePolicy().hasHeightForWidth())
-        self.RemoveControl_DDB.setSizePolicy(sizePolicy6)
-        self.RemoveControl_DDB.setMinimumSize(QSize(120, 0))
-
-        self.gridLayout_36.addWidget(self.RemoveControl_DDB, 0, 1, 1, 1)
+        self.gridLayout_36.addWidget(self.CreateControl_DDB, 4, 0, 1, 2)
 
         self.CommandList_DDB = QComboBox(self.groupBox_5)
         self.CommandList_DDB.setObjectName(u"CommandList_DDB")
 
         self.gridLayout_36.addWidget(self.CommandList_DDB, 0, 0, 1, 1)
+
+        self.ControlName_DDB = QLineEdit(self.groupBox_5)
+        self.ControlName_DDB.setObjectName(u"ControlName_DDB")
+
+        self.gridLayout_36.addWidget(self.ControlName_DDB, 1, 0, 1, 1)
 
 
         self.gridLayout_50.addLayout(self.gridLayout_36, 1, 2, 1, 1)
@@ -915,12 +951,18 @@ class Ui_Form(object):
 
         self.gridLayout_43.addWidget(self.groupBox_5, 1, 3, 1, 1)
 
-        self.tabWidget.addTab(self.tab, "")
-        self.Createnewpanels = QWidget()
-        self.Createnewpanels.setObjectName(u"Createnewpanels")
-        self.gridLayout_35 = QGridLayout(self.Createnewpanels)
+        self.label_23 = QLabel(self.DropDownButtons)
+        self.label_23.setObjectName(u"label_23")
+        self.label_23.setWordWrap(True)
+
+        self.gridLayout_43.addWidget(self.label_23, 0, 3, 1, 1)
+
+        self.tabWidget.addTab(self.DropDownButtons, "")
+        self.CreateNewPanels = QWidget()
+        self.CreateNewPanels.setObjectName(u"CreateNewPanels")
+        self.gridLayout_35 = QGridLayout(self.CreateNewPanels)
         self.gridLayout_35.setObjectName(u"gridLayout_35")
-        self.groupBox = QGroupBox(self.Createnewpanels)
+        self.groupBox = QGroupBox(self.CreateNewPanels)
         self.groupBox.setObjectName(u"groupBox")
         self.gridLayout_37 = QGridLayout(self.groupBox)
         self.gridLayout_37.setObjectName(u"gridLayout_37")
@@ -1035,62 +1077,62 @@ class Ui_Form(object):
         self.gridLayout_37.addLayout(self.gridLayout_46, 2, 2, 1, 1)
 
 
-        self.gridLayout_35.addWidget(self.groupBox, 1, 0, 1, 1)
+        self.gridLayout_35.addWidget(self.groupBox, 2, 0, 1, 1)
 
         self.gridLayout_33 = QGridLayout()
         self.gridLayout_33.setObjectName(u"gridLayout_33")
         self.gridLayout_33.setSizeConstraint(QLayout.SizeConstraint.SetDefaultConstraint)
         self.gridLayout_33.setContentsMargins(6, 6, 6, 6)
-        self.CustomToolbarSelector_NP = QComboBox(self.Createnewpanels)
+        self.CustomToolbarSelector_NP = QComboBox(self.CreateNewPanels)
         self.CustomToolbarSelector_NP.setObjectName(u"CustomToolbarSelector_NP")
-        sizePolicy5.setHeightForWidth(self.CustomToolbarSelector_NP.sizePolicy().hasHeightForWidth())
-        self.CustomToolbarSelector_NP.setSizePolicy(sizePolicy5)
+        sizePolicy6.setHeightForWidth(self.CustomToolbarSelector_NP.sizePolicy().hasHeightForWidth())
+        self.CustomToolbarSelector_NP.setSizePolicy(sizePolicy6)
         self.CustomToolbarSelector_NP.setMinimumSize(QSize(150, 0))
         self.CustomToolbarSelector_NP.setInsertPolicy(QComboBox.InsertPolicy.InsertAlphabetically)
 
         self.gridLayout_33.addWidget(self.CustomToolbarSelector_NP, 0, 1, 1, 2)
 
-        self.PanelName_NP = QLineEdit(self.Createnewpanels)
+        self.PanelName_NP = QLineEdit(self.CreateNewPanels)
         self.PanelName_NP.setObjectName(u"PanelName_NP")
-        sizePolicy5.setHeightForWidth(self.PanelName_NP.sizePolicy().hasHeightForWidth())
-        self.PanelName_NP.setSizePolicy(sizePolicy5)
+        sizePolicy6.setHeightForWidth(self.PanelName_NP.sizePolicy().hasHeightForWidth())
+        self.PanelName_NP.setSizePolicy(sizePolicy6)
         self.PanelName_NP.setMinimumSize(QSize(120, 0))
 
         self.gridLayout_33.addWidget(self.PanelName_NP, 2, 1, 2, 2)
 
-        self.label_17 = QLabel(self.Createnewpanels)
+        self.label_17 = QLabel(self.CreateNewPanels)
         self.label_17.setObjectName(u"label_17")
         sizePolicy2.setHeightForWidth(self.label_17.sizePolicy().hasHeightForWidth())
         self.label_17.setSizePolicy(sizePolicy2)
 
         self.gridLayout_33.addWidget(self.label_17, 1, 0, 1, 1)
 
-        self.label_18 = QLabel(self.Createnewpanels)
+        self.label_18 = QLabel(self.CreateNewPanels)
         self.label_18.setObjectName(u"label_18")
         sizePolicy2.setHeightForWidth(self.label_18.sizePolicy().hasHeightForWidth())
         self.label_18.setSizePolicy(sizePolicy2)
 
         self.gridLayout_33.addWidget(self.label_18, 0, 0, 1, 1)
 
-        self.WorkbenchList_NP = QComboBox(self.Createnewpanels)
+        self.WorkbenchList_NP = QComboBox(self.CreateNewPanels)
         self.WorkbenchList_NP.setObjectName(u"WorkbenchList_NP")
-        sizePolicy5.setHeightForWidth(self.WorkbenchList_NP.sizePolicy().hasHeightForWidth())
-        self.WorkbenchList_NP.setSizePolicy(sizePolicy5)
+        sizePolicy6.setHeightForWidth(self.WorkbenchList_NP.sizePolicy().hasHeightForWidth())
+        self.WorkbenchList_NP.setSizePolicy(sizePolicy6)
         self.WorkbenchList_NP.setMinimumSize(QSize(0, 0))
         self.WorkbenchList_NP.setInsertPolicy(QComboBox.InsertPolicy.InsertAlphabetically)
 
         self.gridLayout_33.addWidget(self.WorkbenchList_NP, 1, 1, 1, 2)
 
-        self.RemovePanel_NP = QPushButton(self.Createnewpanels)
+        self.RemovePanel_NP = QPushButton(self.CreateNewPanels)
         self.RemovePanel_NP.setObjectName(u"RemovePanel_NP")
-        sizePolicy6.setHeightForWidth(self.RemovePanel_NP.sizePolicy().hasHeightForWidth())
-        self.RemovePanel_NP.setSizePolicy(sizePolicy6)
+        sizePolicy5.setHeightForWidth(self.RemovePanel_NP.sizePolicy().hasHeightForWidth())
+        self.RemovePanel_NP.setSizePolicy(sizePolicy5)
         self.RemovePanel_NP.setMinimumSize(QSize(100, 0))
         self.RemovePanel_NP.setBaseSize(QSize(15, 0))
 
         self.gridLayout_33.addWidget(self.RemovePanel_NP, 0, 3, 1, 1)
 
-        self.label_19 = QLabel(self.Createnewpanels)
+        self.label_19 = QLabel(self.CreateNewPanels)
         self.label_19.setObjectName(u"label_19")
         sizePolicy2.setHeightForWidth(self.label_19.sizePolicy().hasHeightForWidth())
         self.label_19.setSizePolicy(sizePolicy2)
@@ -1098,9 +1140,289 @@ class Ui_Form(object):
         self.gridLayout_33.addWidget(self.label_19, 2, 0, 2, 1)
 
 
-        self.gridLayout_35.addLayout(self.gridLayout_33, 0, 0, 1, 1)
+        self.gridLayout_35.addLayout(self.gridLayout_33, 1, 0, 1, 1)
 
-        self.tabWidget.addTab(self.Createnewpanels, "")
+        self.label_35 = QLabel(self.CreateNewPanels)
+        self.label_35.setObjectName(u"label_35")
+
+        self.gridLayout_35.addWidget(self.label_35, 0, 0, 1, 1)
+
+        self.tabWidget.addTab(self.CreateNewPanels, "")
+        self.CreateMacroButtons = QWidget()
+        self.CreateMacroButtons.setObjectName(u"CreateMacroButtons")
+        self.gridLayout_57 = QGridLayout(self.CreateMacroButtons)
+        self.gridLayout_57.setObjectName(u"gridLayout_57")
+        self.label_26 = QLabel(self.CreateMacroButtons)
+        self.label_26.setObjectName(u"label_26")
+        self.label_26.setWordWrap(True)
+
+        self.gridLayout_57.addWidget(self.label_26, 0, 0, 1, 2)
+
+        self.groupBox_7 = QGroupBox(self.CreateMacroButtons)
+        self.groupBox_7.setObjectName(u"groupBox_7")
+        self.gridLayout_25 = QGridLayout(self.groupBox_7)
+        self.gridLayout_25.setObjectName(u"gridLayout_25")
+        self.gridLayout_25.setContentsMargins(6, 6, 6, 6)
+        self.MacroList = QListWidget(self.groupBox_7)
+        self.MacroList.setObjectName(u"MacroList")
+        sizePolicy8 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Maximum)
+        sizePolicy8.setHorizontalStretch(0)
+        sizePolicy8.setVerticalStretch(0)
+        sizePolicy8.setHeightForWidth(self.MacroList.sizePolicy().hasHeightForWidth())
+        self.MacroList.setSizePolicy(sizePolicy8)
+        self.MacroList.setMaximumSize(QSize(16777215, 300))
+        self.MacroList.setFrameShape(QFrame.Shape.Box)
+        self.MacroList.setDragEnabled(True)
+        self.MacroList.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
+        self.MacroList.setSupportedDragActions(Qt.DropAction.IgnoreAction)
+
+        self.gridLayout_25.addWidget(self.MacroList, 0, 0, 1, 1)
+
+
+        self.gridLayout_57.addWidget(self.groupBox_7, 1, 0, 1, 1)
+
+        self.groupBox_6 = QGroupBox(self.CreateMacroButtons)
+        self.groupBox_6.setObjectName(u"groupBox_6")
+        self.gridLayout_54 = QGridLayout(self.groupBox_6)
+        self.gridLayout_54.setObjectName(u"gridLayout_54")
+        self.gridLayout_54.setContentsMargins(6, 6, 6, 6)
+        self.gridLayout_55 = QGridLayout()
+        self.gridLayout_55.setObjectName(u"gridLayout_55")
+        self.gridLayout_55.setHorizontalSpacing(0)
+        self.gridLayout_55.setVerticalSpacing(3)
+        self.SetShortcut = QLineEdit(self.groupBox_6)
+        self.SetShortcut.setObjectName(u"SetShortcut")
+        sizePolicy7.setHeightForWidth(self.SetShortcut.sizePolicy().hasHeightForWidth())
+        self.SetShortcut.setSizePolicy(sizePolicy7)
+        self.SetShortcut.setMinimumSize(QSize(200, 30))
+        self.SetShortcut.setMaximumSize(QSize(16777215, 30))
+        self.SetShortcut.setInputMethodHints(Qt.InputMethodHint.ImhNone)
+        self.SetShortcut.setEchoMode(QLineEdit.EchoMode.Normal)
+        self.SetShortcut.setClearButtonEnabled(True)
+
+        self.gridLayout_55.addWidget(self.SetShortcut, 5, 1, 1, 1)
+
+        self.SetStatusText = QLineEdit(self.groupBox_6)
+        self.SetStatusText.setObjectName(u"SetStatusText")
+        sizePolicy7.setHeightForWidth(self.SetStatusText.sizePolicy().hasHeightForWidth())
+        self.SetStatusText.setSizePolicy(sizePolicy7)
+        self.SetStatusText.setMinimumSize(QSize(200, 30))
+        self.SetStatusText.setMaximumSize(QSize(16777215, 30))
+
+        self.gridLayout_55.addWidget(self.SetStatusText, 3, 1, 1, 1)
+
+        self.SetMenuText = QLineEdit(self.groupBox_6)
+        self.SetMenuText.setObjectName(u"SetMenuText")
+        sizePolicy7.setHeightForWidth(self.SetMenuText.sizePolicy().hasHeightForWidth())
+        self.SetMenuText.setSizePolicy(sizePolicy7)
+        self.SetMenuText.setMinimumSize(QSize(200, 30))
+        self.SetMenuText.setMaximumSize(QSize(16777215, 30))
+
+        self.gridLayout_55.addWidget(self.SetMenuText, 1, 1, 1, 1)
+
+        self.label_27 = QLabel(self.groupBox_6)
+        self.label_27.setObjectName(u"label_27")
+        sizePolicy2.setHeightForWidth(self.label_27.sizePolicy().hasHeightForWidth())
+        self.label_27.setSizePolicy(sizePolicy2)
+        self.label_27.setMinimumSize(QSize(100, 0))
+        self.label_27.setBaseSize(QSize(0, 0))
+
+        self.gridLayout_55.addWidget(self.label_27, 2, 0, 1, 1)
+
+        self.label_28 = QLabel(self.groupBox_6)
+        self.label_28.setObjectName(u"label_28")
+        sizePolicy2.setHeightForWidth(self.label_28.sizePolicy().hasHeightForWidth())
+        self.label_28.setSizePolicy(sizePolicy2)
+        self.label_28.setMinimumSize(QSize(100, 0))
+        self.label_28.setBaseSize(QSize(0, 0))
+
+        self.gridLayout_55.addWidget(self.label_28, 0, 0, 1, 1)
+
+        self.label_29 = QLabel(self.groupBox_6)
+        self.label_29.setObjectName(u"label_29")
+        sizePolicy2.setHeightForWidth(self.label_29.sizePolicy().hasHeightForWidth())
+        self.label_29.setSizePolicy(sizePolicy2)
+        self.label_29.setMinimumSize(QSize(100, 0))
+        self.label_29.setBaseSize(QSize(0, 0))
+
+        self.gridLayout_55.addWidget(self.label_29, 3, 0, 1, 1)
+
+        self.label_30 = QLabel(self.groupBox_6)
+        self.label_30.setObjectName(u"label_30")
+        sizePolicy2.setHeightForWidth(self.label_30.sizePolicy().hasHeightForWidth())
+        self.label_30.setSizePolicy(sizePolicy2)
+        self.label_30.setMinimumSize(QSize(100, 0))
+        self.label_30.setBaseSize(QSize(0, 0))
+
+        self.gridLayout_55.addWidget(self.label_30, 5, 0, 1, 1)
+
+        self.label_31 = QLabel(self.groupBox_6)
+        self.label_31.setObjectName(u"label_31")
+        sizePolicy2.setHeightForWidth(self.label_31.sizePolicy().hasHeightForWidth())
+        self.label_31.setSizePolicy(sizePolicy2)
+        self.label_31.setMinimumSize(QSize(100, 0))
+        self.label_31.setBaseSize(QSize(0, 0))
+
+        self.gridLayout_55.addWidget(self.label_31, 4, 0, 1, 1)
+
+        self.SelectMacro = QComboBox(self.groupBox_6)
+        self.SelectMacro.setObjectName(u"SelectMacro")
+        sizePolicy7.setHeightForWidth(self.SelectMacro.sizePolicy().hasHeightForWidth())
+        self.SelectMacro.setSizePolicy(sizePolicy7)
+        self.SelectMacro.setMinimumSize(QSize(200, 30))
+        self.SelectMacro.setMaximumSize(QSize(16777215, 30))
+        self.SelectMacro.setBaseSize(QSize(0, 0))
+
+        self.gridLayout_55.addWidget(self.SelectMacro, 0, 1, 1, 1)
+
+        self.SetToolTip = QLineEdit(self.groupBox_6)
+        self.SetToolTip.setObjectName(u"SetToolTip")
+        sizePolicy7.setHeightForWidth(self.SetToolTip.sizePolicy().hasHeightForWidth())
+        self.SetToolTip.setSizePolicy(sizePolicy7)
+        self.SetToolTip.setMinimumSize(QSize(200, 30))
+        self.SetToolTip.setMaximumSize(QSize(16777215, 30))
+
+        self.gridLayout_55.addWidget(self.SetToolTip, 2, 1, 1, 1)
+
+        self.label_32 = QLabel(self.groupBox_6)
+        self.label_32.setObjectName(u"label_32")
+        sizePolicy2.setHeightForWidth(self.label_32.sizePolicy().hasHeightForWidth())
+        self.label_32.setSizePolicy(sizePolicy2)
+        self.label_32.setMinimumSize(QSize(100, 0))
+        self.label_32.setBaseSize(QSize(0, 0))
+
+        self.gridLayout_55.addWidget(self.label_32, 1, 0, 1, 1)
+
+        self.SetWhatIsThis = QLineEdit(self.groupBox_6)
+        self.SetWhatIsThis.setObjectName(u"SetWhatIsThis")
+        sizePolicy7.setHeightForWidth(self.SetWhatIsThis.sizePolicy().hasHeightForWidth())
+        self.SetWhatIsThis.setSizePolicy(sizePolicy7)
+        self.SetWhatIsThis.setMinimumSize(QSize(200, 30))
+        self.SetWhatIsThis.setMaximumSize(QSize(16777215, 30))
+
+        self.gridLayout_55.addWidget(self.SetWhatIsThis, 4, 1, 1, 1)
+
+        self.SelectIcon = QToolButton(self.groupBox_6)
+        self.SelectIcon.setObjectName(u"SelectIcon")
+        self.SelectIcon.setMaximumSize(QSize(32, 32))
+
+        self.gridLayout_55.addWidget(self.SelectIcon, 6, 1, 1, 1)
+
+        self.label_33 = QLabel(self.groupBox_6)
+        self.label_33.setObjectName(u"label_33")
+        sizePolicy2.setHeightForWidth(self.label_33.sizePolicy().hasHeightForWidth())
+        self.label_33.setSizePolicy(sizePolicy2)
+        self.label_33.setMinimumSize(QSize(100, 0))
+        self.label_33.setBaseSize(QSize(0, 0))
+
+        self.gridLayout_55.addWidget(self.label_33, 6, 0, 1, 1)
+
+
+        self.gridLayout_54.addLayout(self.gridLayout_55, 0, 0, 1, 1)
+
+        self.verticalSpacer_24 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.gridLayout_54.addItem(self.verticalSpacer_24, 0, 1, 1, 1)
+
+        self.horizontalLayout = QHBoxLayout()
+        self.horizontalLayout.setSpacing(6)
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.horizontalLayout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
+        self.AddButton = QPushButton(self.groupBox_6)
+        self.AddButton.setObjectName(u"AddButton")
+
+        self.horizontalLayout.addWidget(self.AddButton)
+
+        self.RemoveButton = QPushButton(self.groupBox_6)
+        self.RemoveButton.setObjectName(u"RemoveButton")
+
+        self.horizontalLayout.addWidget(self.RemoveButton)
+
+
+        self.gridLayout_54.addLayout(self.horizontalLayout, 2, 0, 1, 1)
+
+
+        self.gridLayout_57.addWidget(self.groupBox_6, 1, 1, 1, 1)
+
+        self.groupBox_8 = QGroupBox(self.CreateMacroButtons)
+        self.groupBox_8.setObjectName(u"groupBox_8")
+        sizePolicy9 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
+        sizePolicy9.setHorizontalStretch(0)
+        sizePolicy9.setVerticalStretch(0)
+        sizePolicy9.setHeightForWidth(self.groupBox_8.sizePolicy().hasHeightForWidth())
+        self.groupBox_8.setSizePolicy(sizePolicy9)
+        self.gridLayout_56 = QGridLayout(self.groupBox_8)
+        self.gridLayout_56.setObjectName(u"gridLayout_56")
+        self.gridLayout_56.setContentsMargins(6, 6, 6, 6)
+        self.ListMacroButtons = QTableWidget(self.groupBox_8)
+        if (self.ListMacroButtons.columnCount() < 6):
+            self.ListMacroButtons.setColumnCount(6)
+        __qtablewidgetitem = QTableWidgetItem()
+        self.ListMacroButtons.setHorizontalHeaderItem(0, __qtablewidgetitem)
+        __qtablewidgetitem1 = QTableWidgetItem()
+        self.ListMacroButtons.setHorizontalHeaderItem(1, __qtablewidgetitem1)
+        __qtablewidgetitem2 = QTableWidgetItem()
+        self.ListMacroButtons.setHorizontalHeaderItem(2, __qtablewidgetitem2)
+        __qtablewidgetitem3 = QTableWidgetItem()
+        self.ListMacroButtons.setHorizontalHeaderItem(3, __qtablewidgetitem3)
+        __qtablewidgetitem4 = QTableWidgetItem()
+        self.ListMacroButtons.setHorizontalHeaderItem(4, __qtablewidgetitem4)
+        if (self.ListMacroButtons.rowCount() < 6):
+            self.ListMacroButtons.setRowCount(6)
+        __qtablewidgetitem5 = QTableWidgetItem()
+        self.ListMacroButtons.setVerticalHeaderItem(0, __qtablewidgetitem5)
+        __qtablewidgetitem6 = QTableWidgetItem()
+        self.ListMacroButtons.setVerticalHeaderItem(1, __qtablewidgetitem6)
+        __qtablewidgetitem7 = QTableWidgetItem()
+        self.ListMacroButtons.setVerticalHeaderItem(2, __qtablewidgetitem7)
+        __qtablewidgetitem8 = QTableWidgetItem()
+        self.ListMacroButtons.setVerticalHeaderItem(3, __qtablewidgetitem8)
+        __qtablewidgetitem9 = QTableWidgetItem()
+        self.ListMacroButtons.setVerticalHeaderItem(4, __qtablewidgetitem9)
+        __qtablewidgetitem10 = QTableWidgetItem()
+        self.ListMacroButtons.setVerticalHeaderItem(5, __qtablewidgetitem10)
+        __qtablewidgetitem11 = QTableWidgetItem()
+        __qtablewidgetitem11.setFlags(Qt.ItemIsSelectable|Qt.ItemIsEnabled)
+        self.ListMacroButtons.setItem(0, 0, __qtablewidgetitem11)
+        self.ListMacroButtons.setObjectName(u"ListMacroButtons")
+        sizePolicy10 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        sizePolicy10.setHorizontalStretch(0)
+        sizePolicy10.setVerticalStretch(0)
+        sizePolicy10.setHeightForWidth(self.ListMacroButtons.sizePolicy().hasHeightForWidth())
+        self.ListMacroButtons.setSizePolicy(sizePolicy10)
+        self.ListMacroButtons.setFrameShape(QFrame.Shape.Box)
+        self.ListMacroButtons.setEditTriggers(QAbstractItemView.EditTrigger.AllEditTriggers)
+        self.ListMacroButtons.setTabKeyNavigation(False)
+        self.ListMacroButtons.setProperty(u"showDropIndicator", False)
+        self.ListMacroButtons.setDragDropOverwriteMode(False)
+        self.ListMacroButtons.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self.ListMacroButtons.setTextElideMode(Qt.TextElideMode.ElideRight)
+        self.ListMacroButtons.setShowGrid(False)
+        self.ListMacroButtons.setSupportedDragActions(Qt.DropAction.IgnoreAction)
+        self.ListMacroButtons.horizontalHeader().setVisible(False)
+        self.ListMacroButtons.horizontalHeader().setHighlightSections(False)
+        self.ListMacroButtons.verticalHeader().setVisible(False)
+        self.ListMacroButtons.verticalHeader().setHighlightSections(False)
+
+        self.gridLayout_56.addWidget(self.ListMacroButtons, 0, 1, 1, 2)
+
+        self.BrowseIcons = QPushButton(self.groupBox_8)
+        self.BrowseIcons.setObjectName(u"BrowseIcons")
+
+        self.gridLayout_56.addWidget(self.BrowseIcons, 1, 1, 1, 1)
+
+        self.horizontalSpacer_5 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout_56.addItem(self.horizontalSpacer_5, 1, 2, 1, 1)
+
+        self.verticalSpacer_25 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.gridLayout_56.addItem(self.verticalSpacer_25, 2, 2, 1, 1)
+
+
+        self.gridLayout_57.addWidget(self.groupBox_8, 2, 0, 1, 2)
+
+        self.tabWidget.addTab(self.CreateMacroButtons, "")
         self.RibbonDesign = QWidget()
         self.RibbonDesign.setObjectName(u"RibbonDesign")
         sizePolicy3.setHeightForWidth(self.RibbonDesign.sizePolicy().hasHeightForWidth())
@@ -1121,11 +1443,11 @@ class Ui_Form(object):
 
         self.WorkbenchList_RD = QComboBox(self.RibbonDesign)
         self.WorkbenchList_RD.setObjectName(u"WorkbenchList_RD")
-        sizePolicy8 = QSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Fixed)
-        sizePolicy8.setHorizontalStretch(0)
-        sizePolicy8.setVerticalStretch(0)
-        sizePolicy8.setHeightForWidth(self.WorkbenchList_RD.sizePolicy().hasHeightForWidth())
-        self.WorkbenchList_RD.setSizePolicy(sizePolicy8)
+        sizePolicy11 = QSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Fixed)
+        sizePolicy11.setHorizontalStretch(0)
+        sizePolicy11.setVerticalStretch(0)
+        sizePolicy11.setHeightForWidth(self.WorkbenchList_RD.sizePolicy().hasHeightForWidth())
+        self.WorkbenchList_RD.setSizePolicy(sizePolicy11)
         self.WorkbenchList_RD.setInsertPolicy(QComboBox.InsertPolicy.InsertAlphabetically)
 
         self.gridLayout_5.addWidget(self.WorkbenchList_RD, 0, 1, 1, 1)
@@ -1142,177 +1464,41 @@ class Ui_Form(object):
         self.gridLayout_5.addWidget(self.label, 0, 0, 1, 1)
 
 
-        self.gridLayout_15.addLayout(self.gridLayout_5, 0, 0, 1, 1)
-
-        self.gridLayout_16 = QGridLayout()
-        self.gridLayout_16.setSpacing(0)
-        self.gridLayout_16.setObjectName(u"gridLayout_16")
-        self.gridLayout_16.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
-        self.gridLayout_16.setContentsMargins(0, 0, 0, 0)
-        self.frame2 = QFrame(self.RibbonDesign)
-        self.frame2.setObjectName(u"frame2")
-        sizePolicy3.setHeightForWidth(self.frame2.sizePolicy().hasHeightForWidth())
-        self.frame2.setSizePolicy(sizePolicy3)
-        self.frame2.setMinimumSize(QSize(506, 0))
-        self.frame2.setFrameShape(QFrame.Shape.StyledPanel)
-        self.gridLayout_14 = QGridLayout(self.frame2)
-        self.gridLayout_14.setSpacing(6)
-        self.gridLayout_14.setObjectName(u"gridLayout_14")
-        self.gridLayout_14.setContentsMargins(6, 6, 6, 6)
-        self.horizontalSpacer_4 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.gridLayout_14.addItem(self.horizontalSpacer_4, 2, 0, 1, 1)
-
-        self.label_12 = QLabel(self.frame2)
-        self.label_12.setObjectName(u"label_12")
-        font2 = QFont()
-        font2.setBold(True)
-        font2.setStyleStrategy(QFont.NoAntialias)
-        self.label_12.setFont(font2)
-
-        self.gridLayout_14.addWidget(self.label_12, 0, 0, 1, 5)
-
-        self.AddSeparator_RD = QPushButton(self.frame2)
-        self.AddSeparator_RD.setObjectName(u"AddSeparator_RD")
-        self.AddSeparator_RD.setMinimumSize(QSize(100, 0))
-        self.AddSeparator_RD.setFont(font1)
-
-        self.gridLayout_14.addWidget(self.AddSeparator_RD, 2, 1, 1, 1)
-
-        self.RemoveSeparator_RD = QPushButton(self.frame2)
-        self.RemoveSeparator_RD.setObjectName(u"RemoveSeparator_RD")
-        self.RemoveSeparator_RD.setMinimumSize(QSize(100, 0))
-        self.RemoveSeparator_RD.setFont(font1)
-
-        self.gridLayout_14.addWidget(self.RemoveSeparator_RD, 2, 2, 1, 1)
-
-        self.horizontalSpacer_12 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.gridLayout_14.addItem(self.horizontalSpacer_12, 2, 3, 1, 1)
-
-        self.verticalLayout = QVBoxLayout()
-        self.verticalLayout.setObjectName(u"verticalLayout")
-        self.verticalSpacer_9 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
-
-        self.verticalLayout.addItem(self.verticalSpacer_9)
-
-        self.MoveUp_RibbonCommand_RD = QToolButton(self.frame2)
-        self.MoveUp_RibbonCommand_RD.setObjectName(u"MoveUp_RibbonCommand_RD")
-        self.MoveUp_RibbonCommand_RD.setText(u"...")
-        self.MoveUp_RibbonCommand_RD.setArrowType(Qt.ArrowType.UpArrow)
-
-        self.verticalLayout.addWidget(self.MoveUp_RibbonCommand_RD)
-
-        self.MoveDown_RibbonCommand_RD = QToolButton(self.frame2)
-        self.MoveDown_RibbonCommand_RD.setObjectName(u"MoveDown_RibbonCommand_RD")
-        self.MoveDown_RibbonCommand_RD.setText(u"...")
-        self.MoveDown_RibbonCommand_RD.setArrowType(Qt.ArrowType.DownArrow)
-
-        self.verticalLayout.addWidget(self.MoveDown_RibbonCommand_RD)
-
-        self.verticalSpacer_8 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
-
-        self.verticalLayout.addItem(self.verticalSpacer_8)
-
-
-        self.gridLayout_14.addLayout(self.verticalLayout, 1, 4, 1, 1)
-
-        self.CommandTable_RD = QTableWidget(self.frame2)
-        if (self.CommandTable_RD.columnCount() < 5):
-            self.CommandTable_RD.setColumnCount(5)
-        __qtablewidgetitem = QTableWidgetItem()
-        self.CommandTable_RD.setHorizontalHeaderItem(0, __qtablewidgetitem)
-        __qtablewidgetitem1 = QTableWidgetItem()
-        self.CommandTable_RD.setHorizontalHeaderItem(1, __qtablewidgetitem1)
-        __qtablewidgetitem2 = QTableWidgetItem()
-        self.CommandTable_RD.setHorizontalHeaderItem(2, __qtablewidgetitem2)
-        __qtablewidgetitem3 = QTableWidgetItem()
-        self.CommandTable_RD.setHorizontalHeaderItem(3, __qtablewidgetitem3)
-        __qtablewidgetitem4 = QTableWidgetItem()
-        self.CommandTable_RD.setHorizontalHeaderItem(4, __qtablewidgetitem4)
-        if (self.CommandTable_RD.rowCount() < 1):
-            self.CommandTable_RD.setRowCount(1)
-        __qtablewidgetitem5 = QTableWidgetItem()
-        __qtablewidgetitem5.setFlags(Qt.ItemIsSelectable|Qt.ItemIsEnabled)
-        self.CommandTable_RD.setItem(0, 0, __qtablewidgetitem5)
-        brush = QBrush(QColor(0, 0, 0, 255))
-        brush.setStyle(Qt.BrushStyle.NoBrush)
-        __qtablewidgetitem6 = QTableWidgetItem()
-        __qtablewidgetitem6.setCheckState(Qt.Checked)
-        __qtablewidgetitem6.setTextAlignment(Qt.AlignCenter)
-        __qtablewidgetitem6.setBackground(brush)
-        __qtablewidgetitem6.setFlags(Qt.ItemIsSelectable|Qt.ItemIsUserCheckable|Qt.ItemIsEnabled)
-        self.CommandTable_RD.setItem(0, 1, __qtablewidgetitem6)
-        __qtablewidgetitem7 = QTableWidgetItem()
-        __qtablewidgetitem7.setCheckState(Qt.Checked)
-        __qtablewidgetitem7.setTextAlignment(Qt.AlignCenter)
-        __qtablewidgetitem7.setFlags(Qt.ItemIsSelectable|Qt.ItemIsUserCheckable|Qt.ItemIsEnabled)
-        self.CommandTable_RD.setItem(0, 2, __qtablewidgetitem7)
-        __qtablewidgetitem8 = QTableWidgetItem()
-        __qtablewidgetitem8.setCheckState(Qt.Checked)
-        __qtablewidgetitem8.setTextAlignment(Qt.AlignCenter)
-        __qtablewidgetitem8.setFlags(Qt.ItemIsSelectable|Qt.ItemIsUserCheckable|Qt.ItemIsEnabled)
-        self.CommandTable_RD.setItem(0, 3, __qtablewidgetitem8)
-        __qtablewidgetitem9 = QTableWidgetItem()
-        __qtablewidgetitem9.setCheckState(Qt.Checked)
-        self.CommandTable_RD.setItem(0, 4, __qtablewidgetitem9)
-        self.CommandTable_RD.setObjectName(u"CommandTable_RD")
-        sizePolicy3.setHeightForWidth(self.CommandTable_RD.sizePolicy().hasHeightForWidth())
-        self.CommandTable_RD.setSizePolicy(sizePolicy3)
-        self.CommandTable_RD.setMinimumSize(QSize(470, 300))
-        self.CommandTable_RD.setSizeIncrement(QSize(5, 5))
-        self.CommandTable_RD.setBaseSize(QSize(300, 500))
-        self.CommandTable_RD.setStyleSheet(u"border-color: rgb(167, 167rgb(217, 217, 217), 167);")
-        self.CommandTable_RD.setFrameShape(QFrame.Shape.StyledPanel)
-        self.CommandTable_RD.setFrameShadow(QFrame.Shadow.Sunken)
-        self.CommandTable_RD.setSizeAdjustPolicy(QAbstractScrollArea.SizeAdjustPolicy.AdjustToContents)
-        self.CommandTable_RD.setAlternatingRowColors(True)
-        self.CommandTable_RD.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.CommandTable_RD.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
-        self.CommandTable_RD.setIconSize(QSize(16, 16))
-        self.CommandTable_RD.horizontalHeader().setVisible(False)
-        self.CommandTable_RD.horizontalHeader().setCascadingSectionResizes(False)
-        self.CommandTable_RD.horizontalHeader().setProperty(u"showSortIndicator", False)
-        self.CommandTable_RD.verticalHeader().setVisible(False)
-
-        self.gridLayout_14.addWidget(self.CommandTable_RD, 1, 0, 1, 4)
-
-
-        self.gridLayout_16.addWidget(self.frame2, 1, 0, 1, 5)
-
-
-        self.gridLayout_15.addLayout(self.gridLayout_16, 1, 2, 1, 1)
+        self.gridLayout_15.addLayout(self.gridLayout_5, 1, 0, 1, 1)
 
         self.gridLayout_19 = QGridLayout()
         self.gridLayout_19.setSpacing(0)
         self.gridLayout_19.setObjectName(u"gridLayout_19")
         self.gridLayout_19.setSizeConstraint(QLayout.SizeConstraint.SetDefaultConstraint)
-        self.frame3 = QFrame(self.RibbonDesign)
-        self.frame3.setObjectName(u"frame3")
-        sizePolicy3.setHeightForWidth(self.frame3.sizePolicy().hasHeightForWidth())
-        self.frame3.setSizePolicy(sizePolicy3)
-        self.frame3.setMinimumSize(QSize(350, 0))
-        self.frame3.setBaseSize(QSize(350, 0))
-        self.frame3.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame3.setFrameShadow(QFrame.Shadow.Plain)
-        self.gridLayout_13 = QGridLayout(self.frame3)
+        self.frame2 = QFrame(self.RibbonDesign)
+        self.frame2.setObjectName(u"frame2")
+        sizePolicy3.setHeightForWidth(self.frame2.sizePolicy().hasHeightForWidth())
+        self.frame2.setSizePolicy(sizePolicy3)
+        self.frame2.setMinimumSize(QSize(350, 0))
+        self.frame2.setBaseSize(QSize(350, 0))
+        self.frame2.setFrameShape(QFrame.Shape.StyledPanel)
+        self.frame2.setFrameShadow(QFrame.Shadow.Plain)
+        self.gridLayout_13 = QGridLayout(self.frame2)
         self.gridLayout_13.setObjectName(u"gridLayout_13")
         self.gridLayout_13.setSizeConstraint(QLayout.SizeConstraint.SetDefaultConstraint)
         self.gridLayout_13.setVerticalSpacing(6)
         self.gridLayout_13.setContentsMargins(6, 6, 0, 6)
-        self.label_4 = QLabel(self.frame3)
+        self.label_4 = QLabel(self.frame2)
         self.label_4.setObjectName(u"label_4")
+        font2 = QFont()
+        font2.setBold(True)
+        font2.setStyleStrategy(QFont.NoAntialias)
         self.label_4.setFont(font2)
 
         self.gridLayout_13.addWidget(self.label_4, 0, 0, 1, 1)
 
-        self.IconOnly_RD = QCheckBox(self.frame3)
+        self.IconOnly_RD = QCheckBox(self.frame2)
         self.IconOnly_RD.setObjectName(u"IconOnly_RD")
         self.IconOnly_RD.setMinimumSize(QSize(0, 34))
 
         self.gridLayout_13.addWidget(self.IconOnly_RD, 2, 0, 1, 1)
 
-        self.PanelOrder_RD = QListWidget(self.frame3)
+        self.PanelOrder_RD = QListWidget(self.frame2)
         __qlistwidgetitem12 = QListWidgetItem(self.PanelOrder_RD)
         __qlistwidgetitem12.setCheckState(Qt.Checked)
         self.PanelOrder_RD.setObjectName(u"PanelOrder_RD")
@@ -1326,10 +1512,10 @@ class Ui_Form(object):
         self.gridLayout_13.addWidget(self.PanelOrder_RD, 1, 0, 1, 1)
 
 
-        self.gridLayout_19.addWidget(self.frame3, 1, 0, 1, 1)
+        self.gridLayout_19.addWidget(self.frame2, 1, 0, 1, 1)
 
 
-        self.gridLayout_15.addLayout(self.gridLayout_19, 1, 0, 1, 1)
+        self.gridLayout_15.addLayout(self.gridLayout_19, 2, 0, 1, 1)
 
         self.gridLayout_20 = QGridLayout()
         self.gridLayout_20.setObjectName(u"gridLayout_20")
@@ -1356,37 +1542,160 @@ class Ui_Form(object):
         self.gridLayout_20.addItem(self.verticalSpacer_11, 3, 0, 1, 1)
 
 
+        self.gridLayout_15.addLayout(self.gridLayout_20, 2, 1, 1, 1)
 
-        self.gridLayout_15.addLayout(self.gridLayout_20, 1, 1, 1, 1)
+        self.gridLayout_16 = QGridLayout()
+        self.gridLayout_16.setSpacing(0)
+        self.gridLayout_16.setObjectName(u"gridLayout_16")
+        self.gridLayout_16.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
+        self.gridLayout_16.setContentsMargins(0, 0, 0, 0)
+        self.frame3 = QFrame(self.RibbonDesign)
+        self.frame3.setObjectName(u"frame3")
+        sizePolicy3.setHeightForWidth(self.frame3.sizePolicy().hasHeightForWidth())
+        self.frame3.setSizePolicy(sizePolicy3)
+        self.frame3.setMinimumSize(QSize(506, 0))
+        self.frame3.setFrameShape(QFrame.Shape.StyledPanel)
+        self.gridLayout_14 = QGridLayout(self.frame3)
+        self.gridLayout_14.setSpacing(6)
+        self.gridLayout_14.setObjectName(u"gridLayout_14")
+        self.gridLayout_14.setContentsMargins(6, 6, 6, 6)
+        self.horizontalSpacer_4 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout_14.addItem(self.horizontalSpacer_4, 2, 0, 1, 1)
+
+        self.label_12 = QLabel(self.frame3)
+        self.label_12.setObjectName(u"label_12")
+        self.label_12.setFont(font2)
+
+        self.gridLayout_14.addWidget(self.label_12, 0, 0, 1, 5)
+
+        self.AddSeparator_RD = QPushButton(self.frame3)
+        self.AddSeparator_RD.setObjectName(u"AddSeparator_RD")
+        self.AddSeparator_RD.setMinimumSize(QSize(100, 0))
+        self.AddSeparator_RD.setFont(font1)
+
+        self.gridLayout_14.addWidget(self.AddSeparator_RD, 2, 1, 1, 1)
+
+        self.RemoveSeparator_RD = QPushButton(self.frame3)
+        self.RemoveSeparator_RD.setObjectName(u"RemoveSeparator_RD")
+        self.RemoveSeparator_RD.setMinimumSize(QSize(100, 0))
+        self.RemoveSeparator_RD.setFont(font1)
+
+        self.gridLayout_14.addWidget(self.RemoveSeparator_RD, 2, 2, 1, 1)
+
+        self.horizontalSpacer_12 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout_14.addItem(self.horizontalSpacer_12, 2, 3, 1, 1)
+
+        self.verticalLayout = QVBoxLayout()
+        self.verticalLayout.setObjectName(u"verticalLayout")
+        self.verticalSpacer_9 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.verticalLayout.addItem(self.verticalSpacer_9)
+
+        self.MoveUp_RibbonCommand_RD = QToolButton(self.frame3)
+        self.MoveUp_RibbonCommand_RD.setObjectName(u"MoveUp_RibbonCommand_RD")
+        self.MoveUp_RibbonCommand_RD.setText(u"...")
+        self.MoveUp_RibbonCommand_RD.setArrowType(Qt.ArrowType.UpArrow)
+
+        self.verticalLayout.addWidget(self.MoveUp_RibbonCommand_RD)
+
+        self.MoveDown_RibbonCommand_RD = QToolButton(self.frame3)
+        self.MoveDown_RibbonCommand_RD.setObjectName(u"MoveDown_RibbonCommand_RD")
+        self.MoveDown_RibbonCommand_RD.setText(u"...")
+        self.MoveDown_RibbonCommand_RD.setArrowType(Qt.ArrowType.DownArrow)
+
+        self.verticalLayout.addWidget(self.MoveDown_RibbonCommand_RD)
+
+        self.verticalSpacer_8 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.verticalLayout.addItem(self.verticalSpacer_8)
+
+
+        self.gridLayout_14.addLayout(self.verticalLayout, 1, 4, 1, 1)
+
+        self.CommandTable_RD = QTableWidget(self.frame3)
+        if (self.CommandTable_RD.columnCount() < 5):
+            self.CommandTable_RD.setColumnCount(5)
+        __qtablewidgetitem12 = QTableWidgetItem()
+        self.CommandTable_RD.setHorizontalHeaderItem(0, __qtablewidgetitem12)
+        __qtablewidgetitem13 = QTableWidgetItem()
+        self.CommandTable_RD.setHorizontalHeaderItem(1, __qtablewidgetitem13)
+        __qtablewidgetitem14 = QTableWidgetItem()
+        self.CommandTable_RD.setHorizontalHeaderItem(2, __qtablewidgetitem14)
+        __qtablewidgetitem15 = QTableWidgetItem()
+        self.CommandTable_RD.setHorizontalHeaderItem(3, __qtablewidgetitem15)
+        __qtablewidgetitem16 = QTableWidgetItem()
+        self.CommandTable_RD.setHorizontalHeaderItem(4, __qtablewidgetitem16)
+        if (self.CommandTable_RD.rowCount() < 1):
+            self.CommandTable_RD.setRowCount(1)
+        __qtablewidgetitem17 = QTableWidgetItem()
+        __qtablewidgetitem17.setFlags(Qt.ItemIsSelectable|Qt.ItemIsEnabled)
+        self.CommandTable_RD.setItem(0, 0, __qtablewidgetitem17)
+        brush = QBrush(QColor(0, 0, 0, 255))
+        brush.setStyle(Qt.BrushStyle.NoBrush)
+        __qtablewidgetitem18 = QTableWidgetItem()
+        __qtablewidgetitem18.setCheckState(Qt.Checked)
+        __qtablewidgetitem18.setTextAlignment(Qt.AlignCenter)
+        __qtablewidgetitem18.setBackground(brush)
+        __qtablewidgetitem18.setFlags(Qt.ItemIsSelectable|Qt.ItemIsUserCheckable|Qt.ItemIsEnabled)
+        self.CommandTable_RD.setItem(0, 1, __qtablewidgetitem18)
+        __qtablewidgetitem19 = QTableWidgetItem()
+        __qtablewidgetitem19.setCheckState(Qt.Checked)
+        __qtablewidgetitem19.setTextAlignment(Qt.AlignCenter)
+        __qtablewidgetitem19.setFlags(Qt.ItemIsSelectable|Qt.ItemIsUserCheckable|Qt.ItemIsEnabled)
+        self.CommandTable_RD.setItem(0, 2, __qtablewidgetitem19)
+        __qtablewidgetitem20 = QTableWidgetItem()
+        __qtablewidgetitem20.setCheckState(Qt.Checked)
+        __qtablewidgetitem20.setTextAlignment(Qt.AlignCenter)
+        __qtablewidgetitem20.setFlags(Qt.ItemIsSelectable|Qt.ItemIsUserCheckable|Qt.ItemIsEnabled)
+        self.CommandTable_RD.setItem(0, 3, __qtablewidgetitem20)
+        __qtablewidgetitem21 = QTableWidgetItem()
+        __qtablewidgetitem21.setCheckState(Qt.Checked)
+        self.CommandTable_RD.setItem(0, 4, __qtablewidgetitem21)
+        self.CommandTable_RD.setObjectName(u"CommandTable_RD")
+        sizePolicy3.setHeightForWidth(self.CommandTable_RD.sizePolicy().hasHeightForWidth())
+        self.CommandTable_RD.setSizePolicy(sizePolicy3)
+        self.CommandTable_RD.setMinimumSize(QSize(470, 300))
+        self.CommandTable_RD.setSizeIncrement(QSize(5, 5))
+        self.CommandTable_RD.setBaseSize(QSize(300, 500))
+        self.CommandTable_RD.setStyleSheet(u"border-color: rgb(167, 167rgb(217, 217, 217), 167);")
+        self.CommandTable_RD.setFrameShape(QFrame.Shape.StyledPanel)
+        self.CommandTable_RD.setFrameShadow(QFrame.Shadow.Sunken)
+        self.CommandTable_RD.setSizeAdjustPolicy(QAbstractScrollArea.SizeAdjustPolicy.AdjustToContents)
+        self.CommandTable_RD.setAlternatingRowColors(True)
+        self.CommandTable_RD.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.CommandTable_RD.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
+        self.CommandTable_RD.setIconSize(QSize(16, 16))
+        self.CommandTable_RD.horizontalHeader().setVisible(False)
+        self.CommandTable_RD.horizontalHeader().setCascadingSectionResizes(False)
+        self.CommandTable_RD.horizontalHeader().setProperty(u"showSortIndicator", False)
+        self.CommandTable_RD.verticalHeader().setVisible(False)
+
+        self.gridLayout_14.addWidget(self.CommandTable_RD, 1, 0, 1, 4)
+
+
+        self.gridLayout_16.addWidget(self.frame3, 1, 0, 1, 5)
+
+
+        self.gridLayout_15.addLayout(self.gridLayout_16, 2, 2, 1, 1)
+
+        self.label_36 = QLabel(self.RibbonDesign)
+        self.label_36.setObjectName(u"label_36")
+
+        self.gridLayout_15.addWidget(self.label_36, 0, 0, 1, 3)
 
         self.tabWidget.addTab(self.RibbonDesign, "")
 
-        self.gridLayout_26.addWidget(self.tabWidget, 0, 1, 1, 1)
+        self.gridLayout_26.addWidget(self.tabWidget, 0, 0, 1, 1)
 
         self.scrollArea.setWidget(self.scrollAreaWidgetContents)
 
-        self.gridLayout_6.addWidget(self.scrollArea, 1, 0, 1, 11)
-
-        self.Cancel = QPushButton(Form)
-        self.Cancel.setObjectName(u"Cancel")
-
-        self.gridLayout_6.addWidget(self.Cancel, 3, 7, 1, 1)
-
-        self.HelpButton = QToolButton(Form)
-        self.HelpButton.setObjectName(u"HelpButton")
-        self.HelpButton.setText(u"...")
-
-        self.gridLayout_6.addWidget(self.HelpButton, 3, 10, 1, 1)
+        self.gridLayout_6.addWidget(self.scrollArea, 1, 0, 1, 13)
 
         self.horizontalSpacer_3 = QSpacerItem(10, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
 
-        self.gridLayout_6.addItem(self.horizontalSpacer_3, 3, 9, 1, 1)
-
-        self.RestoreJson = QPushButton(Form)
-        self.RestoreJson.setObjectName(u"RestoreJson")
-        self.RestoreJson.setEnabled(True)
-
-        self.gridLayout_6.addWidget(self.RestoreJson, 3, 2, 1, 1)
+        self.gridLayout_6.addItem(self.horizontalSpacer_3, 3, 11, 1, 1)
 
         self.ResetJson = QPushButton(Form)
         self.ResetJson.setObjectName(u"ResetJson")
@@ -1394,9 +1703,16 @@ class Ui_Form(object):
 
         self.gridLayout_6.addWidget(self.ResetJson, 3, 0, 1, 1)
 
-        self.horizontalSpacer = QSpacerItem(10, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
+        self.HelpButton = QToolButton(Form)
+        self.HelpButton.setObjectName(u"HelpButton")
+        self.HelpButton.setText(u"...")
 
-        self.gridLayout_6.addItem(self.horizontalSpacer, 3, 1, 1, 1)
+        self.gridLayout_6.addWidget(self.HelpButton, 3, 12, 1, 1)
+
+        self.Cancel = QPushButton(Form)
+        self.Cancel.setObjectName(u"Cancel")
+
+        self.gridLayout_6.addWidget(self.Cancel, 3, 9, 1, 1)
 
         self.gridLayout_28 = QGridLayout()
         self.gridLayout_28.setObjectName(u"gridLayout_28")
@@ -1410,8 +1726,8 @@ class Ui_Form(object):
 
         self.LoadWB = QPushButton(Form)
         self.LoadWB.setObjectName(u"LoadWB")
-        sizePolicy6.setHeightForWidth(self.LoadWB.sizePolicy().hasHeightForWidth())
-        self.LoadWB.setSizePolicy(sizePolicy6)
+        sizePolicy5.setHeightForWidth(self.LoadWB.sizePolicy().hasHeightForWidth())
+        self.LoadWB.setSizePolicy(sizePolicy5)
         self.LoadWB.setMinimumSize(QSize(10, 10))
         icon = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.ViewRefresh))
         self.LoadWB.setIcon(icon)
@@ -1428,7 +1744,27 @@ class Ui_Form(object):
         self.gridLayout_28.addWidget(self.TimeStamp_Reloaded, 1, 2, 1, 1)
 
 
-        self.gridLayout_6.addLayout(self.gridLayout_28, 2, 0, 1, 11)
+        self.gridLayout_6.addLayout(self.gridLayout_28, 2, 0, 1, 13)
+
+        self.RestoreJson = QPushButton(Form)
+        self.RestoreJson.setObjectName(u"RestoreJson")
+        self.RestoreJson.setEnabled(True)
+
+        self.gridLayout_6.addWidget(self.RestoreJson, 3, 2, 1, 1)
+
+        self.horizontalSpacer = QSpacerItem(10, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout_6.addItem(self.horizontalSpacer, 3, 1, 1, 1)
+
+        self.Close = QPushButton(Form)
+        self.Close.setObjectName(u"Close")
+
+        self.gridLayout_6.addWidget(self.Close, 3, 7, 1, 1)
+
+        self.SaveCurrentLayout = QPushButton(Form)
+        self.SaveCurrentLayout.setObjectName(u"SaveCurrentLayout")
+
+        self.gridLayout_6.addWidget(self.SaveCurrentLayout, 3, 6, 1, 1)
 
 
         self.gridLayout_53.addLayout(self.gridLayout_6, 1, 0, 1, 1)
@@ -1436,7 +1772,7 @@ class Ui_Form(object):
 
         self.retranslateUi(Form)
 
-        self.tabWidget.setCurrentIndex(7)
+        self.tabWidget.setCurrentIndex(3)
 
 
         QMetaObject.connectSlotsByName(Form)
@@ -1444,14 +1780,14 @@ class Ui_Form(object):
 
     def retranslateUi(self, Form):
         Form.setWindowTitle(QCoreApplication.translate("Form", u"Ribbon design", None))
-        self.Close_2.setText(QCoreApplication.translate("Form", u"Ok", None))
         self.Cancel_2.setText(QCoreApplication.translate("Form", u"Cancel", None))
 #if QT_CONFIG(shortcut)
         self.Cancel_2.setShortcut(QCoreApplication.translate("Form", u"Esc", None))
 #endif // QT_CONFIG(shortcut)
-        self.UpdateJson_2.setText(QCoreApplication.translate("Form", u"Apply", None))
-        self.UpdateJson.setText(QCoreApplication.translate("Form", u"Apply", None))
-        self.Close.setText(QCoreApplication.translate("Form", u"Ok", None))
+        self.UpdateJson_2.setText(QCoreApplication.translate("Form", u"Save", None))
+        self.Close_2.setText(QCoreApplication.translate("Form", u"Save and restart", None))
+        self.SaveCurrentLayout_2.setText(QCoreApplication.translate("Form", u"Save current layout and restart", None))
+        self.UpdateJson.setText(QCoreApplication.translate("Form", u"Save", None))
         self.SetupBox.setTitle(QCoreApplication.translate("Form", u"Set inital button size - Workbenches", None))
         self.label_15.setText(QCoreApplication.translate("Form", u"Set all buttons to: ", None))
         self.DefaultButtonSize_IS_Workbenches.setItemText(0, QCoreApplication.translate("Form", u"Small", None))
@@ -1485,6 +1821,8 @@ class Ui_Form(object):
         self.groupBox_4.setTitle(QCoreApplication.translate("Form", u"Default custom panel position", None))
         self.CustomPanelPositionLeft.setText(QCoreApplication.translate("Form", u"Position custom panels left", None))
         self.CustomPanelPositionRight.setText(QCoreApplication.translate("Form", u"Position custom panels right", None))
+        self.label_37.setText(QCoreApplication.translate("Form", u"Set the inital settings for the ribbon layout.\n"
+"", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.InItialSetup), QCoreApplication.translate("Form", u"Initial setup", None))
 #if QT_CONFIG(tooltip)
         self.MoveUp_Command_QC.setToolTip(QCoreApplication.translate("Form", u"Move up", None))
@@ -1519,6 +1857,8 @@ class Ui_Form(object):
 
         self.RemoveSeparator_QC.setText(QCoreApplication.translate("Form", u"Remove separator", None))
         self.AddSeparator_QC.setText(QCoreApplication.translate("Form", u"Add separator", None))
+        self.label_38.setText(QCoreApplication.translate("Form", u"Add commands to the Quick Access Toolbar or remove commands from the Quick Access Toolbar.\n"
+"", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.QAToolbars), QCoreApplication.translate("Form", u"Quick access toolbar", None))
 
         __sortingEnabled3 = self.PanelsToExclude_EP.isSortingEnabled()
@@ -1547,6 +1887,8 @@ class Ui_Form(object):
         self.SearchBar_EP.setInputMask("")
         self.SearchBar_EP.setText("")
         self.SearchBar_EP.setPlaceholderText(QCoreApplication.translate("Form", u"Type to search...", None))
+        self.label_39.setText(QCoreApplication.translate("Form", u"Exclude panels from showing on the ribbon.\n"
+"", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.Toolbars), QCoreApplication.translate("Form", u"Exclude panels", None))
 
         __sortingEnabled5 = self.WorkbenchesAvailable_IW.isSortingEnabled()
@@ -1555,6 +1897,7 @@ class Ui_Form(object):
         ___qlistwidgetitem5.setText(QCoreApplication.translate("Form", u"New Item", None))
         self.WorkbenchesAvailable_IW.setSortingEnabled(__sortingEnabled5)
 
+        self.label_6.setText(QCoreApplication.translate("Form", u"<html><head/><body><p>Select workbenches to<span style=\" font-weight:600;\"> include</span> in the ribbon.</p></body></html>", None))
 
         __sortingEnabled6 = self.WorkbenchesSelected_IW.isSortingEnabled()
         self.WorkbenchesSelected_IW.setSortingEnabled(False)
@@ -1568,13 +1911,16 @@ class Ui_Form(object):
 #if QT_CONFIG(tooltip)
         self.AddWorkbench_IW.setToolTip(QCoreApplication.translate("Form", u"Include workbench", None))
 #endif // QT_CONFIG(tooltip)
-        self.label_6.setText(QCoreApplication.translate("Form", u"<html><head/><body><p>Select workbenches to<span style=\" font-weight:600;\"> include</span> in the ribbon.</p></body></html>", None))
+        self.MoveUpWorkbench_IW.setText(QCoreApplication.translate("Form", u"...", None))
+        self.MoveDownWorkbench_IW.setText(QCoreApplication.translate("Form", u"...", None))
+        self.label_40.setText(QCoreApplication.translate("Form", u"Exclude workbenches. This will disable the workbenches and their buttons wont be available.\n"
+"", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.Workbenches), QCoreApplication.translate("Form", u"Include workbenches", None))
-        self.PanelName_CP.setPlaceholderText(QCoreApplication.translate("Form", u"Enter the name of your custom panel...", None))
-        self.label_7.setText(QCoreApplication.translate("Form", u"Select workbench:", None))
         self.label_9.setText(QCoreApplication.translate("Form", u"Select custom panel:", None))
         self.RemovePanel_CP.setText(QCoreApplication.translate("Form", u"Remove panel", None))
+        self.label_7.setText(QCoreApplication.translate("Form", u"Select workbench:", None))
         self.label_10.setText(QCoreApplication.translate("Form", u"Panel name", None))
+        self.PanelName_CP.setPlaceholderText(QCoreApplication.translate("Form", u"Enter the name of your custom panel...", None))
         self.label_11.setText(QCoreApplication.translate("Form", u"<html><head/><body><p>Select panels to add to the custom panel.</p></body></html>", None))
 
         __sortingEnabled7 = self.PanelAvailable_CP.isSortingEnabled()
@@ -1600,9 +1946,10 @@ class Ui_Form(object):
 #if QT_CONFIG(tooltip)
         self.MoveDownPanelCommand_CP.setToolTip(QCoreApplication.translate("Form", u"Move down", None))
 #endif // QT_CONFIG(tooltip)
+        self.label_34.setText(QCoreApplication.translate("Form", u"Combine two or more panels into one panel.\n"
+"", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.CombineToolbars), QCoreApplication.translate("Form", u"Combine panels", None))
         self.groupBox_5.setTitle("")
-        self.label_23.setText(QCoreApplication.translate("Form", u"Select commands to add to the new panel", None))
         self.SearchBar_DDB.setInputMask("")
         self.SearchBar_DDB.setText("")
         self.SearchBar_DDB.setPlaceholderText(QCoreApplication.translate("Form", u"Type to search...", None))
@@ -1626,6 +1973,7 @@ class Ui_Form(object):
 #if QT_CONFIG(tooltip)
         self.AddCommand_DDB.setToolTip(QCoreApplication.translate("Form", u"Add command", None))
 #endif // QT_CONFIG(tooltip)
+        self.RemoveControl_DDB.setText(QCoreApplication.translate("Form", u"Remove control", None))
 
         __sortingEnabled10 = self.NewControl_DDB.isSortingEnabled()
         self.NewControl_DDB.setSortingEnabled(False)
@@ -1637,8 +1985,9 @@ class Ui_Form(object):
         self.ControlName_DDB.setInputMask("")
         self.ControlName_DDB.setText("")
         self.ControlName_DDB.setPlaceholderText(QCoreApplication.translate("Form", u"Enter command name...", None))
-        self.RemoveControl_DDB.setText(QCoreApplication.translate("Form", u"Remove control", None))
-        self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab), QCoreApplication.translate("Form", u"Create dropdown buttons", None))
+        self.label_23.setText(QCoreApplication.translate("Form", u"Select commands to add to the new dropdown button. Drop down buttons can be added to the Ribbon or Quick Access Toolbar\n"
+"", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.DropDownButtons), QCoreApplication.translate("Form", u"Create dropdown buttons", None))
         self.groupBox.setTitle("")
 #if QT_CONFIG(tooltip)
         self.MoveDownPanelCommand_NP.setToolTip(QCoreApplication.translate("Form", u"Move down", None))
@@ -1677,37 +2026,55 @@ class Ui_Form(object):
         self.label_18.setText(QCoreApplication.translate("Form", u"Select custom panel:", None))
         self.RemovePanel_NP.setText(QCoreApplication.translate("Form", u"Remove panel", None))
         self.label_19.setText(QCoreApplication.translate("Form", u"Panel name", None))
-        self.tabWidget.setTabText(self.tabWidget.indexOf(self.Createnewpanels), QCoreApplication.translate("Form", u"Create new panels", None))
+        self.label_35.setText(QCoreApplication.translate("Form", u"Create a new panel. Add any button from the list.\n"
+"", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.CreateNewPanels), QCoreApplication.translate("Form", u"Create new panels", None))
+        self.label_26.setText(QCoreApplication.translate("Form", u"Create macro buttons from macros. Macro buttons  can be added to the Ribbon or Quick Access Toolbar.\n"
+"", None))
+        self.groupBox_7.setTitle(QCoreApplication.translate("Form", u"Macro buttons:", None))
+        self.groupBox_6.setTitle(QCoreApplication.translate("Form", u"Create macro button", None))
+        self.label_27.setText(QCoreApplication.translate("Form", u"Tooltip", None))
+        self.label_28.setText(QCoreApplication.translate("Form", u"Macro", None))
+        self.label_29.setText(QCoreApplication.translate("Form", u"Status text", None))
+        self.label_30.setText(QCoreApplication.translate("Form", u"Accelerator", None))
+        self.label_31.setText(QCoreApplication.translate("Form", u"What's this", None))
+        self.label_32.setText(QCoreApplication.translate("Form", u"Menu text", None))
+        self.SelectIcon.setText(QCoreApplication.translate("Form", u"...", None))
+        self.label_33.setText(QCoreApplication.translate("Form", u"Icon", None))
+        self.AddButton.setText(QCoreApplication.translate("Form", u"Create/update macro button", None))
+        self.RemoveButton.setText(QCoreApplication.translate("Form", u"Remove macro button", None))
+        self.groupBox_8.setTitle(QCoreApplication.translate("Form", u"Available icons", None))
+        ___qtablewidgetitem = self.ListMacroButtons.horizontalHeaderItem(0)
+        ___qtablewidgetitem.setText(QCoreApplication.translate("Form", u"New Column", None))
+        ___qtablewidgetitem1 = self.ListMacroButtons.horizontalHeaderItem(1)
+        ___qtablewidgetitem1.setText(QCoreApplication.translate("Form", u"1", None))
+        ___qtablewidgetitem2 = self.ListMacroButtons.horizontalHeaderItem(2)
+        ___qtablewidgetitem2.setText(QCoreApplication.translate("Form", u"2", None))
+        ___qtablewidgetitem3 = self.ListMacroButtons.horizontalHeaderItem(3)
+        ___qtablewidgetitem3.setText(QCoreApplication.translate("Form", u"3", None))
+        ___qtablewidgetitem4 = self.ListMacroButtons.horizontalHeaderItem(4)
+        ___qtablewidgetitem4.setText(QCoreApplication.translate("Form", u"4", None))
+        ___qtablewidgetitem5 = self.ListMacroButtons.verticalHeaderItem(0)
+        ___qtablewidgetitem5.setText(QCoreApplication.translate("Form", u"New Row", None))
+        ___qtablewidgetitem6 = self.ListMacroButtons.verticalHeaderItem(1)
+        ___qtablewidgetitem6.setText(QCoreApplication.translate("Form", u"1", None))
+        ___qtablewidgetitem7 = self.ListMacroButtons.verticalHeaderItem(2)
+        ___qtablewidgetitem7.setText(QCoreApplication.translate("Form", u"2", None))
+        ___qtablewidgetitem8 = self.ListMacroButtons.verticalHeaderItem(3)
+        ___qtablewidgetitem8.setText(QCoreApplication.translate("Form", u"3", None))
+        ___qtablewidgetitem9 = self.ListMacroButtons.verticalHeaderItem(4)
+        ___qtablewidgetitem9.setText(QCoreApplication.translate("Form", u"4", None))
+        ___qtablewidgetitem10 = self.ListMacroButtons.verticalHeaderItem(5)
+        ___qtablewidgetitem10.setText(QCoreApplication.translate("Form", u"5", None))
+
+        __sortingEnabled13 = self.ListMacroButtons.isSortingEnabled()
+        self.ListMacroButtons.setSortingEnabled(False)
+        self.ListMacroButtons.setSortingEnabled(__sortingEnabled13)
+
+        self.BrowseIcons.setText(QCoreApplication.translate("Form", u"Browse for icons...", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.CreateMacroButtons), QCoreApplication.translate("Form", u"Create macro buttons", None))
         self.label_2.setText(QCoreApplication.translate("Form", u"Select panel:", None))
         self.label.setText(QCoreApplication.translate("Form", u"Select workbench:", None))
-        self.label_12.setText(QCoreApplication.translate("Form", u"Set the icon size", None))
-        self.AddSeparator_RD.setText(QCoreApplication.translate("Form", u"Add separator", None))
-        self.RemoveSeparator_RD.setText(QCoreApplication.translate("Form", u"Remove separator", None))
-#if QT_CONFIG(tooltip)
-        self.MoveUp_RibbonCommand_RD.setToolTip(QCoreApplication.translate("Form", u"Move up", None))
-#endif // QT_CONFIG(tooltip)
-#if QT_CONFIG(tooltip)
-        self.MoveDown_RibbonCommand_RD.setToolTip(QCoreApplication.translate("Form", u"Move down", None))
-#endif // QT_CONFIG(tooltip)
-        ___qtablewidgetitem = self.CommandTable_RD.horizontalHeaderItem(0)
-        ___qtablewidgetitem.setText(QCoreApplication.translate("Form", u"Command", None))
-        ___qtablewidgetitem1 = self.CommandTable_RD.horizontalHeaderItem(1)
-        ___qtablewidgetitem1.setText(QCoreApplication.translate("Form", u"Small", None))
-        ___qtablewidgetitem2 = self.CommandTable_RD.horizontalHeaderItem(2)
-        ___qtablewidgetitem2.setText(QCoreApplication.translate("Form", u"Medium", None))
-        ___qtablewidgetitem3 = self.CommandTable_RD.horizontalHeaderItem(3)
-        ___qtablewidgetitem3.setText(QCoreApplication.translate("Form", u"Large", None))
-        ___qtablewidgetitem4 = self.CommandTable_RD.horizontalHeaderItem(4)
-        ___qtablewidgetitem4.setText(QCoreApplication.translate("Form", u"Enabled", None))
-
-        __sortingEnabled13 = self.CommandTable_RD.isSortingEnabled()
-        self.CommandTable_RD.setSortingEnabled(False)
-        ___qtablewidgetitem5 = self.CommandTable_RD.item(0, 0)
-        ___qtablewidgetitem5.setText(QCoreApplication.translate("Form", u"All", None))
-        ___qtablewidgetitem6 = self.CommandTable_RD.item(0, 4)
-        ___qtablewidgetitem6.setText(QCoreApplication.translate("Form", u"Enabled", None))
-        self.CommandTable_RD.setSortingEnabled(__sortingEnabled13)
-
         self.label_4.setText(QCoreApplication.translate("Form", u"Set the panel order", None))
         self.IconOnly_RD.setText(QCoreApplication.translate("Form", u"Icon only", None))
 
@@ -1723,15 +2090,47 @@ class Ui_Form(object):
 #if QT_CONFIG(tooltip)
         self.MoveDownPanel_RD.setToolTip(QCoreApplication.translate("Form", u"Move down", None))
 #endif // QT_CONFIG(tooltip)
+        self.label_12.setText(QCoreApplication.translate("Form", u"Set the icon size", None))
+        self.AddSeparator_RD.setText(QCoreApplication.translate("Form", u"Add separator", None))
+        self.RemoveSeparator_RD.setText(QCoreApplication.translate("Form", u"Remove separator", None))
+#if QT_CONFIG(tooltip)
+        self.MoveUp_RibbonCommand_RD.setToolTip(QCoreApplication.translate("Form", u"Move up", None))
+#endif // QT_CONFIG(tooltip)
+#if QT_CONFIG(tooltip)
+        self.MoveDown_RibbonCommand_RD.setToolTip(QCoreApplication.translate("Form", u"Move down", None))
+#endif // QT_CONFIG(tooltip)
+        ___qtablewidgetitem11 = self.CommandTable_RD.horizontalHeaderItem(0)
+        ___qtablewidgetitem11.setText(QCoreApplication.translate("Form", u"Command", None))
+        ___qtablewidgetitem12 = self.CommandTable_RD.horizontalHeaderItem(1)
+        ___qtablewidgetitem12.setText(QCoreApplication.translate("Form", u"Small", None))
+        ___qtablewidgetitem13 = self.CommandTable_RD.horizontalHeaderItem(2)
+        ___qtablewidgetitem13.setText(QCoreApplication.translate("Form", u"Medium", None))
+        ___qtablewidgetitem14 = self.CommandTable_RD.horizontalHeaderItem(3)
+        ___qtablewidgetitem14.setText(QCoreApplication.translate("Form", u"Large", None))
+        ___qtablewidgetitem15 = self.CommandTable_RD.horizontalHeaderItem(4)
+        ___qtablewidgetitem15.setText(QCoreApplication.translate("Form", u"Enabled", None))
+
+        __sortingEnabled15 = self.CommandTable_RD.isSortingEnabled()
+        self.CommandTable_RD.setSortingEnabled(False)
+        ___qtablewidgetitem16 = self.CommandTable_RD.item(0, 0)
+        ___qtablewidgetitem16.setText(QCoreApplication.translate("Form", u"All", None))
+        ___qtablewidgetitem17 = self.CommandTable_RD.item(0, 4)
+        ___qtablewidgetitem17.setText(QCoreApplication.translate("Form", u"Enabled", None))
+        self.CommandTable_RD.setSortingEnabled(__sortingEnabled15)
+
+        self.label_36.setText(QCoreApplication.translate("Form", u"Set the order of the panel,  set the button size for each button or disable a button.\n"
+"", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.RibbonDesign), QCoreApplication.translate("Form", u"Ribbon design", None))
-        self.Cancel.setText(QCoreApplication.translate("Form", u"Cancel", None))
+        self.ResetJson.setText(QCoreApplication.translate("Form", u"Reset", None))
+        self.Cancel.setText(QCoreApplication.translate("Form", u"Close", None))
 #if QT_CONFIG(shortcut)
         self.Cancel.setShortcut(QCoreApplication.translate("Form", u"Esc", None))
 #endif // QT_CONFIG(shortcut)
-        self.RestoreJson.setText(QCoreApplication.translate("Form", u"Restore", None))
-        self.ResetJson.setText(QCoreApplication.translate("Form", u"Reset", None))
         self.label_14.setText(QCoreApplication.translate("Form", u"<html><head/><body><p><span style=\" font-style:italic;\">Reload workbenches. Be aware, this may take a while!</span></p></body></html>", None))
         self.LoadWB.setText("")
         self.TimeStamp_Reloaded.setText(QCoreApplication.translate("Form", u"Last reloaded on: -", None))
+        self.RestoreJson.setText(QCoreApplication.translate("Form", u"Restore", None))
+        self.Close.setText(QCoreApplication.translate("Form", u"Save and restart", None))
+        self.SaveCurrentLayout.setText(QCoreApplication.translate("Form", u"Save current layout and restart", None))
     # retranslateUi
 

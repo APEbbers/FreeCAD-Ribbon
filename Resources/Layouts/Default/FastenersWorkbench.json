@@ -1,0 +1,313 @@
+{
+    "workbenches": {
+        "FastenersWorkbench": {
+            "toolbars": {
+                "File": {
+                    "order": [
+                        "Std_New",
+                        "Std_Open",
+                        "Std_Save"
+                    ],
+                    "commands": {
+                        "Std_New": {
+                            "size": "large"
+                        },
+                        "Std_Open": {
+                            "size": "small"
+                        },
+                        "Std_Save": {
+                            "size": "small"
+                        }
+                    },
+                    "IsGlobal": false
+                },
+                "Edit": {
+                    "order": [
+                        "Std_Undo",
+                        "Std_Redo",
+                        "Separator",
+                        "Std_Refresh"
+                    ],
+                    "commands": {
+                        "Std_Undo": {
+                            "size": "large"
+                        },
+                        "Std_Redo": {
+                            "size": "small"
+                        },
+                        "Separator": {
+                            "size": "small"
+                        },
+                        "Std_Refresh": {
+                            "size": "small"
+                        }
+                    },
+                    "IsGlobal": false
+                },
+                "Clipboard": {
+                    "order": [
+                        "Std_Cut",
+                        "Std_Copy",
+                        "Std_Paste"
+                    ],
+                    "commands": {
+                        "Std_Cut": {
+                            "size": "large"
+                        },
+                        "Std_Copy": {
+                            "size": "small"
+                        },
+                        "Std_Paste": {
+                            "size": "small"
+                        }
+                    },
+                    "IsGlobal": false
+                },
+                "Workbench": {
+                    "order": [
+                        "Std_Workbench"
+                    ],
+                    "commands": {
+                        "Std_Workbench": {
+                            "size": "large"
+                        }
+                    },
+                    "IsGlobal": false
+                },
+                "Macro": {
+                    "order": [
+                        "Std_DlgMacroRecord",
+                        "Std_DlgMacroExecute",
+                        "Std_DlgMacroExecuteDirect"
+                    ],
+                    "commands": {
+                        "Std_DlgMacroRecord": {
+                            "size": "large"
+                        },
+                        "Std_DlgMacroExecute": {
+                            "size": "small"
+                        },
+                        "Std_DlgMacroExecuteDirect": {
+                            "size": "small"
+                        }
+                    },
+                    "IsGlobal": false
+                },
+                "Individual Views": {
+                    "order": [
+                        "Std_ViewIsometric",
+                        "Std_ViewFront",
+                        "Std_ViewTop",
+                        "Std_ViewRight",
+                        "Std_ViewRear",
+                        "Std_ViewBottom",
+                        "Std_ViewLeft"
+                    ],
+                    "commands": {
+                        "Std_ViewIsometric": {
+                            "size": "large"
+                        },
+                        "Std_ViewFront": {
+                            "size": "small"
+                        },
+                        "Std_ViewTop": {
+                            "size": "small"
+                        },
+                        "Std_ViewRight": {
+                            "size": "small"
+                        },
+                        "Std_ViewRear": {
+                            "size": "small"
+                        },
+                        "Std_ViewBottom": {
+                            "size": "small"
+                        },
+                        "Std_ViewLeft": {
+                            "size": "small"
+                        }
+                    },
+                    "IsGlobal": false
+                },
+                "Structure": {
+                    "order": [
+                        "Std_Part",
+                        "Part_Datums",
+                        "Std_Group",
+                        "Std_LinkActions",
+                        "Std_VarSet"
+                    ],
+                    "commands": {
+                        "Std_Part": {
+                            "size": "small"
+                        },
+                        "Part_Datums": {
+                            "size": "small"
+                        },
+                        "Std_Group": {
+                            "size": "small"
+                        },
+                        "Std_LinkActions": {
+                            "size": "small"
+                        },
+                        "Std_VarSet": {
+                            "size": "small"
+                        }
+                    },
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "Help": {
+                    "order": [
+                        "Std_WhatsThis"
+                    ],
+                    "commands": {
+                        "Std_WhatsThis": {
+                            "size": "large"
+                        }
+                    },
+                    "IsGlobal": false
+                },
+                "FS Commands": {
+                    "order": [
+                        "Fasteners_Flip",
+                        "Fasteners_Move",
+                        "Fasteners_MatchTypeInner",
+                        "Fasteners_MatchTypeOuter",
+                        "Fasteners_Search",
+                        "4_separator_FastenersWorkbench",
+                        "Fasteners_Simplify",
+                        "Fasteners_BOM",
+                        "Fasteners_ScrewCalculator",
+                        "Fasteners_3dPrintSettings",
+                        "Fasteners_ChangeParameters"
+                    ],
+                    "commands": {
+                        "Fasteners_Flip": {
+                            "size": "large"
+                        },
+                        "Fasteners_Move": {
+                            "size": "large"
+                        },
+                        "Fasteners_Simplify": {
+                            "size": "small"
+                        },
+                        "Fasteners_MatchTypeInner": {
+                            "size": "small"
+                        },
+                        "Fasteners_MatchTypeOuter": {
+                            "size": "small"
+                        },
+                        "Fasteners_BOM": {
+                            "size": "small"
+                        },
+                        "Fasteners_ScrewCalculator": {
+                            "size": "small"
+                        },
+                        "Fasteners_3dPrintSettings": {
+                            "size": "small"
+                        },
+                        "Fasteners_ChangeParameters": {
+                            "size": "small"
+                        },
+                        "Fasteners_Search": {
+                            "size": "small"
+                        }
+                    },
+                    "Enabled": true,
+                    "IsGlobal": false
+                },
+                "FS Screws": {
+                    "order": [
+                        "Hex head",
+                        "Hexagon socket",
+                        "Misc head",
+                        "ThreadedRod",
+                        "Hexalobular socket",
+                        "4_separator_FastenersWorkbench",
+                        "Nut",
+                        "Washer",
+                        "Grub/Set screws",
+                        "T-Slot Fasteners",
+                        "Inserts",
+                        "Retaining Rings",
+                        "Pins",
+                        "7_separator_FastenersWorkbench",
+                        "H cross",
+                        "Slotted",
+                        "EJOT PT WN14xx Screws for plastic",
+                        "12_separator_FastenersWorkbench",
+                        "Nails",
+                        "Thumb screws",
+                        "Ground screws",
+                        "Bushings"
+                    ],
+                    "commands": {
+                        "Misc head": {
+                            "size": "small"
+                        },
+                        "Separator": {
+                            "size": "small"
+                        },
+                        "Hex head": {
+                            "size": "large"
+                        },
+                        "Hexagon socket": {
+                            "size": "large"
+                        },
+                        "Hexalobular socket": {
+                            "size": "small"
+                        },
+                        "Slotted": {
+                            "size": "small"
+                        },
+                        "H cross": {
+                            "size": "large"
+                        },
+                        "Grub/Set screws": {
+                            "size": "small"
+                        },
+                        "Thumb screws": {
+                            "size": "small"
+                        },
+                        "Ground screws": {
+                            "size": "small"
+                        },
+                        "Nut": {
+                            "size": "large"
+                        },
+                        "T-Slot Fasteners": {
+                            "size": "small"
+                        },
+                        "Washer": {
+                            "size": "large"
+                        },
+                        "ThreadedRod": {
+                            "size": "small"
+                        },
+                        "Inserts": {
+                            "size": "small"
+                        },
+                        "Retaining Rings": {
+                            "size": "small"
+                        },
+                        "Nails": {
+                            "size": "large"
+                        },
+                        "Pins": {
+                            "size": "small"
+                        },
+                        "EJOT PT WN14xx Screws for plastic": {
+                            "size": "small"
+                        },
+                        "Bushings": {
+                            "size": "small"
+                        }
+                    },
+                    "Enabled": true,
+                    "IsGlobal": false
+                }
+            },
+            "Enabled": true
+        }
+    }
+}

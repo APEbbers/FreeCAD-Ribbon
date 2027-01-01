@@ -22,6 +22,7 @@
 import FreeCAD as App
 import FreeCADGui as Gui
 import typing
+from typing import Optional, cast
 import sys
 
 from PySide.QtGui import (
@@ -38,6 +39,9 @@ from PySide.QtGui import (
     QPen,
     QPainter,
     QEnterEvent,   
+    QKeyEvent,
+    QTextOption,
+    QPalette,
 )
 from PySide.QtWidgets import (
     QComboBox,
@@ -58,6 +62,10 @@ from PySide.QtWidgets import (
     QGridLayout,
     QPushButton,
     QGraphicsEffect,
+    QStyle,
+    QApplication,
+    QPlainTextEdit,
+    QAbstractScrollArea,
 )
 from PySide.QtCore import (
     Qt,
@@ -72,6 +80,8 @@ from PySide.QtCore import (
     Slot,
     Property,
     Signal,
+    QEvent,
+    QObject,
 )
 
 import os
@@ -324,6 +334,8 @@ class CustomControls(RibbonToolButton):
 
             # If there is no WordWrap, set the ElideMode and the max number of lines to 1.
             if setWordWrap is False:
+                if "\n" in Text:
+                    Text = Text.replace("\n", " ")
                 # Determine the maximum length per line
                 FontMetrics = QFontMetrics(Text)
                 maxWidth = 0
@@ -346,6 +358,13 @@ class CustomControls(RibbonToolButton):
 
             # If wordwrap is enabled, set the text and height accordingly
             if setWordWrap is True:
+                line1 = ""
+                line2 = ""
+                
+                AllreadyWrapped = False
+                if "\n" in Text:
+                    AllreadyWrapped = True
+                    
                 # Set the wrap mode
                 Label_Text.setWordWrap(True)
                 # Determine the maximum length per line
@@ -361,10 +380,14 @@ class CustomControls(RibbonToolButton):
                 # maxLength = maxLength + 3 
                 maxLength = maxLength
 
-                # Get the first text line
-                line1 = StandardFunctions.ReturnWrappedText(
-                    Text, maxLength, MaxNumberOfLines, True
-                )[0]
+                if AllreadyWrapped is False:
+                    # Get the first text line
+                    line1 = StandardFunctions.ReturnWrappedText(
+                        Text, maxLength, MaxNumberOfLines, True
+                    )[0]
+                else:
+                    line1 = Text.split("\n")[0]
+                    
                 # Set the alignment
                 Label_Text.setAlignment(TextAlignment)
                 # Add the line
@@ -373,9 +396,11 @@ class CustomControls(RibbonToolButton):
                 TextWidth = FontMetrics.tightBoundingRect(line1).width()
                 # Try to get the second line if there is one
                 try:
-                    line2 = StandardFunctions.ReturnWrappedText(
-                        Text, maxLength, MaxNumberOfLines, True
-                    )[1]
+                    if AllreadyWrapped is False:
+                        line2 = StandardFunctions.ReturnWrappedText(Text, maxLength, MaxNumberOfLines, True)[1]
+                    else:
+                        line2 = Text.split("\n", 1)[1]
+                        line2 = line2.replace("\n", " ")
                     # Set the alignment
                     Label_Text.setAlignment(TextAlignment)
                     # Add the line
@@ -427,12 +452,12 @@ class CustomControls(RibbonToolButton):
             # Change the background color for commandbutton and label on hovering (CSS)
             def enterEventCustom(event):               
                 BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Border_Color")
-                if Parameters.CUSTOM_COLORS_ENABLED:
-                    BorderColor = Parameters.COLOR_BORDERS
-                if Parameters.BORDER_TRANSPARANT:
-                    BorderColor = StyleMapping_Ribbon.ReturnStyleItem(
-                        "Background_Color_Hover"
-                    )
+                # if Parameters.ENABLE_BORDER_COLOR:
+                #     BorderColor = Parameters.COLOR_BORDERS
+                # if Parameters.BORDER_TRANSPARANT:
+                #     BorderColor = StyleMapping_Ribbon.ReturnStyleItem(
+                #         "Background_Color_Hover"
+                #     )
 
                 StyleSheet_Addition_Arrow= ""
                 StyleSheet_Addition_Label= ""
@@ -441,9 +466,9 @@ class CustomControls(RibbonToolButton):
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
                         # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         # + ";border: 0.5px solid "
-                        + BorderColor
+                        # + BorderColor
                         # + ";border-top: 0.5px solid "
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 2px;border-bottom-left-radius: 2px;"
                         + "border-top-right-radius: 2px;border-bottom-right-radius: 2px"
                         + ";margin: 0px"
@@ -463,9 +488,9 @@ class CustomControls(RibbonToolButton):
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
                         # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         # + ";border: 0.5px solid "
-                        + BorderColor
+                        # + BorderColor
                         # + ";border-bottom: 0.5px solid "
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 2px;border-bottom-left-radius: 2px;"
                         + "border-top-right-radius: 2px;border-bottom-right-radius: 2px"
                         + ";margin: 0px"
@@ -478,9 +503,9 @@ class CustomControls(RibbonToolButton):
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
                         # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         # + ";border: 0.5px solid "
-                        + BorderColor
+                        # + BorderColor
                         # + ";border-top: 0.5px solid "
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 0px;border-bottom-left-radius: 2px;"
                         + "border-top-right-radius: 0px;border-bottom-right-radius: 2px"
                         + ";margin: 0px"
@@ -500,9 +525,9 @@ class CustomControls(RibbonToolButton):
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
                         # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         # + ";border: 0.5px solid "
-                        + BorderColor
+                        # + BorderColor
                         # + ";border-bottom: 0.5px solid "
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 2px;border-bottom-left-radius: 0px;"
                         + "border-top-right-radius: 2px;border-bottom-right-radius: 0px"
                         + ";margin: 0px"
@@ -519,7 +544,7 @@ class CustomControls(RibbonToolButton):
                     + ";spacing: 0px"
                     + ";}"
                 )
-                # btn.setStyleSheet(StyleSheet_Addition_Button)
+                btn.setStyleSheet(StyleSheet_Addition_Button)
                 if ArrowButton.underMouse():
                     Label_Text.setStyleSheet(StyleSheet_Addition_Label)
                     ArrowButton.setStyleSheet(StyleSheet_Addition_Arrow)
@@ -585,12 +610,12 @@ class CustomControls(RibbonToolButton):
             # Change the background color for commandbutton and label on hovering (CSS)
             def enterEventCustom(event):                
                 BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Border_Color")
-                if Parameters.CUSTOM_COLORS_ENABLED:
-                    BorderColor = Parameters.COLOR_BORDERS
-                if Parameters.BORDER_TRANSPARANT:
-                    BorderColor = StyleMapping_Ribbon.ReturnStyleItem(
-                        "Background_Color_Hover"
-                    )
+                # if Parameters.ENABLE_BORDER_COLOR:
+                #     BorderColor = Parameters.COLOR_BORDERS
+                # if Parameters.BORDER_TRANSPARANT:
+                #     BorderColor = StyleMapping_Ribbon.ReturnStyleItem(
+                #         "Background_Color_Hover"
+                #     )
                     
                 StyleSheet_Addition_Command = ""
                 StyleSheet_Addition_Label = ""               
@@ -599,7 +624,7 @@ class CustomControls(RibbonToolButton):
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
                         # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         # + ";border: 0.5px solid"
-                        + BorderColor
+                        # + BorderColor
                         # + ";border-top: 0px solid"
                         + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 2px;border-bottom-left-radius: 2px;"
@@ -618,8 +643,8 @@ class CustomControls(RibbonToolButton):
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
                         # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         # + ";border: 0.5px solid"
-                        + BorderColor
-                        + ";border-bottom: 0px solid"
+                        # + BorderColor
+                        # + ";border-bottom: 0px solid"
                         + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 2px;border-bottom-left-radius: 2px;"
                         + "border-top-right-radius: 2px;border-bottom-right-radius: 2px"
@@ -633,9 +658,9 @@ class CustomControls(RibbonToolButton):
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
                         # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         # + ";border: 0.5px solid"
-                        + BorderColor
+                        # + BorderColor
                         # + ";border-top: 0px solid"
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 0px;border-bottom-left-radius: 2px;"
                         + "border-top-right-radius: 0px;border-bottom-right-radius: 2px"
                         + ";margin: 0px"
@@ -652,9 +677,9 @@ class CustomControls(RibbonToolButton):
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
                         # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         # + ";border: 0.5px solid"
-                        + BorderColor
+                        # + BorderColor
                         # + ";border-bottom: 0px solid"
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 2px;border-bottom-left-radius: 0px;"
                         + "border-top-right-radius: 2px;border-bottom-right-radius: 0px"
                         + ";margin: 0px"
@@ -664,13 +689,13 @@ class CustomControls(RibbonToolButton):
                 StyleSheet_Addition_Button = (
                     "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
                     + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
-                    # + ";border: "
+                    + ";border: none"
                     # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
                     + ";margin: 0px"
                     + ";spacing: 0px"
                     + ";}"
                 )
-                # btn.setStyleSheet(StyleSheet_Addition_Button)
+                btn.setStyleSheet(StyleSheet_Addition_Button)
                 if CommandButton.underMouse():
                     Label_Text.setStyleSheet(StyleSheet_Addition_Label)
                     CommandButton.setStyleSheet(StyleSheet_Addition_Command)
@@ -862,7 +887,14 @@ class CustomControls(RibbonToolButton):
             Label_Text.setFont(Font)
             FontMetrics = QFontMetrics(Font)
             if setWordWrap is True:
+                line1 = ""
+                line2 = ""
+                
+                AllreadyWrapped = False
+                if "\n" in Text:
+                    AllreadyWrapped = True                
                 Label_Text.setWordWrap(True)
+                
                 # Determine the maximum length per line
                 FontMetrics = QFontMetrics(Font)
                 maxWidth = 0
@@ -873,58 +905,58 @@ class CustomControls(RibbonToolButton):
                         maxLength = maxLength + 1
                     if maxWidth >= ButtonSize.width() * 2:
                         break
-                # Get the first text line
-                line1 = StandardFunctions.ReturnWrappedText(
-                    Text, maxLength, MaxNumberOfLines, True
-                )[0]
+                    
+                if AllreadyWrapped is False:
+                    # Get the first text line
+                    line1 = StandardFunctions.ReturnWrappedText(Text, maxLength, MaxNumberOfLines, True)[0]
+                else:
+                    line1 = Text.split("\n")[0]
+                    
                 # Add the line with a space to avoid te need to set spacing. (Spacing breaks the hover background)
                 Label_Text.setText(" " + line1)
                 # Try to get the second line if there is one
                 try:
-                    line2 = StandardFunctions.ReturnWrappedText(
-                        Text, maxLength, MaxNumberOfLines, True
-                    )[1]
+                    if AllreadyWrapped is False:
+                        line2 = StandardFunctions.ReturnWrappedText(Text, maxLength, MaxNumberOfLines, True)[1]
+                    else:
+                        line2 = Text.split("\n", 1)[1]
+                        line2 = line2.replace("\n", " ")
+                    
                     # Add the line with a space to avoid te need to set spacing. (Spacing breaks the hover background)
                     Label_Text.setText(Label_Text.text() + "\n" +" " + line2)
-                    if (
-                        FontMetrics.tightBoundingRect(line1).width()
-                        > FontMetrics.tightBoundingRect(line2).width()
-                    ):
+                    if FontMetrics.tightBoundingRect(line1).width() > FontMetrics.tightBoundingRect(line2).width():
                         # Update a parameter for the width
                         TextWidth = FontMetrics.tightBoundingRect(line1).width()
                     else:
                         # Update a parameter for the width
                         TextWidth = FontMetrics.tightBoundingRect(line2).width()
                 except Exception:
-                    # Correct the margin to set the arrow vertical center (bug in Qt)
-                    marginCorrection = (
-                        CommandButton.height() - FontMetrics.boundingRect(Text).height()
-                    ) / 2
                     # Update a parameter for the width
                     TextWidth = FontMetrics.tightBoundingRect(line1).width()
 
                 # Adjust the size
-                Label_Text.setMaximumWidth(TextWidth + space)
+                Label_Text.setFixedWidth(TextWidth + space)
                 # Update a parameter for the width
                 TextWidth = TextWidth + space
 
-                # If the text is higher than the commandbutton, switch to no wrap
-                if (
-                    FontMetrics.boundingRect(line1).height() * MaxNumberOfLines
-                ) > ButtonSize.height():
-                    setWordWrap = False
-                    # reset the values
-                    TextWidth = 0
-                    Label_Text.setMaximumWidth(
-                        FontMetrics.tightBoundingRect(line1).width()
-                    )  # set to a extra large value to avoid clipping
-                    if Parameters.DEBUG_MODE is True:
-                        StandardFunctions.Print(
-                            "Medium button is too small for text wrap!\n wrap setting is ignored",
-                            "Warning",
-                        )
+                # # If the text is higher than the commandbutton, switch to no wrap
+                # if (
+                #     FontMetrics.boundingRect(line1).height() * MaxNumberOfLines
+                # ) > ButtonSize.height():
+                #     setWordWrap = False
+                #     # reset the values
+                #     TextWidth = FontMetrics.tightBoundingRect(line1).width()
+                #     TextWidth = max(TextWidth, FontMetrics.tightBoundingRect(line2).width())
+                #     Label_Text.setMaximumWidth(TextWidth)  # set to a extra large value to avoid clipping
+                #     if Parameters.DEBUG_MODE is True:
+                #         StandardFunctions.Print(
+                #             "Medium button is too small for text wrap!\n wrap setting is ignored",
+                #             "Warning",
+                #         )
 
             if setWordWrap is False:
+                if "\n" in Text:
+                    Text = Text.replace("\n", " ")
                 # if the text must be elided, return a updated text
                 if ElideMode is True:
                     # Determine the maximum length per line
@@ -994,25 +1026,14 @@ class CustomControls(RibbonToolButton):
             def enterEventCustom(event):
                 # if CommandButton.isEnabled() is False:
                 #     return
-                
-                BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Border_Color")
-                if Parameters.CUSTOM_COLORS_ENABLED:
-                    BorderColor = Parameters.COLOR_BORDERS
-                if Parameters.BORDER_TRANSPARANT:
-                    BorderColor = StyleMapping_Ribbon.ReturnStyleItem(
-                        "Background_Color_Hover"
-                    )     
+  
                 StyleSheet_Addition_Arrow = ""
                 StyleSheet_Addition_Label = ""   
                 if showText is False:        
                     StyleSheet_Addition_Arrow = (
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {"
                         + "background-color: "
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                        # + ";border: 0.5px solid"
-                        + BorderColor
-                        # + ";border-left: 0.5 px solid"
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 2px;border-bottom-left-radius: 2px;"
                         + "border-top-right-radius: 2px;border-bottom-right-radius: 2px"
                         + ";margin: 0px"
@@ -1028,11 +1049,7 @@ class CustomControls(RibbonToolButton):
                     )
                     StyleSheet_Addition_Label = (
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                        # + ";border: 0.5px solid"
-                        + BorderColor
-                        # + ";border-right: 0.5px solid"
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 2px;border-bottom-left-radius: 2px;"
                         + "border-top-right-radius: 2px;border-bottom-right-radius: 2px"
                         + ";margin: 0px"
@@ -1042,11 +1059,7 @@ class CustomControls(RibbonToolButton):
                 if showText is True:        
                     StyleSheet_Addition_Arrow = (
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                        # + ";border: 0.5px solid"
-                        + BorderColor
-                        # + ";border-left: 0.5 px solid"
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 0px;border-bottom-left-radius: 0px;"
                         + "border-top-right-radius: 2px;border-bottom-right-radius: 2px"
                         + ";margin: 0px"
@@ -1062,11 +1075,7 @@ class CustomControls(RibbonToolButton):
                     )
                     StyleSheet_Addition_Label = (
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                        # + ";border: 0.5px solid"
-                        + BorderColor
-                        # + ";border-right: 0.5px solid"
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 2px;border-bottom-left-radius: 2px;"
                         + "border-top-right-radius: 0px;border-bottom-right-radius: 0px"
                         + ";margin: 0px"
@@ -1076,8 +1085,6 @@ class CustomControls(RibbonToolButton):
                 StyleSheet_Addition_Button = (
                     "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
                     + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
-                    # + ";border: "
-                    # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
                     + ";margin: 0px"
                     + ";spacing: 0px"
                     + ";}"
@@ -1154,24 +1161,12 @@ class CustomControls(RibbonToolButton):
                 # if CommandButton.isEnabled() is False:
                 #     return
                 
-                BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Border_Color")
-                if Parameters.CUSTOM_COLORS_ENABLED:
-                    BorderColor = Parameters.COLOR_BORDERS
-                if Parameters.BORDER_TRANSPARANT:
-                    BorderColor = StyleMapping_Ribbon.ReturnStyleItem(
-                        "Background_Color_Hover"
-                    )
-                
                 StyleSheet_Addition_Command= ""
                 StyleSheet_Addition_Label= ""
                 if showText is False:                    
                     StyleSheet_Addition_Label = (
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                        # + ";border: 0.5px solid"
-                        + BorderColor
-                        # + ";border-left: 0.5px solid"
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 2px;border-bottom-left-radius: 2px;"
                         + "border-top-right-radius: 2px;border-bottom-right-radius: 2px"
                         + ";margin: 0px"
@@ -1180,11 +1175,7 @@ class CustomControls(RibbonToolButton):
                     )
                     StyleSheet_Addition_Command = (
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                        # + ";border: 0.5px solid"
-                        + BorderColor
-                        # + ";border-right: 0.5px solid"
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 2px;border-bottom-left-radius: 2px;"
                         + "border-top-right-radius: 2px;border-bottom-right-radius: 2px"
                         + ";margin: 0px"
@@ -1194,11 +1185,7 @@ class CustomControls(RibbonToolButton):
                 if showText is True:
                     StyleSheet_Addition_Label = (
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                        # + ";border: 0.5px solid"
-                        + BorderColor
-                        # + ";border-left: 0px solid"
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 0px;border-bottom-left-radius: 0px;"
                         + "border-top-right-radius: 2px;border-bottom-right-radius: 2px"
                         + ";margin: 0px"
@@ -1207,11 +1194,7 @@ class CustomControls(RibbonToolButton):
                     )
                     StyleSheet_Addition_Command = (
                         "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                        # + ";border: 0.5px solid"
-                        + BorderColor
-                        # + ";border-right: 0px solid"
-                        # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
+                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                         + ";border-top-left-radius: 2px;border-bottom-left-radius: 2px;"
                         + "border-top-right-radius: 0px;border-bottom-right-radius: 0px"
                         + ";margin: 0px"
@@ -1221,8 +1204,6 @@ class CustomControls(RibbonToolButton):
                 StyleSheet_Addition_Button = (
                     "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
                     + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
-                    # + ";border: "
-                    # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
                     + ";margin: 0px"
                     + ";spacing: 0px"
                     + ";}"
@@ -1249,8 +1230,6 @@ class CustomControls(RibbonToolButton):
                 StyleSheet_Addition = (
                     "QToolButton, QToolButton:hover, QLabel, QLabel:hover {background-color: "
                     + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
-                    # + ";border: 0.5px solid"
-                    # + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
                     + ";}"
                 )
                 Label_Text.setStyleSheet(StyleSheet + StyleSheet_Addition)
@@ -1296,17 +1275,12 @@ class CustomControls(RibbonToolButton):
                     subcontrol-position: center top;
                 }"""
         )
-        BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Border_Color")
-        if Parameters.BORDER_TRANSPARANT is True:
-            BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
         StyleSheet_Widget = (
             """QToolButton, QLabel, RibbonToolButton, QLayout {
                         margin: 0px;
                         spacing: 0px;"""
                     + """;background: """
                     + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
-                    # + """;border: """
-                    # + BorderColor
                     + """;}"""
         )
         CommandButton.setStyleSheet(StyleSheet)
@@ -1323,11 +1297,7 @@ class CustomControls(RibbonToolButton):
         
         self.labelWidth = TextWidth
         self.menuButtonWidth = ArrowButton.width()
-        
-        # return the new button
-        # btn.setObjectName("CustomWidget_Small")
-        # if ButtonStyle == "medium":
-        #     btn.setObjectName("CustomWidget_Medium")
+
         return btn
 
     def CustomOptionMenu(Menu=None, actionList=None, parent=None):
@@ -1359,14 +1329,7 @@ class CustomControls(RibbonToolButton):
 
         # Set the stylesheet
         BackGroundColor = StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
-        BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Border_Color")
-        if Parameters.CUSTOM_COLORS_ENABLED:
-            BorderColor = Parameters.COLOR_BORDERS
-        if Parameters.BORDER_TRANSPARANT:
-            BorderColor = StyleMapping_Ribbon.ReturnStyleItem(
-                "Background_Color_Hover"
-            )
-        Menu.setStyleSheet("background-color: " + BackGroundColor + ";border: " + BorderColor + ";")
+        Menu.setStyleSheet("background-color: " + BackGroundColor + ";border: none;")
 
         # Define an custom enter event, to set "MenuEntered" to True on the ribbon and unfold the ribbon
         def enterEventCustom(event):
@@ -1430,10 +1393,7 @@ class QuickAccessToolButton(QToolButton):
         self.layout.addWidget(widget)
         self.setContentsMargins(0,0,0,0)
         self.layout.setStretchFactor(widget, Size)
-        
-        BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Border_Color")
-        if Parameters.BORDER_TRANSPARANT is True:
-            BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
+
         StyleSheet_Widget = (
             """QToolButton, QLabel, RibbonToolButton, QLayout {
                         margin: 0px;
@@ -1442,8 +1402,7 @@ class QuickAccessToolButton(QToolButton):
                     + str(MenuButtonSpace) + """px"""
                     + """;background: """
                     + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
-                    + """;border: """
-                    + BorderColor
+                    + """;border: none"""
                     + """;}"""
                     + """ QToolTip {
                     background-color: #FFFFE1;
@@ -1525,17 +1484,13 @@ class QuickAccessToolButton(QToolButton):
                     subcontrol-position: center top;
                 }"""
         )
-        BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Border_Color")
-        if Parameters.BORDER_TRANSPARANT is True:
-            BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
         StyleSheet_Widget = (
             """QToolButton, QLabel, RibbonToolButton, QLayout {
                         margin: 0px;
                         spacing: 0px;"""
                     + """;background: """
                     + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
-                    + """;border: """
-                    + BorderColor
+                    + """;border: none"""
                     + """;}"""
         )
         CommandButton.setStyleSheet(StyleSheet)
@@ -1828,18 +1783,13 @@ class RightToolButton(QToolButton):
                     subcontrol-position: center top;                    
                 }"""
         )
-        # BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Border_Color")
-        # if Parameters.BORDER_TRANSPARANT is True:
-        #     BorderColor = StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
         StyleSheet_Widget = (
             """QToolButton, QToolButton:hover {
                         margin: 0px;
                         spacing: 0px;"""
                     + """;background: """
                     + StyleMapping_Ribbon.ReturnStyleItem("Background_Color")
-                    # + """;border: """
-                    # + BorderColor
-                    # + """ 0.5px solid"""
+                    + """;border: none"""
                     + ";}"
                     + """QToolButton::menu-indicator, QToolButton::menu-indicator:hover {
                     margin: 0px;
@@ -1923,8 +1873,7 @@ class RightToolButton(QToolButton):
 
                 drag.exec_(Qt.DropAction.MoveAction)
             except Exception as e:
-                print(e)
-                
+                print(e)      
                 
 class Toggle(QCheckBox):
 
@@ -2112,24 +2061,44 @@ class AnimatedToggle(Toggle):
 
 class ToggleAction(QWidgetAction):
     Toggle = Toggle()
-    Toggle.setObjectName("toggle")
         
     checkStateChanged = Toggle.stateChanged
     checkState = Toggle.checkState()
+    focusPolicy = Toggle.focusPolicy()
+    TextPostion = ""
     
-    def __init__(self, parent, text, checked):
-        super(ToggleAction, self).__init__(parent)
-        layout = QHBoxLayout()
+    def __init__(self, parent, text, TextPostion = "Right", FontSize = 12):
+        super().__init__(parent)
+        layout_H = QHBoxLayout()
+        layout_V = QVBoxLayout()
         self.widget = QWidget()
-        label = QLabel(text)
-        label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        layout.addWidget(self.Toggle)
-        layout.addWidget(label)
-        self.widget.setLayout(layout)
-        if checked is None:
-            checked = False
-        self.Toggle.setChecked(checked)
+        self.TextPostion = TextPostion
         
+        self.label = QLabel(text)
+        Font = QFont()
+        Font.setPixelSize(FontSize)
+        self.label.setFont(Font)
+        self.label.setFixedHeight(self.label.fontMetrics().height())
+        
+        # Text right from toggle
+        self.label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        layout_H.addWidget(self.Toggle)
+        layout_H.addWidget(self.label)
+        layout_H.setSpacing(0)
+        layout_H.setContentsMargins(3,0,3,0)
+
+        # Text above checkbox
+        self.label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        layout_V.addWidget(self.label)
+        layout_V.addWidget(self.Toggle)
+        layout_V.setSpacing(0)
+        layout_V.setContentsMargins(3,0,3,0)
+
+        if TextPostion == "Right":
+            self.widget.setLayout(layout_H)
+        if TextPostion == "Top":
+            self.widget.setLayout(layout_V)
+    
         self.setCheckable(True)
         self.setDefaultWidget(self.widget)
         return
@@ -2159,37 +2128,73 @@ class ToggleAction(QWidgetAction):
     def isChecked(self, /) -> bool:
         return self.Toggle.isChecked()
     
-    def setFixedWidth(self, w):
-        self.Toggle.setFixedWidth(w)
-        return
-    
-    def setFixedHeight(self, h):
-        self.Toggle.setFixedHeight(h)
-        return
-    
     def setFixedSize(self, w, h):
         self.Toggle.setFixedSize(w, h)
+        if self.TextPostion == "Right":
+            height = max(self.Toggle.height(), self.label.height())
+            self.widget.setFixedHeight(height+3)
+        if self.TextPostion == "Top":
+            self.widget.setFixedHeight(self.Toggle.height() + self.label.height() + 3)
         return
+    
+    def setFocusPolicy(self, policy: Qt.FocusPolicy):
+        self.setFocusPolicy(policy)
+        self.focusPolicy = policy
+        return
+    
+    def setObjectName(self, objectName = ""):
+        self.Toggle.setObjectName(objectName)
+        
+    def styleSheet(self):
+        return self.PlainTextEdit.styleSheet()
+    
+    def setStyleSheet(self, styleSheet):
+        self.Toggle.setStyleSheet(styleSheet)
+        self.label.setStyleSheet(styleSheet)
+        self.widget.setStyleSheet(styleSheet)
  
 class CheckBoxAction(QWidgetAction):
-    checkbox = QCheckBox()
-    checkbox.setObjectName("checkbox")
-        
+    checkbox = QCheckBox()        
     checkStateChanged = checkbox.stateChanged
 
-    def __init__(self, parent, text):
-        super(CheckBoxAction, self).__init__(parent)
-        layout = QHBoxLayout()
+    def __init__(self, parent, text, TextPostion = "Right", FontSize = 12):
+        super().__init__(parent)
+        layout_H = QHBoxLayout()
+        layout_V = QVBoxLayout()
         self.widget = QWidget()
-        label = QLabel(text)
-        label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        layout.addWidget(self.checkbox)
-        layout.addWidget(label)
+        self.label = QLabel(text)
+        Font = QFont()
+        Font.setPixelSize(FontSize)
+        self.label.setFont(Font)
+        self.label.setFixedHeight(self.label.fontMetrics().height())
+        
+        # Connect a clickevent with the toggle
+        def MouseClickEvent(checkbox: QCheckBox):
+            checkbox.toggle()
+            return
+        
+        self.label.mouseReleaseEvent = lambda e, x=self.checkbox: MouseClickEvent(x)
+        
+        # Text right from checkbox
+        self.label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        layout_H.addWidget(self.checkbox)
+        layout_H.addWidget(self.label)
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-        layout.addWidget(spacer)
-        self.widget.setLayout(layout)
+        layout_H.addWidget(spacer)
+        layout_H.setContentsMargins(3,0,3,0)
         
+        # Text above checkbox
+        self.label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        layout_V.addWidget(self.label)
+        layout_V.addWidget(self.checkbox)
+        layout_V.setContentsMargins(3,0,3,0)
+        
+        if TextPostion == "Right":
+            self.widget.setLayout(layout_H)
+        if TextPostion == "Top":
+            self.widget.setLayout(layout_V)
+            
         self.setCheckable(True)
         self.setDefaultWidget(self.widget)
         return
@@ -2216,24 +2221,52 @@ class CheckBoxAction(QWidgetAction):
     def setFixedSize(self, w, h):
         self.checkbox.setFixedSize(w, h)
         return
+    
+    def setObjectName(self, objectName = ""):
+        self.checkbox.setObjectName(objectName)
+        
+    def styleSheet(self):
+        return self.checkbox.styleSheet()
+    
+    def setStyleSheet(self, styleSheet):
+        self.checkbox.setStyleSheet(styleSheet)
+        self.label.setStyleSheet(styleSheet)
+        self.widget.setStyleSheet(styleSheet)
+        return
 
 class SpinBoxAction(QWidgetAction):
         
     spinbox = QSpinBox()
-    spinbox.setObjectName("spinbox")
     spinbox.setAlignment(Qt.AlignmentFlag.AlignCenter)
     
     valueChanged =  spinbox.valueChanged
     
-    def __init__(self, parent, text):
-        super(SpinBoxAction, self).__init__(parent)
-        layout = QHBoxLayout()
+    def __init__(self, parent, text, TextPostion = "Right", FontSize = 12):
+        super().__init__(parent)
+        layout_H = QHBoxLayout()
+        layout_V = QVBoxLayout()
         self.widget = QWidget()
-        label = QLabel(text)
-        label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        layout.addWidget(self.spinbox)
-        layout.addWidget(label)
-        self.widget.setLayout(layout)
+        self.label = QLabel(text)
+        Font = QFont()
+        Font.setPixelSize(FontSize)
+        self.label.setFont(Font)
+        self.label.setFixedHeight(self.label.fontMetrics().height())
+        
+        # Text right from spinbox
+        self.label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        layout_H.addWidget(self.spinbox)
+        layout_H.addWidget(self.label)
+        self.widget.setLayout(layout_H)
+        
+        # Text above spinbox
+        self.label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        layout_V.addWidget(self.label)
+        layout_V.addWidget(self.spinbox)
+        
+        if TextPostion == "Right":
+            self.widget.setLayout(layout_H)
+        if TextPostion == "Top":
+            self.widget.setLayout(layout_V)
 
         self.setDefaultWidget(self.widget)
         return
@@ -2265,26 +2298,104 @@ class SpinBoxAction(QWidgetAction):
         self.spinbox.setFixedSize(w, h)
         return
     
+    def setObjectName(self, objectName = ""):
+        self.spinbox.setObjectName(objectName)
+    
 class ComboBoxAction(QWidgetAction):
-        
     combobox = QComboBox()
-    combobox.setObjectName("combobox")
     combobox.setStyleSheet("""QComboBox {padding-left: 6px;}""")
-        
+            
+    confirmButton = QToolButton()
+    # This works not with PySide2
+    try:
+        confirmButton.setShortcut(Qt.Key.Key_Enter)
+    except Exception:
+        pass
+
     activated = combobox.activated
     currentTextChanged = combobox.currentTextChanged
+    currentIndexChanged = combobox.currentIndexChanged
+    editTextChanged = combobox.editTextChanged
     
-    def __init__(self, parent, text):
-        super(ComboBoxAction, self).__init__(parent)
-        layout = QHBoxLayout()
+    clicked = confirmButton.clicked
+    
+    TextPostion = ""
+    
+    def __init__(self, parent, text, TextPostion = "Right", FontSize = 12, EnableConfirmButton = False, ButtonText = "Add"):
+        super().__init__(parent)
+        self.TextPostion = TextPostion
+        self.combobox.setFixedHeight(24)
+        self.combobox.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+                
+        self.confirmButton.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+        self.confirmButton.setText(ButtonText)
+        Font = QFont()
+        Font.setPixelSize(FontSize)
+        self.confirmButton.setFont(Font)
+        self.confirmButton.setVisible(EnableConfirmButton)
+        self.confirmButton.setFixedHeight(24)
+        self.confirmButton.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Preferred)
+
+        layout_combobox = QHBoxLayout()
+        layout_h = QHBoxLayout()
+        layout_v = QVBoxLayout()
+        layout = None
         self.widget = QWidget()
-        label = QLabel(text)
-        label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        layout.addWidget(self.combobox)
-        layout.addWidget(label)
+        self.label = QLabel()
+        
+        self.label.setText(text)
+        Font = QFont()
+        Font.setPixelSize(FontSize)
+        self.label.setFont(Font)
+        self.label.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+        self.label.setFixedHeight(self.label.fontMetrics().height()+12)
+        self.combobox.setFont(Font)
+        
+        # Make the text position accesible for the functions
+        self.TextPosition = TextPostion
+        
+        layout_combobox.addWidget(self.combobox)
+        layout_combobox.addWidget(self.confirmButton)
+        
+        # Text right from combobox
+        if TextPostion == "Right":            
+            layout_h.addLayout(layout_combobox)
+            layout_h.addWidget(self.label)
+            
+            # Adjust the size of the label to the widget
+            self.widget.setFixedHeight(max(self.combobox.height(), self.label.height()))            
+            layout = layout_h
+                    
+         # Text above checkbox
+        if TextPostion == "Top":
+            layout_v.addWidget(self.label)
+            layout_v.addLayout(layout_combobox)
+   
+            # Adjust the size of the label to the widget            
+            self.widget.setFixedHeight(
+                self.combobox.height() 
+                + self.label.height() 
+                + 16
+                )
+            layout = layout_v
+        
+        layout.setSpacing(0)
+        layout.setContentsMargins(3,0,3,0)
         self.widget.setLayout(layout)
 
         self.setDefaultWidget(self.widget)
+        return
+    
+    def setEditable(self, editable = False):
+        self.combobox.setEditable(editable)
+        if editable:
+            self.combobox.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        else:
+            self.combobox.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        return
+    
+    def clearEditText(self):
+        self.combobox.clearEditText()
         return
     
     def addItem(self, text: str, /, userData: typing.Any = None) -> None:
@@ -2295,6 +2406,13 @@ class ComboBoxAction(QWidgetAction):
                 break
         if exists is False:
             self.combobox.addItem(text, userData)
+        return
+    
+    def removeItem(self, text: str):
+        for i in range(self.combobox.count()):
+            if self.combobox.itemText(i) == text:
+                self.combobox.removeItem(i)
+                break
         return
     
     def currentText(self, /):
@@ -2311,39 +2429,76 @@ class ComboBoxAction(QWidgetAction):
         return self.combobox.count()
     
     def setFixedWidth(self, w):
-        self.combobox.setFixedWidth(w)
+        self.widget.setFixedWidth(w)
         return
     
     def setFixedHeight(self, h):
-        self.combobox.setFixedHeight(h)
+        self.widget.setFixedHeight(h)
+        self.label.adjustSize()
+        
+        if self.TextPosition == "Right":
+            self.combobox.setFixedHeight(h)
+            self.label.setFixedHeight(h)
+            self.confirmButton.setFixedHeight(h)
         return
     
     def setFixedSize(self, w, h):
-        self.combobox.setFixedSize(w, h)
+        self.widget.setFixedSize(w, h)
+        self.confirmButton.setFixedHeight(h)
+        if self.TextPostion == "Right":
+            height = max(self.combobox.height(), self.label.height())
+            self.widget.setFixedHeight(height + 3)
+        if self.TextPostion == "Top":
+            self.widget.setFixedHeight(self.combobox.height() + self.label.height())
         return
+    
+    def setObjectName(self, objectName = ""):
+        self.combobox.setObjectName(objectName)
+        
+    def styleSheet(self):
+        return self.combobox.styleSheet()
+    
+    def setStyleSheet(self, styleSheet):
+        self.combobox.setStyleSheet(styleSheet)
+        self.label.setStyleSheet(styleSheet)
+        self.widget.setStyleSheet(styleSheet)
+    
+    def setSizePolicy(self, horizontal: QSizePolicy.Policy, vertical: QSizePolicy.Policy):
+        self.combobox.setSizePolicy(horizontal, vertical)
+
     
 class LineEditAction(QWidgetAction):
         
     lineEdit = QLineEdit()
-    lineEdit.setObjectName("lineEdit")
     lineEdit.setFixedSize(300, 21)
     lineEdit.setClearButtonEnabled(True)
         
     editingFinished  = lineEdit.editingFinished    
     textChanged =  lineEdit.textChanged
+    returnPressed = lineEdit.returnPressed
     
-    def __init__(self, parent, text):
-        super(LineEditAction, self).__init__(parent)
+    def __init__(self, parent, text, FontSize = 12):
+        super().__init__(parent)
         layout = QVBoxLayout()
         self.widget = QWidget()
-        label = QLabel(text)
-        label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        layout.addWidget(label)
+        self.label = QLabel(text)
+        self.label.setWordWrap(True)
+        self.label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        Font = QFont()
+        Font.setPixelSize(FontSize)
+        self.label.setFont(Font)
+        self.label.setFixedHeight(self.label.fontMetrics().height())
+        
+        layout.setContentsMargins(3,0,3,0)
+        layout.addWidget(self.label)        
         layout.addWidget(self.lineEdit)
         self.widget.setLayout(layout)
 
         self.setDefaultWidget(self.widget)
         return
+    
+    def text(self):
+        return self.lineEdit.text()
 
     def setText(self, val):
         self.lineEdit.setText(val)
@@ -2355,6 +2510,7 @@ class LineEditAction(QWidgetAction):
     
     def setFixedWidth(self, w):
         self.lineEdit.setFixedWidth(w)
+        self.label.setFixedWidth(w)
         return
     
     def setFixedHeight(self, h):
@@ -2367,3 +2523,255 @@ class LineEditAction(QWidgetAction):
     def setClearButtonEnabled(self, enable: bool):
         self.lineEdit.setClearButtonEnabled(enable)
         return
+    
+    def setObjectName(self, objectName = ""):
+        self.lineEdit.setObjectName(objectName)
+        
+    def styleSheet_Text(self):
+        return self.lineEdit.styleSheet()
+    
+    def setStyleSheet_Text(self, styleSheet):
+        self.lineEdit.setStyleSheet(styleSheet)
+        return
+    
+    def styleSheet(self):
+        return self.widget.styleSheet()
+    
+    def setStyleSheet(self, styleSheet):
+        self.label.setStyleSheet(styleSheet)
+        self.widget.setStyleSheet(styleSheet)
+        return
+
+class PlainTextEditAction(QWidgetAction):
+        
+    PlainTextEdit = QPlainTextEdit()
+    PlainTextEdit.setFixedSize(300, 21)
+    PlainTextEdit.setMaximumBlockCount(2)
+    margins = PlainTextEdit.contentsMargins()
+          
+    textChanged =  PlainTextEdit.textChanged
+    
+    def __init__(self, parent, text, FontSize = 12):
+        super().__init__(parent)
+        layout = QVBoxLayout()
+        self.widget = QWidget()
+        self.label = QLabel(text)
+        self.label.setWordWrap(True)
+        self.label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        Font = QFont()
+        Font.setPixelSize(FontSize)
+        self.label.setFont(Font)
+        self.label.setFixedHeight(self.label.fontMetrics().height())
+        
+        # layout.setSpacing(0)
+        layout.setContentsMargins(3,0,3,0)
+        layout.addWidget(self.label)        
+        layout.addWidget(self.PlainTextEdit)
+        self.widget.setLayout(layout)
+
+        self.setDefaultWidget(self.widget)
+        
+        return
+    
+    def setLineWrapMode(self, mode: QPlainTextEdit.LineWrapMode):
+        self.PlainTextEdit.setWordWrapMode(mode)
+        return
+    
+    def setWordWrapMode(self, policy: QTextOption.WrapMode):
+        self.PlainTextEdit.setWordWrapMode(policy)
+        return
+    
+    def setVerticalScrollBarPolicy(self, arg_1: Qt.ScrollBarPolicy):
+        self.PlainTextEdit.setVerticalScrollBarPolicy(arg_1)
+        return
+    
+    def setHorizontalScrollBarPolicy(self, arg_1: Qt.ScrollBarPolicy):
+        self.PlainTextEdit.setHorizontalScrollBarPolicy(arg_1)
+        return
+    
+    def text(self):
+        return self.PlainTextEdit.toPlainText()
+
+    def setText(self, val):
+        self.PlainTextEdit.setPlainText(val)
+        return
+    
+    def setPlaceholderText(self, val):
+        self.PlainTextEdit.setPlaceholderText(val)
+        return
+    
+    def setFixedWidth(self, w):
+        self.PlainTextEdit.setFixedWidth(w)
+        self.label.setFixedWidth(w)
+        return
+    
+    def setFixedHeight(self, h):
+        self.PlainTextEdit.setFixedHeight(h)
+        self.widget.setFixedHeight(self.PlainTextEdit.height() + self.label.height() + 3)
+        return
+    
+    def setFixedSize(self, w, h):
+        self.PlainTextEdit.setFixedSize(w, h)
+        self.widget.setFixedHeight(self.PlainTextEdit.height() + self.label.height() + 3)
+        return
+    
+    def setFixedSize(self, w, h):
+        self.PlainTextEdit.setFixedSize(w,h)
+    
+    def setObjectName(self, objectName = ""):
+        self.PlainTextEdit.setObjectName(objectName)   
+        return
+    
+    def styleSheet_Text(self):
+        return self.PlainTextEdit.styleSheet()
+    
+    def setStyleSheet_Text(self, styleSheet):
+        self.PlainTextEdit.setStyleSheet(styleSheet)
+        return
+    
+    def styleSheet(self):
+        return self.widget.styleSheet()
+    
+    def setStyleSheet(self, styleSheet):
+        self.label.setStyleSheet(styleSheet)
+        self.widget.setStyleSheet(styleSheet)
+        return
+ 
+class ButtonAction(QWidgetAction):
+        
+    ToolButton = QToolButton()
+        
+    clicked  = ToolButton.clicked
+    triggerd = ToolButton.triggered   
+    
+    def __init__(self, parent, text, FontSize = 12, TextAlignment = Qt.AlignmentFlag.AlignLeft):
+        super().__init__(parent)
+        layout = QHBoxLayout()
+        self.label = QLabel()
+        # Determine the number of lines in the text and set the text accordingly        
+        rowList = StandardFunctions.ReturnWrappedText(text=text, max_Lines=2, returnList=True)
+        if len(rowList) == 1:
+            self.label = QLabel(rowList[0])
+        if len(rowList) > 1:
+            text = rowList[0] + "\n" + rowList[1]
+            self.label.setText(text)
+        self.label.setWordWrap(True)
+        self.label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        Font = QFont()
+        Font.setPixelSize(FontSize)
+        self.label.setFont(Font)
+
+        # Add the label to the layout
+        layout.addWidget(self.label) 
+        # Adjust the spacing and margins       
+        layout.setSpacing(0)
+        layout.setContentsMargins(6,0,6,0)
+        # Add the layout to the widget
+        self.ToolButton.setLayout(layout)
+        # Adjust the size of the label to the widget
+        self.label.adjustSize()
+        # Set a fixed heigth
+        self.ToolButton.setFixedHeight(self.label.height() + 6)
+
+        self.setDefaultWidget(self.ToolButton)
+        return
+    
+    def text(self):
+        return self.label.text()
+
+    def setText(self, val):
+        self.label.setText(val)
+        return
+    
+    def setFixedWidth(self, w):
+        self.ToolButton.setFixedWidth(w)
+        return
+    
+    def setFixedHeight(self, h):
+        self.ToolButton.setFixedHeight(h)
+        self.label.setFixedHeight(h-6)
+        return
+
+    def setObjectName(self, objectName = ""):
+        self.ToolButton.setObjectName(objectName)
+        return
+    
+    def styleSheet(self):
+        return self.ToolButton.styleSheet()
+    
+    def setStyleSheet(self, styleSheet):
+        self.ToolButton.setStyleSheet(styleSheet)
+        self.label.setStyleSheet(styleSheet)
+    
+class StayOpenMenu(QMenu):
+    """A menu that stays open until the user clicks outside of it
+    or chooses an actionable item.
+
+    Based on https://gist.github.com/mpaperno/cd65ebf255945a6c1272fdf9e3c0746c
+    
+    https://gist.github.com/mpaperno/cd65ebf255945a6c1272fdf9e3c0746c
+    """
+
+    _about_to_hide: bool
+
+    def __init__(self, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self._about_to_hide = False
+
+        self.aboutToHide.connect(self.on_about_to_hide)
+        self.aboutToShow.connect(self.on_about_to_show)
+
+        self.installEventFilter(self)
+
+    def on_about_to_hide(self):
+        self._about_to_hide = True
+
+    def on_about_to_show(self):
+        self._about_to_hide = False
+
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:  # type: ignore
+
+        while True:
+            if obj is not self:
+                break
+            if self._about_to_hide:
+                break
+
+            active_ac = self.activeAction()
+            if not active_ac:
+                break
+            if not active_ac.isEnabled():
+                break
+            if active_ac.isSeparator():
+                break
+            if active_ac.menu():
+                break
+            if not active_ac.isCheckable():
+                break
+
+            style = QApplication.style()
+            assert style is not None
+
+            if event.type() == QEvent.Type.KeyPress:
+                key = cast("QKeyEvent", event).key()
+                if not (
+                    key == Qt.Key.Key_Return
+                    or key == Qt.Key.Key_Enter
+                    or (
+                        key == Qt.Key.Key_Space
+                        and style.styleHint(
+                            QStyle.StyleHint.SH_Menu_SpaceActivatesItem,
+                            None,
+                            self
+                        )
+                    )
+                ):
+                    break
+            elif event.type() != QEvent.Type.MouseButtonRelease:
+                break
+
+            active_ac.trigger()
+            event.accept()
+            return True
+
+        return super().eventFilter(obj, event)
