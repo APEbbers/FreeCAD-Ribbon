@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide6.QtGui import (
+from PySide.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -58,7 +58,7 @@ from PySide6.QtGui import (
     QStandardItem,
     QPalette,    
     )
-from PySide6.QtWidgets import (
+from PySide.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -107,7 +107,7 @@ from PySide6.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide6.QtCore import (
+from PySide.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -2678,14 +2678,17 @@ class ModernMenu(RibbonBar):
                 QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
                 QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents)
                 
-                # Make sure the quickaccess toolbar is up-to-date
+                # Make sure the quickaccess toolbar is up-to-date  
+                List = []              
                 for child in self.quickAccessToolBar().findChildren(QToolButton):
                     try:
                         if type(child) is QuickAccessSeparator or type(child) is QuickAccessToolButton or type(child) is DragTargetIndicator:
+                            List.append(child.objectName())
                             child.deleteLater()
                     except Exception:
                         pass  
                 # Create new buttons and add them to the quick acces toolbar based on the original order
+                self.workBenchDict["quickAccessCommands"] = List
                 for commandName in self.workBenchDict["quickAccessCommands"]:
                     button = self.CreateToolBarButtonFromCommand(commandName=commandName)
                     self.addQuickAccessButton(button)
@@ -3292,9 +3295,7 @@ class ModernMenu(RibbonBar):
                     else:
                         # Make sure to set the tab visible
                         self.tabBar().setTabVisible(i, True)        
-        
-        # self.UpdateToolBar_Keys(WorkBenchName=workbenchName, Dict=self.workBenchDict, skipIdCheck=True)
-        
+
         # update the ribbonstructure before writing it to disk
         if "quickAccessCommands" in self.workBenchDict:
             self.ribbonStructure["quickAccessCommands"] = self.workBenchDict["quickAccessCommands"]
@@ -3372,7 +3373,6 @@ class ModernMenu(RibbonBar):
                 if self.tabBar().tabData(i) == orderList[0]:
                     self.tabBar().moveTab(i,0)
                     
-        # Gui.updateGui()
         # Make sure that the tooltip has the correct color settings
         styleSheet = self.tabBar().styleSheet()
         self.tabBar().setStyleSheet(styleSheet + """\nQToolTip {
@@ -4738,13 +4738,14 @@ class ModernMenu(RibbonBar):
 
                         self.QuickAccessButtonsToReverse.append(button)
                         if Parameters.DEBUG_MODE:
-                            StandardFunctions.Print(f"Ribbon UI: Mew order for the quickaccess toolbar is: \n{self.workBenchDict['quickAccessCommands']}")
+                            StandardFunctions.Print(f"Ribbon UI: New order for the quickaccess toolbar is: \n{self.workBenchDict['quickAccessCommands']}")
                     
                     if event is not None:
                         event.accept()
                 except Exception as e:
                     if Parameters.DEBUG_MODE:
                         StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
+                print(self.workBenchDict["quickAccessCommands"])
                 return
          
         # Reorder buttons on panel by Drag        
