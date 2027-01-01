@@ -66,7 +66,7 @@ Note: See [wiki page/installation](https://codeberg.org/apebbers/FreeCAD-Ribbon/
    1. If have the "Save and Restore" addon installed, you can use it to restore all toolbars.
       Go to "Tools" and click on "Save and restore". a Dialog will show.
       Click on "Restore toolbars".  
-      ![SaveAndRestore](https://codeberg.org/apebbers/SaveAndRestore/raw/branch/Develop/Resources/Images/Dialog%20-%201.png)  
+      ![SaveAndRestore](./Resources/Images/SaveAndRstore_1.png)  
 1. Use a macro to restore the toolbars:
    1. Create a new macro (Macro menu -> macros...-> create macro)
    1. Paste this code in to the new macro.
