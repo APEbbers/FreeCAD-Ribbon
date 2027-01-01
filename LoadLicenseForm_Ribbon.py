@@ -38,9 +38,7 @@ from PySide.QtWidgets import (
 )
 from PySide.QtGui import QIcon, QPixmap
 import sys
-import subprocess
 import Standard_Functions_Ribbon as StandardFunctions
-import Parameters_Ribbon
 from Parameters_Ribbon import Parameters
 import platform
 
