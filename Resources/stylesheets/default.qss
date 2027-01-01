@@ -15,7 +15,9 @@ QTabBar {
 	margin-bottom: 4px;
 	padding-top: 4px;
 	padding-bottom: 4px;
-	spacing: 0px;}
+	border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+	spacing: 2px;}
   QTabBar::scroller {
     min-width: 40px;}
 
