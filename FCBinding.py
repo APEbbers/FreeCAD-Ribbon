@@ -5793,13 +5793,17 @@ class ModernMenu(RibbonBar):
                 "QCheckBox, QLabel, QWidget { "
                 + "text-align:left;"
                 + "background-color: none;"
-                + "margin: 0px;"
+                + "border-radius: 0px;"
+                + "spacing: 0px;"
                 + "padding: 3px;"
-                + "padding-left: 12px;}"
+                + "padding-left: 0px;}"
                 + "QCheckBox:hover, QLabel:hover, QWidget:hover {background: "
                 + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
                 + ";}"
-            )  
+            ) 
+            Font = QFont()
+            Font.setPixelSize(Parameters.FONTSIZE_MENUS)
+            switch.label.setFont(Font) 
             
         # Connect the function to load the beta button
         self.SettingsMenu.aboutToShow.connect(LoadBetaButton)
