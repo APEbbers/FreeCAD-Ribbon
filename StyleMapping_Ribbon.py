@@ -441,6 +441,35 @@ def ReturnStyleSheet(
                     + """px;"""
                     + """;}"""
                 )
+            if control.lower() == "checkbox":
+                borderColor = "black"
+                if DarkMode() is True:
+                    borderColor = "#c6c6c6"
+                StyleSheet = (""
+                        + "QCheckBox { "
+                        + "border: none;"                            
+                        + "text-align:left;"
+                        + "background: none;"
+                        + "border-radius: 0px;"
+                        + "spacing: 6px;"
+                        + "padding: 3px;"
+                        + "padding-left: 6px;"
+                        + ";}"
+                        + " QCheckBox:hover { "
+                        + "background-color: "
+                        + ReturnStyleItem("Background_Color_Hover")
+                        + ";}"
+                        + "QCheckBox::indicator {"
+                        + "border: 1px solid;"
+                        + "padding: -0.5px;"
+                        + "border-color: " + borderColor + ";}" 
+                        + "\nQToolTip { "
+                        + "background-color: #FFFFE1;"
+                        + "color: black;"
+                        + "border: black solid 1px;"
+                        + "border-radius: 2px;"
+                        + "}"
+                        )
             return StyleSheet
     except Exception as e:
         print(e)

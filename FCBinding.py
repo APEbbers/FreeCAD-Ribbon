@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import traceback
 
-from PySide.QtGui import (
+from PySide6.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
     QDragMoveEvent,
@@ -58,7 +58,7 @@ from PySide.QtGui import (
     QStandardItem,
     QPalette,    
     )
-from PySide.QtWidgets import (
+from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
     QLineEdit,
@@ -107,7 +107,7 @@ from PySide.QtWidgets import (
     QTabWidget,
     QStyleOptionComplex,
 )
-from PySide.QtCore import (
+from PySide6.QtCore import (
     Qt,
     QTimer,
     Signal,
@@ -1653,13 +1653,17 @@ class ModernMenu(RibbonBar):
             self.SetLayoutsMenu.addAction(widget_action)
             self.SetLayoutsMenu.addSeparator()
 
-            Default_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Default"))
-            Default_Act.setCheckable(True)
+            # Create a widgetAction with a layout containing two buttons
+            Default_Act = QWidgetAction(self.SetLayoutsMenu)
+            # Create the first button for activating the layout
+            button = QCheckBox()
             if Parameters_Ribbon.Settings.GetStringSetting("Layout") == "Default":
-                Default_Act.setChecked(True)
+                button.setChecked(True)
+            button.setText(translate("FreeCAD Ribbon", "Default"))
+            button.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("checkbox"))          
             with open(os.path.join(pathLayouts, "Default", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
-                Default_Act.setToolTip(
+                button.setToolTip(
                 f"<b>{translate('FreeCAD Ribbon', 'Default')} </b><br></br>"
                 + f"{translate('FreeCAD Ribbon', 'Applies a layout with large, medium and small buttons.')}<br></br>"
                 + f"{translate('FreeCAD Ribbon', 'Text is standard enabled for large buttons.')}"
@@ -1668,12 +1672,24 @@ class ModernMenu(RibbonBar):
                 + f"{translate('FreeCAD Ribbon', 'Text sizes:')}<br></br>"
                 + f"&nbsp; {translate('FreeCAD Ribbon', 'Menu: ')}{SettingsFile['FontSize_Menus']}, {translate('FreeCAD Ribbon', 'buttons: ')}{SettingsFile['FontSize_Buttons']}, {translate('FreeCAD Ribbon', 'tabs: ')}{SettingsFile['FontSize_Tabs']}, {translate('FreeCAD Ribbon', 'panels: ')}{SettingsFile['FontSize_Panels']}</p>"
                 )
-            Default_Act.triggered.connect(lambda: self.handleLayoutMenuAction("Default"))
+            Font = QFont()
+            Font.setPixelSize(Parameters.FONTSIZE_MENUS)
+            button.setFont(Font)
+            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+            button.setObjectName("Default")
+            button.clicked.connect(lambda e, x="Default": self.handleLayoutMenuAction(x))
+            # Add the widget to the widget action and add the widgetAction to the men
+            Default_Act.setDefaultWidget(button)       
+            self.SetLayoutsMenu.addAction(Default_Act)
             
-            LargeAndMedium_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "Large and medium buttons"))
-            LargeAndMedium_Act.setCheckable(True)
+            # Create a widgetAction with a layout containing two buttons
+            LargeAndMedium_Act = QWidgetAction(self.SetLayoutsMenu)
+            # Create the first button for activating the layout
+            button = QCheckBox()
             if Parameters_Ribbon.Settings.GetStringSetting("Layout") == "LargeAndMedium":
-                LargeAndMedium_Act.setChecked(True)
+                button.setChecked(True)
+            button.setText(translate("FreeCAD Ribbon", "Large and medium buttons"))
+            button.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("checkbox"))
             with open(os.path.join(pathLayouts, "LargeAndMedium", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 LargeAndMedium_Act.setToolTip(
@@ -1685,12 +1701,24 @@ class ModernMenu(RibbonBar):
                 + f"{translate('FreeCAD Ribbon', 'Text sizes:')}<br></br>"
                 + f"&nbsp; {translate('FreeCAD Ribbon', 'Menu: ')}{SettingsFile['FontSize_Menus']}, {translate('FreeCAD Ribbon', 'buttons: ')}{SettingsFile['FontSize_Buttons']}, {translate('FreeCAD Ribbon', 'tabs: ')}{SettingsFile['FontSize_Tabs']}, {translate('FreeCAD Ribbon', 'panels: ')}{SettingsFile['FontSize_Panels']}</p>"
                 )
-            LargeAndMedium_Act.triggered.connect(lambda: self.handleLayoutMenuAction("LargeAndMedium"))
+            Font = QFont()
+            Font.setPixelSize(Parameters.FONTSIZE_MENUS)
+            button.setFont(Font)
+            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+            button.setObjectName("LargeAndMedium")
+            button.clicked.connect(lambda e, x="LargeAndMedium": self.handleLayoutMenuAction(x))
+            # Add the widget to the widget action and add the widgetAction to the men
+            LargeAndMedium_Act.setDefaultWidget(button)       
+            self.SetLayoutsMenu.addAction(LargeAndMedium_Act)
             
-            AllSmall_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "All small buttons"))
-            AllSmall_Act.setCheckable(True)
+             # Create a widgetAction with a layout containing two buttons
+            AllSmall_Act = QWidgetAction(self.SetLayoutsMenu)
+            # Create the first button for activating the layout
+            button = QCheckBox()
             if Parameters_Ribbon.Settings.GetStringSetting("Layout") == "AllSmall":
-                AllSmall_Act.setChecked(True)
+                button.setChecked(True)
+            button.setText(translate("FreeCAD Ribbon", "All small buttons"))
+            button.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("checkbox"))
             with open(os.path.join(pathLayouts, "AllSmall", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 AllSmall_Act.setToolTip(
@@ -1701,12 +1729,24 @@ class ModernMenu(RibbonBar):
                 + f"{translate('FreeCAD Ribbon', 'Text sizes:')}<br></br>"
                 + f"&nbsp; {translate('FreeCAD Ribbon', 'Menu: ')}{SettingsFile['FontSize_Menus']}, {translate('FreeCAD Ribbon', 'buttons: ')}{SettingsFile['FontSize_Buttons']}, {translate('FreeCAD Ribbon', 'tabs: ')}{SettingsFile['FontSize_Tabs']}, {translate('FreeCAD Ribbon', 'panels: ')}{SettingsFile['FontSize_Panels']}</p>"
                 )
-            AllSmall_Act.triggered.connect(lambda: self.handleLayoutMenuAction("AllSmall"))
-            
-            AllMedium_Act = self.SetLayoutsMenu.addAction(translate("FreeCAD Ribbon", "All medium buttons"))
-            AllMedium_Act.setCheckable(True)
+            Font = QFont()
+            Font.setPixelSize(Parameters.FONTSIZE_MENUS)
+            button.setFont(Font)
+            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+            button.setObjectName("AllSmall")
+            button.clicked.connect(lambda e, x="AllSmall": self.handleLayoutMenuAction(x))
+            # Add the widget to the widget action and add the widgetAction to the men
+            AllSmall_Act.setDefaultWidget(button)       
+            self.SetLayoutsMenu.addAction(AllSmall_Act)
+
+             # Create a widgetAction with a layout containing two buttons
+            AllMedium_Act = QWidgetAction(self.SetLayoutsMenu)
+            # Create the first button for activating the layout
+            button = QCheckBox()
             if Parameters_Ribbon.Settings.GetStringSetting("Layout") == "AllMedium":
-                AllMedium_Act.setChecked(True)
+                button.setChecked(True)
+            button.setText(translate("FreeCAD Ribbon", "All medium buttons"))
+            button.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("checkbox"))
             with open(os.path.join(pathLayouts, "AllMedium", "Preferences.json"), "r") as file:
                 SettingsFile = json.load(file)
                 AllMedium_Act.setToolTip(
@@ -1717,7 +1757,15 @@ class ModernMenu(RibbonBar):
                 + f"{translate('FreeCAD Ribbon', 'Text sizes:')}<br></br>"
                 + f"&nbsp; {translate('FreeCAD Ribbon', 'Menu: ')}{SettingsFile['FontSize_Menus']}, {translate('FreeCAD Ribbon', 'buttons: ')}{SettingsFile['FontSize_Buttons']}, {translate('FreeCAD Ribbon', 'tabs: ')}{SettingsFile['FontSize_Tabs']}, {translate('FreeCAD Ribbon', 'panels: ')}{SettingsFile['FontSize_Panels']}</p>"
                 )
-            AllMedium_Act.triggered.connect(lambda: self.handleLayoutMenuAction("AllMedium"))
+            Font = QFont()
+            Font.setPixelSize(Parameters.FONTSIZE_MENUS)
+            button.setFont(Font)
+            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+            button.setObjectName("AllMedium")
+            button.clicked.connect(lambda e, x="AllMedium": self.handleLayoutMenuAction(x))
+            # Add the widget to the widget action and add the widgetAction to the men
+            AllMedium_Act.setDefaultWidget(button)       
+            self.SetLayoutsMenu.addAction(AllMedium_Act)
             
             # Add any user defined layout to the menu
             UserLayoutDir = os.path.join(ConfigDirectory, "UserLayouts")
@@ -1749,26 +1797,7 @@ class ModernMenu(RibbonBar):
                     if Parameters_Ribbon.Settings.GetStringSetting("Layout") == layout:
                         button.setChecked(True)
                     button.setText(translate("FreeCAD Ribbon", layout))
-                    button.setStyleSheet(""
-                        + "QCheckBox { "
-                        + "border: none;"                            
-                        + "text-align:left;"
-                        + "background-color: none;"
-                        + "spacing: 3px;"
-                        + "padding: 0px;"
-                        + "padding-left: 2px;}"
-                        + "QCheckBox:hover { border: 0.5px solid "
-                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                        + ";background-color: "
-                        + StyleMapping_Ribbon.ReturnStyleItem("Background_Color_Hover")
-                        + ";border-radius: 0px;}"
-                        + """\nQToolTip {
-                        background-color: #FFFFE1;
-                        color: black;
-                        border: black solid 1px;
-                        border-radius: 2px;
-                        }"""
-                        )
+                    button.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("checkbox"))
                     with open(os.path.join(UserLayoutDir, layout, "Preferences.json"), "r") as file:
                         SettingsFile = json.load(file)
                         button.setToolTip(
@@ -1815,8 +1844,9 @@ class ModernMenu(RibbonBar):
                     widget.setLayout(buttonLayout)
                     widget.setStyleSheet("background-color: none")
                     # Add the widget to the widget action and add the widgetAction to the men
-                    widget_action.setDefaultWidget(widget)                        
+                    widget_action.setDefaultWidget(widget)                  
                     self.SetLayoutsMenu.addAction(widget_action)
+
 
             # Add a separator
             self.contextMenu.addSeparator()
@@ -4122,27 +4152,36 @@ class ModernMenu(RibbonBar):
             self.ribbonStructure["tabGroups"]["All"].append(WorkbenchName)
 
         # Define a checkbox
-        Action = QAction(workbenchText, parent)
-        Action.setCheckable(True)
-        Action.setChecked(True)
+         # Define a checkbox
+        Action = QWidgetAction(parent)     
         Action.setObjectName("Show_" + workbenchText + "_tab")
+        button = QCheckBox()
+        button.setObjectName("Show_" + workbenchText + "_tab")
+        button.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("checkbox"))
+        Font = QFont()
+        Font.setPixelSize(Parameters.FONTSIZE_MENUS)
+        button.setFont(Font)
+        button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        button.setText(workbenchText)
 
         # Set the checkbox enabled based on the entry in workbenches
         if "workbenches" in Dict and WorkbenchName in Dict["workbenches"]:  # noqa: SIM102
             # If enabled is present, set the checkbox accordingly
             if "Enabled" in Dict["workbenches"][WorkbenchName]:  # noqa: SIM102
                 # if type(Dict["workbenches"][tabData]["Enabled"]) is bool:
-                Action.setChecked(bool(Dict["workbenches"][WorkbenchName]["Enabled"]))
+                button.setChecked(bool(Dict["workbenches"][WorkbenchName]["Enabled"]))
             # If enabled is not present, set the checkbox checked by default
             if "Enabled" not in Dict["workbenches"][WorkbenchName]:  # noqa: SIM102
                 # Add the command if they don't exist
                 Standard_Functions_Ribbon.add_keys_nested_dict(Dict, ["workbenches", WorkbenchName, "Enabled"], True)
                 # Write the state to the dict
                 Dict["workbenches"][WorkbenchName]["Enabled"] = True
-                Action.setChecked(True)
+                button.setChecked(True)
                      
-        # # Connect the action
-        Action.toggled.connect(lambda e: self.HandleTab(WorkbenchName, e))   
+        # Connect the action
+        button.clicked.connect(lambda x: self.HandleTab(WorkbenchName, x))
+        # Add the widget to the widget  
+        Action.setDefaultWidget(button)    
         return Action
     
     def HandleTab(self, workbenchName, Checked = False, Dict: dict = {}):   
@@ -6297,22 +6336,31 @@ class ModernMenu(RibbonBar):
             
     # Functions to create an action for the panel menu
     def createAction_DockWidget(self, DockWidgetName, parent):
-        # Defin a checkbox
-        Action = QAction(DockWidgetName, parent)
-        Action.setCheckable(True)
-        Action.setObjectName(DockWidgetName)
+        # Define a checkbox
+        Action = QWidgetAction(parent)     
+        Action.setObjectName(DockWidgetName)           
+        button = QCheckBox()
+        button.setObjectName(DockWidgetName)
+        button.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("checkbox"))
+        Font = QFont()
+        Font.setPixelSize(Parameters.FONTSIZE_MENUS)
+        button.setFont(Font)
+        button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        button.setText(DockWidgetName)
         
         # Set the checkstate
         listDockWidgets = mw.findChildren(QDockWidget)
         for dockWidget in listDockWidgets:
             if dockWidget.objectName() == DockWidgetName:
                 try:
-                        Action.setChecked(dockWidget.isVisible())
+                    button.setChecked(dockWidget.isVisible())
                 except Exception:
                     pass
 
         # Connect the action
-        Action.toggled.connect(lambda e: self.HandleDockWidget(DockWidgetName, e))
+        button.clicked.connect(lambda x: self.HandleDockWidget(DockWidgetName, x))
+        # Add the widget to the widget action
+        Action.setDefaultWidget(button)       
         return Action
     
     def HandleDockWidget(self, dockWidget_Name, Checked = False, skipChecked=False):
@@ -6351,12 +6399,18 @@ class ModernMenu(RibbonBar):
     
     # Functions to create an action for the toolbar menu
     def createAction_ToolBar(self, toolbarName, parent):
-        # Define a QAction
-        Action = QAction(toolbarName, parent=parent)
-        Action.setCheckable(True)
-        Action.setObjectName(toolbarName)
-        # Connect the action
-        Action.toggled.connect(lambda e: self.HandleToolbar(toolbarName, e))
+        # Define a checkbox
+        Action = QWidgetAction(parent)   
+        Action.setObjectName(toolbarName)             
+        button = QCheckBox()
+        button.setObjectName(toolbarName)
+        button.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("checkbox"))
+        Font = QFont()
+        Font.setPixelSize(Parameters.FONTSIZE_MENUS)
+        button.setFont(Font)
+        button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        button.setText(toolbarName)
+
         # Set the checkstate
         listToolBars = mw.findChildren(QToolBar)
         for toolbar in listToolBars:
@@ -6365,17 +6419,21 @@ class ModernMenu(RibbonBar):
                     if "ToolBarStates" in self.ribbonStructure:
                         if toolbarName in self.ribbonStructure["ToolBarStates"]:
                             Checked = bool(self.ribbonStructure["ToolBarStates"][toolbarName][0])
-                            Action.setChecked(Checked)  
+                            button.setChecked(Checked)  
                             # toolbar.setVisible(Checked)                   
                     else:
                         if toolbar.isVisible():
-                            Action.setChecked(True)
+                            button.setChecked(True)
                         else:
-                            Action.setChecked(False)
+                            button.setChecked(False)
                 except Exception:
                     StandardFunctions.Print(f"Ribbon UI:\n{traceback.format_exc()}", 'Warning')
                     pass
-
+        
+        # Connect the action
+        button.clicked.connect(lambda x: self.HandleToolbar(toolbarName, x))
+        # Add the widget to the widget action
+        Action.setDefaultWidget(button)       
         return Action 
 
     def HandleToolbar(self, toolbarName, Checked = False):
