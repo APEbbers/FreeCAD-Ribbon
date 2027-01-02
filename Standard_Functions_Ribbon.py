@@ -334,7 +334,6 @@ def SaveDialog(files, OverWrite: bool = True):
             return file
 
 def OpenDirectory(path):
-    import webbrowser
     import platform
     import subprocess
     import os
@@ -344,15 +343,15 @@ def OpenDirectory(path):
             return False
         
         if platform.system().lower() == "darwin":
-                subprocess.run(['open', path])
+                subprocess.run(['open', path], shell=False)
         elif platform.system().lower() == "Windows":
             os.startfile(path)
         else:
             # Linux: try xdg-open, then sensible-browser as fallback 
             try: 
-                subprocess.run(['xdg-open', path], check=True) 
+                subprocess.run(['xdg-open', path], check=True, shell=False) 
             except Exception: 
-                subprocess.run(['gio', 'open', path], check=False)          
+                subprocess.run(['gio', 'open', path], check=False, shell=False)          
         return True
     except Exception:
         return False
@@ -414,13 +413,13 @@ def OpenFile(FileName: str):
     try:
         if os.path.exists(FileName):
             if platform.system() == "Darwin":  # macOS
-                subprocess.call(("open", FileName))
+                subprocess.call(("open", FileName), shell=False)
             elif platform.system() == "Windows":  # Windows
                 os.startfile(FileName)
             else:  # linux variants
                 print(FileName)
                 try:
-                    subprocess.check_output(["xdg-open", FileName.strip()])
+                    subprocess.check_output(["xdg-open", FileName.strip()], shell=False)
                 except subprocess.CalledProcessError:
                     Print(
                         f"An error occurred when opening {FileName}!\n"
@@ -1076,13 +1075,8 @@ def ReturnWrappedText(text: str, max_length: int = 50, max_Lines=0, returnList=F
 
 
 def AddToClipboard(Text):
-    # import subprocess
-    # import platform
     from PySide import QtWidgets, QtCore
 
-    # cmd = "clip" if platform.system() == "Windows" else "pbcopy"
-    # subprocess.run(cmd, input=Text, text=True, shell=True)
-    
     clipboard = QtWidgets.QApplication.clipboard()
     clipboard.setText(Text)
 

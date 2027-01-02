@@ -22,7 +22,6 @@
 import FreeCAD as App
 import FreeCADGui as Gui
 from pathlib import Path
-import subprocess
 import traceback
 
 from PySide.QtGui import (

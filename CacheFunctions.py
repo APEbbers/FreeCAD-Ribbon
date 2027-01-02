@@ -58,7 +58,7 @@ import StyleMapping_Ribbon
 import requests
 import FCBinding
 import traceback
-import subprocess
+import platform
 
 # Get the resources
 ConfigDirectory = Parameters.CONFIG_DIR
@@ -137,16 +137,10 @@ def CreateCache(RestartFreeCAD=False):
     progressBar = QProgressBar(minimum=0, value=0)
     progressBar.setParent(mw)
     # Make sure that the dialog stays on top
-    session_id = ""
-    try:
-        session_id = subprocess.getoutput("env | grep -E -i 'x11|xorg|wayland'").split()[1].split("=")[1]
-    except Exception:
-        pass
-    progressBar.raise_()
-    if session_id == "wayland":
+    if platform.system() != "Darwin":
         progressBar.setWindowFlag(Qt.WindowType.CustomizeWindowHint)
         progressBar.setWindowFlags(Qt.WindowType.Tool| Qt.WindowType.Dialog)
-    else:
+    if platform.system() == "Darwin":
         progressBar.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
     progressBar.setWindowFlag(Qt.WindowType.CustomizeWindowHint, True)
     progressBar.setWindowFlag(Qt.WindowType.WindowMinMaxButtonsHint, False)
