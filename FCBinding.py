@@ -1458,28 +1458,39 @@ class ModernMenu(RibbonBar):
         menu.addSeparator()
         
         # Add a lock toolbars action
-        LockToolbars_Action = QAction(translate("FreeCAD Ribbon", "Lock all toolbars"), menu)
+        LockToolbars_Action = QWidgetAction(menu)     
         LockToolbars_Action.setObjectName("LockToolbars")
-        LockToolbars_Action.setCheckable(True)
+        button = QCheckBox()
+        button.setObjectName("LockToolbars")
+        button.setStyleSheet(StyleMapping_Ribbon.ReturnStyleSheet("checkbox"))
+        Font = QFont()
+        Font.setPixelSize(Parameters.FONTSIZE_MENUS)
+        button.setFont(Font)
+        button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        button.setText("Lock all toolbars")
         # Check if all toolbars are locked
-        LockToolbars_Action.setChecked(False)
+        button.setChecked(False)
         listToolBars = mw.findChildren(QToolBar)
         Locked = True
         for toolbar in listToolBars:
             if toolbar.isMovable() is False:
                 Locked = False
                 break
-        LockToolbars_Action.setChecked(not Locked)
+        button.setChecked(not Locked)
         # Connect the checkstate slot
-        LockToolbars_Action.toggled.connect(lambda e: self.LockToolbars(e))
+        button.clicked.connect(lambda e: self.LockToolbars(e))
         self.toolbarsLocked = LockToolbars_Action.isChecked()
+        # Add the widget to the widget  
+        LockToolbars_Action.setDefaultWidget(button)  
         # Add the action
         menu.addAction(LockToolbars_Action)
         
         # Add the customize action for FreeCAD
         cmd = Gui.Command.get("Std_DlgCustomize")
         FC_Customise_Action = cmd.getAction()[0]
-        
+        Font = QFont()
+        Font.setPixelSize(Parameters.FONTSIZE_MENUS)
+        FC_Customise_Action.setFont(Font)
         menu.addAction(FC_Customise_Action)
         
         # create the context menu action
